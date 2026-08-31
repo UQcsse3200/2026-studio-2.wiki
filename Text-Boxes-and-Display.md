@@ -15,6 +15,8 @@ Any file parsed into Text will be automatically converted to a string through a 
 There is a public method called getContent which will return the contents of the private variable "content". If "content" is empty, it will return "Error -1. Empty content variable"
 
 ### TextBox
+-# (should be called TextBoxFactory)
+TextBox extends Component
 
 TextBox is a class that takes in:
 - A Text object
@@ -25,10 +27,16 @@ The textbox class has the main function of holding an instance of a textboxDispl
 
 TextBox should be instatiated like any other class object and takes in specific parameters:
 public TextBox(Text text, float lifetime, float xPos, float yPos)
+
 I will add more methods for configuring the text box
 
 ### TextBoxDisplay
+-# (Should be renamed to TextBoxDisplayComponent)
+TextBoxDisplay extends UIComponent
 
-Takes in values from TextBox to then create and draw a textbox to the screen
-When the text box's lifetime is up it will dispose itself and no longer be visible
+For all intents and purposes, this should be treated as a black box. Instantiation and configuation should be handled by the Textbox class.
+Takes in values from TextBox to then create and draw a textbox to the screen.
+When the text box's lifetime is up it will dispose itself and no longer be visible.
 
+### TypewriterEffect
+Currently has no uses but is/can be used as a template for future iterations
