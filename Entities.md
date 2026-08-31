@@ -32,5 +32,8 @@ public static void spawnPlayer()
 
   // Create in the world
   ServiceLocator.getEntityService().register(player);
+
+#Pausing Entities
+In order to pause all entities (for example, when the player opens the pause menu), the EntityService contains features to prevent entities from updating. This is tracked as a global state, meaning that pausing the game will prevent all entities from updating and cannot be used to pause specific entities (this should be handled by the entity itself). The pause state can be set by EntityService.setPaused() or EntityService.togglePaused(), and read by EntityService.getPaused(). While the game is paused, earlyUpdate and update will not be called on any entities by the EntityService.
 }
 ```
