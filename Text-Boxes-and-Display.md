@@ -14,8 +14,7 @@ The class can be instantiated in 2 different ways
 Any file parsed into Text will be automatically converted to a string through a private method: loadContentFromFile.
 There is a public method called getContent which will return the contents of the private variable "content". If "content" is empty, it will return "Error -1. Empty content variable"
 
-### TextBox
--# (should be called TextBoxFactory)
+### TextBoxFactory
 TextBox extends Component
 
 TextBox is a class that takes in:
@@ -30,8 +29,7 @@ public TextBox(Text text, float lifetime, float xPos, float yPos)
 
 I will add more methods for configuring the text box
 
-### TextBoxDisplay
--# (Should be renamed to TextBoxDisplayComponent)
+### TextBoxComponent
 TextBoxDisplay extends UIComponent
 
 For all intents and purposes, this should be treated as a black box. Instantiation and configuation should be handled by the Textbox class.
