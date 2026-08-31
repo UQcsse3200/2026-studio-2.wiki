@@ -1,0 +1,34 @@
+# Text Boxes
+
+## Introduction
+This is the wiki for the text boxes and everything related to displaying text on screen
+
+### Text
+This is a class that needs to be instantiated and not null.
+This class is a container for the text to be displayed on screen.
+The class can be instantiated in 2 different ways
+
+1. Creating an instance of Text with a string
+2. Creating an instance of Text with a file
+
+Any file parsed into Text will be automatically converted to a string through a private method: loadContentFromFile.
+There is a public method called getContent which will return the contents of the private variable "content". If "content" is empty, it will return "Error -1. Empty content variable"
+
+### TextBox
+
+TextBox is a class that takes in:
+- A Text object
+- Lifetime -> represented as a float, the lifetime (in seconds) is the amount of time the textbox will be on screen for. A good default value already in the code is 3f.
+- xPos and yPos are the respective x and y positions of the text box
+
+The textbox class has the main function of holding an instance of a textboxDisplay
+
+TextBox should be instatiated like any other class object and takes in specific parameters:
+public TextBox(Text text, float lifetime, float xPos, float yPos)
+I will add more methods for configuring the text box
+
+### TextBoxDisplay
+
+Takes in values from TextBox to then create and draw a textbox to the screen
+When the text box's lifetime is up it will dispose itself and no longer be visible
+
