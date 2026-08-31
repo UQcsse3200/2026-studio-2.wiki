@@ -14,6 +14,7 @@ By default, the inventory contains **3 rows × 8 columns (24 slots)**. The first
 The main component responsible for inventory state and operations, including:
 - Adding and removing items
 - Item selection
+- Item sorting by Itemid
 - Inventory capacity
 - Slot swapping and expansion
 
@@ -67,6 +68,7 @@ classDiagram
         +selectNext()
         +selectPrevious()
         +swapSlots(int, int)
+        +sortByItemId()
     }
 
     class InventorySlot {
@@ -95,6 +97,7 @@ classDiagram
 | `selectSlot(index)` | Select a specific slot |
 | `selectNext()` / `selectPrevious()` | Cycle between owned items |
 | `swapSlots(a, b)` | Swap two inventory slots |
+| `sortByItemId()` | Sort item by itemid |
 | `addRow()` / `addColumn()` | Expand the inventory |
 
 ### Example Usage
@@ -120,7 +123,7 @@ Inventory tests cover the main behaviours of the system, including:
 
 - Adding, stacking, and removing items
 - Inventory capacity
-- Item selection and switching
+- Item selection, switching and sorting
 - Slot swapping
 - Row and column expansion
 - Invalid inventory operations
