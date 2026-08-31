@@ -27,7 +27,9 @@ The textbox class has the main function of holding an instance of a textboxDispl
 TextBox should be instatiated like any other class object and takes in specific parameters:
 public TextBox(Text text, float lifetime, float xPos, float yPos)
 
-I will add more methods for configuring the text box
+Text colour can be updated and changed using:
+public void setTextColor(Color color)
+By default, the colour of text will be Color.WHITE
 
 ### TextBoxComponent
 TextBoxDisplay extends UIComponent
