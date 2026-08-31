@@ -34,6 +34,8 @@
 
 [UI](UI)
 
+[Player HUD](Player-HUD)
+
 [Animations](Animations)
 
 [Audio](Audio)
