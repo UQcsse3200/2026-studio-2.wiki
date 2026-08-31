@@ -18,14 +18,6 @@ The abstract base class for all item types. It stores common item information, i
 
 Item fields are private and accessed through getter methods to protect item data from being modified directly.
 
-#### `ItemType`
-
-An enum used to identify item categories in the inventory, such as `ARROW`, `RopeArrow`, and `CONSUMABLE`.
-
-#### `ItemId`
-
-A numeric identifier used to distinguish specific item kinds, such as standard arrows, rope arrows, and consumables.
-
 #### `ItemComponent`
 
 A component attached to item entities in the world. It stores the `Item` that the player receives when the entity is collected.
