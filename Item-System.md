@@ -77,6 +77,7 @@ HealthPotion potion = new HealthPotion(2);
 if (potion.useConsumable()) {
   int healing = potion.getTreatment();
 }
+```
 
 ---
 
