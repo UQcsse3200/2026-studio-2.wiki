@@ -63,3 +63,8 @@ and the back button returns to the Main Menu.
 
 # Cyclops Timing Minigame
 
+## Key Components
+
+## Creating the Minigame
+
+## Testing
