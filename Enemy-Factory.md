@@ -1,5 +1,5 @@
 # Overview
-EnemyFactory create enemy entities for the game. It loads stats and behaviour from configs/Enemies.json and spawns configured entities into the game area. All enemy types share a common base, with specific methods for each type with different sprites and attack behaviour.
+EnemyFactory creates enemy entities for the game. It loads stats and behaviour from configs/Enemies.json and spawns configured entities into the game area. All enemy types share a common base, with specific methods for each type with different sprites and attack behaviour.
 
 ## Source
 source/core/src/main/com/csse3200/game/entities/factories/EnemyFactory.java
