@@ -30,6 +30,8 @@ The abstract base class for arrow items. It stores arrow-related attributes such
 
 The abstract base class for consumable items.
 
+#### `UML Diagram`
+
 ![ItemSys](https://github.com/user-attachments/assets/04b928c2-0a2f-4cf5-aec4-b373aef0a3c8)
 
 ---
