@@ -60,3 +60,6 @@ public class SpinTheWheelScreen extends MinigameScreen {
 
 `MinigameSelectActionsTest` covers the select menu: selecting Spin the Wheel swaps to its screen,
 and the back button returns to the Main Menu.
+
+# Cyclops Timing Minigame
+
