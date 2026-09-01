@@ -11,8 +11,8 @@
 | Skeleton Archer | `createSkeletonArcher` | Ranged projectile |
 
 # Adding a new enemy type
-1. Add a config block to configs/Enemies.json
-2. Add a matching field to EnemyConfigs
-3. Add the sprite to source/core/assets/images
-4. Add a createX(Entity target) method to EnemyFactory following the current pattern: call createEnemy, add a TextureRenderComponent, call scaleEntity(), and add any specific type of attack.
+1. Add a config block to `configs/Enemies.json`
+2. Add a matching field to `EnemyConfigs`
+3. Add the sprite to `source/core/assets/images`
+4. Add a `createX(Entity target)` method to `EnemyFactory` following the current pattern: call `createEnemy`, add a `TextureRenderComponent`, call `scaleEntity()`, and add any specific type of attack.
 5. Register the new texture in the game area's texture list
