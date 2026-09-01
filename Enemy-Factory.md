@@ -1,16 +1,14 @@
 # Overview
-EnemyFactory creates enemy entities for the game. It loads stats and behaviour from configs/Enemies.json and spawns configured entities into the game area. All enemy types share a common base, with specific methods for each type with different sprites and attack behaviour.
+`EnemyFactory` creates enemy entities for the game. It loads stats and behaviour values from `configs/Enemies.json` and returns fully configured entities ready to be spawned by a game area. All enemy types share a common base, with specific methods for each type with different sprites and attack behaviour.
 
 ## Source
-source/core/src/main/com/csse3200/game/entities/factories/EnemyFactory.java
+`source/core/src/main/com/csse3200/game/entities/factories/EnemyFactory.java`
 
 # Enemy Types
-Skeleton warrior
- - Method: createSkeletonWarrior
- - Entity with a melee with wind-up delay
-Skeleton archer
- - Method: createSkeletonArcher
- - Entity with ranged projectile
+| Type | Method | Attack |
+|---|---|---|
+| Skeleton Warrior | `createSkeletonWarrior` | Melee, with wind-up delay |
+| Skeleton Archer | `createSkeletonArcher` | Ranged projectile |
 
 # Adding a new enemy type
 1. Add a config block to configs/Enemies.json
