@@ -2,6 +2,12 @@
 
 ## Introduction
 This is the wiki for the text boxes and everything related to displaying text on screen
+## Debug Commands:
+
+"textbox"
+"textNewPos"
+"textFromFile"
+"textFromFileNewPos"
 
 ### Text
 This is a class that needs to be instantiated and not null.
@@ -14,7 +20,13 @@ The class can be instantiated in 2 different ways
 Any file parsed into Text will be automatically converted to a string through a private method: loadContentFromFile.
 There is a public method called getContent which will return the contents of the private variable "content". If "content" is empty, it will return "Error -1. Empty content variable"
 
-### TextBoxFactory
+Example Usage:
+When copying path name, use the path from source root.
+File textBoxTest = new File("source/core/src/main/com/csse3200/game/ui/terminal/textBoxTestFile");
+this.message = new Text(message);
+TextBox textBox = new TextBox(message, lifetime, xPos, yPos);
+
+### TextBox
 TextBox extends Component
 
 TextBox is a class that takes in:
@@ -28,10 +40,10 @@ TextBox should be instatiated like any other class object and takes in specific 
 public TextBox(Text text, float lifetime, float xPos, float yPos)
 
 Text colour can be updated and changed using:
-public void setTextColor(Color color)
+public void setTextColour(Color color)
 By default, the colour of text will be Color.WHITE
 
-### TextBoxComponent
+### TextBoxDisplay
 TextBoxDisplay extends UIComponent
 
 For all intents and purposes, this should be treated as a black box. Instantiation and configuation should be handled by the Textbox class.
