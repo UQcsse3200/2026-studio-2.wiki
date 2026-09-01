@@ -11,8 +11,8 @@
 
 ## Implementation
 
-### Timing Bar Logic
-The timing bar logic class is implemented to have the marker sweep across a bar between 0.0 and 1.0, so the movement can be scaled in a display easily. To initialise the TimingBarLogic.class you pass in a `float scoringAreaWidth` which is a percentage (%) of the bar to fill with a scoring zone.
+### Timing Bar
+The timingBarLogic.class is implemented to have the marker sweep across a bar between 0.0 and 1.0, so the movement can be scaled in a display easily. To initialise the TimingBarLogic.class you pass in a `float scoringAreaWidth` which is a percentage (%) of the bar to fill with a scoring zone.
 
 ### TODO
 
