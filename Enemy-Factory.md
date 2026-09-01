@@ -4,6 +4,16 @@
 ## Source
 `source/core/src/main/com/csse3200/game/entities/factories/EnemyFactory.java`
 
+# Usage
+`EnemyFactory` is a static utility class and can't be instantiated. Call the creation method for the enemy type you want.
+
+```java
+Entity shooter = EnemyFactory.createSkeletonArcher(player);
+spawnEntityAt(shooter, randomPos, true, true);
+```
+The returned entity isn't registered with the game so you have to spawn it through your game area as shown above. Textures must be loaded beforehand so add `images/skeleton_archer.png` and `images/arrow.png' to the texture list.
+
+
 # Enemy Types
 | Type | Method | Attack |
 |---|---|---|
