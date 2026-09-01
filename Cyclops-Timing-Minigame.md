@@ -10,3 +10,17 @@
 - **CyclopsMinigameLogic**: Game logic for minigame. Handles showing and running timing bar minigame and moving the player to next location
 
 ## Implementation
+
+### Timing Bar Logic
+The timing bar logic class is implemented to have the marker sweep across a bar between 0.0 and 1.0. So the movement can be displayed to a determined scale easily.
+
+To initialise the TimingBarLogic.class you pass in a `scoringAreaWidth` which is a percentage (%) of the bar to fill with a scoring zone.
+
+The marker gets moved every `update()` call. Which must be called manually
+
+Stopping and starting the marker is called by `stopMarker()` and `startMarker()`
+
+To check whether the marker is within the scoring area `checkHit()` returns a boolean value
+
+### TODO
+
