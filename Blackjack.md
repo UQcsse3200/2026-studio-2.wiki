@@ -1,5 +1,3 @@
-# Blackjack
-
 ## Introduction
 
 **Blackjack** is a card-based minigame where the player competes against a dealer to make a hand total as close to 21 as possible without exceeding it.
