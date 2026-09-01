@@ -3,10 +3,7 @@
 
 ## Key Components
 - **TimingBarLogic**: The logic that moves a marker back and forward along a bar.
-- **TimingBarDisplay**: The display for the TimingBarLogic that creates a UI object of the timing bar and the sweeping marker
 - **BlankTransitionScreen**: A transition screen (UI component) for hiding the current screen while transitioning actions take place.
-- **CyclopsMinigameActions**: Creates the event listeners for the minigame display to exit from the screen
-- **CyclopsMinigameDisplay**: The UI for exiting the minigame (button shows in top-right corner) to minigame select screen
 - **CyclopsMinigameLogic**: Game logic for minigame. Handles showing and running timing bar minigame and moving the player to next location
 - **CyclopsMinigameArea**:
 
