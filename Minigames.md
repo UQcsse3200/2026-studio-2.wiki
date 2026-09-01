@@ -7,7 +7,7 @@ without touching the main game.
 Available minigames:
 
 * **Spin the Wheel** - A wheel that is spun with random probability to receive an item/award
-
+* **Cyclops Timing** - A timing minigame that has a player moving between statues to hide
 
 ## Key Components
 * **Minigame Type** - Lists the available minigames and the names shown on the select menu: `MinigameType`.
