@@ -8,6 +8,7 @@
 - **CyclopsMinigameActions**: Creates the event listeners for the minigame display to exit from the screen
 - **CyclopsMinigameDisplay**: The UI for exiting the minigame (button shows in top-right corner) to minigame select screen
 - **CyclopsMinigameLogic**: Game logic for minigame. Handles showing and running timing bar minigame and moving the player to next location
+- **CyclopsMinigameArea**:
 
 ## TODO
 
