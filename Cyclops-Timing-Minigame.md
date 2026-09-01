@@ -7,4 +7,6 @@
 - **BlankTransitionScreen**: A transition screen (UI component) for hiding the current screen while transitioning actions take place.
 - **CyclopsMinigameActions**: Creates the event listeners for the minigame display to exit from the screen
 - **CyclopsMinigameDisplay**: The UI for exiting the minigame (button shows in top-right corner) to minigame select screen
-- **CyclopsMinigameLogic**: 
+- **CyclopsMinigameLogic**: Game logic for minigame. Handles showing and running timing bar minigame and moving the player to next location
+
+## Implementation
