@@ -25,6 +25,11 @@ Commands must be added to the commands map in `Terminal.java` using `addCommand(
 addCommand("debug", new DebugCommand());
 ```
 
+# Commands
+
+### killAllEnemies
+
+Sets the health of each currently registered enemy to 0.
 
 
 
