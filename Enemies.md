@@ -22,6 +22,7 @@ Allows the enemy to perform a melee attack with a given delay \(See [Enemy Delay
 
 ## `EnemyDeathComponent.java`
 Handles Enemy Death when HP reaches 0.
+Uses a listener on CombatStatsComponent setHealth() to call scheduleForDisposal() when health is set to 0.
 
 # UML Diagram
 TBD
