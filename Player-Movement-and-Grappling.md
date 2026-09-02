@@ -166,8 +166,8 @@ Rope rendering is a straight line rather than a rope with physical sag.
 
 ## Relevant Development Links
 
-- Player Movement #27
-- Grappling Mechanic #30
+- [Player Movement #27](https://github.com/UQcsse3200/2026-studio-2/pull/27)
+- [Grappling Mechanic #30](https://github.com/UQcsse3200/2026-studio-2/pull/30)
 
 ## Contribution Attribution
 
