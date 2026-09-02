@@ -119,13 +119,90 @@ inventory.removeItem(ItemType.ARROW, 1);
 
 ## Testing
 
-Inventory tests cover the main behaviours of the system, including:
+Automated tests cover the inventory, item-use, player-interaction, and ranged-combat systems.
+
+### Inventory
+
+`InventoryComponentTest` verifies:
 
 - Adding, stacking, and removing items
-- Inventory capacity
-- Item selection, switching and sorting
-- Slot swapping
+- Inventory capacity and invalid quantities
+- Item selection, switching, and sorting
+- Slot swapping and selection preservation
 - Row and column expansion
-- Invalid inventory operations
+- Quick-slot selection
+- Invalid and no-op inventory operations
+- Inventory and selection change events
 
-These tests ensure that `InventoryComponent` maintains a consistent inventory state when items or the inventory structure change.
+### Player–Item Interaction
+
+`PlayerInteractionComponentTest` verifies:
+
+- Detecting the nearest item within interaction range
+- Ignoring non-item and out-of-range entities
+- Picking up items and handling a full inventory
+- Dropping the complete selected item stack
+- Permanently deleting the complete selected item stack
+- Rejecting drop or delete operations when no item is selected
+- Switching between owned items
+- Emitting the appropriate success and failure events
+
+### Item Use and Attack Restrictions
+
+`ItemUseComponentTest` verifies:
+
+- Standard arrows are consumed when fired
+- A projectile attack event is produced for a valid standard-arrow attack
+- The player cannot attack without owning and selecting an item
+- Health potions heal the player and are consumed
+- Potions cannot be used at full health
+- Rope Arrows are not consumed
+- Rope Arrow cooldown is applied and enforced
+
+### Keyboard Controls
+
+`KeyboardPlayerInputComponentTest` verifies:
+
+- `E` produces only one attack per key press
+- Attacks use the current mouse aim direction
+- The player cannot bypass inventory validation when `ItemUseComponent` is missing
+- `R` drops the selected stack
+- `Delete` removes the selected stack
+- Movement, jumping, sprinting, and grapple input events
+
+### Grapple and Projectile Behaviour
+
+`GrappleComponentTest`, `BowComponentTest`, and
+`ArrowProjectileComponentTest` verify:
+
+- Grappling is rejected when the player does not own a Rope Arrow
+- Grappling succeeds without consuming an owned Rope Arrow
+- Bow attacks create projectiles in the requested direction
+- Projectiles damage valid targets only once
+- Projectiles expire when hitting terrain or obstacles
+- Projectile range and movement behaviour
+
+### Manual Integration Testing
+
+The following behaviours should also be checked during gameplay:
+
+- `F` picks up the nearest item within range
+- `E` does nothing when no owned arrow is selected
+- Standard arrows visibly spawn and damage a target
+- `R` creates a dropped world item containing the complete selected stack
+- `Delete` removes the selected stack without spawning a world item
+- Rope grappling only works while a Rope Arrow is owned
+- Inventory and hotbar displays refresh after pickup, use, drop, and deletion
+- Attack, item-use, and failure audio/visual feedback appears at the correct time
+
+### Known Testing Gaps
+
+- Fire Arrow and Cold Arrow attributes are unit tested, but their complete
+  attack-effect pipelines are not yet covered by integration tests.
+
+### Running the Tests
+
+From the `source` directory:
+
+```shell
+./gradlew core:test
