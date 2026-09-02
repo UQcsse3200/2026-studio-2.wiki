@@ -39,6 +39,7 @@
 [Player HUD](Player-HUD)
 
 [Player Attack System](Player-Attack-System)
+[Player Movement](Player-Movement-And-Grappling)
 
 [Animations](Animations)
 
