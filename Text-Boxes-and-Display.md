@@ -2,12 +2,12 @@
 
 ## Introduction
 This is the wiki for the text boxes and everything related to displaying text on screen
-## Debug Commands:
-
-"textbox"
-"textNewPos"
-"textFromFile"
-"textFromFileNewPos"
+## Debug/Testing Commands:
+Load up the game, press the key to open theterminal, sould be F1, then type any of the following commands
+- "textbox"
+- "textNewPos"
+- "textFromFile"
+- "textFromFileNewPos"
 
 ### Text
 This is a class that needs to be instantiated and not null.
