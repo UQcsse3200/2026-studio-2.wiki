@@ -20,6 +20,8 @@
 
 [Logging](Logging)
 
+[Player](Player)
+
 [Unit Testing](Unit-Testing)
 
 [Debug Terminal](Debug-Terminal)
