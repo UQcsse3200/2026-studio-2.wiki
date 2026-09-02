@@ -40,7 +40,9 @@
 
 [Player Attack System](Player-Attack-System)
 
-[Player Movement](Player-Movement-And-Grappling)
+[Player Movement](Player-Movement)
+
+[Player Grappling](Player-Grappling)
 
 [Animations](Animations)
 
