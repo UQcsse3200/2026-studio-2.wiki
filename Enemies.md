@@ -18,7 +18,7 @@ Projectile Factory for an enemy's ranged attack
 Allows the enemy to perform a ranged attack by firing a projectile at the player
 
 ## `DelayAttackTask.java`
-Creates a delay when attacking
+Allows the enemy to perform a melee attack with a given delay \(See [Enemy Delayed Attack](../Enemy-Delayed-Attack)\)
 
 ## `EnemyDeathComponent.java`
 Handles Enemy Death when HP reaches 0.
