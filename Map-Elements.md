@@ -42,7 +42,12 @@ These allow for quick comparison checks against fixed binary representations to 
 
 ## Moving Platform Component
 
-***stub***
+A component that can be added for anything applying to Platform Grapple Component. This component inherits Platform Grapple Component functionality and adds additional functionality allowing it to move. Takes 3 additional parameters: *firstTarget*, *rightTarget*, *maxSpeed*. *firstTarget* and *secondTarget* are the two positions the moving platform will rotate between, travelling at a speed equal to *maxSpeed*.
+
+NOTE: Moving Platform Component currently only works for horizontal or vertical movement only, not diagonal. i.e. either X component of speed should be 0 or Y component of speed should be 0.
+
+### Methods
+- *getDirection()* returns the normalised current XY direction of the moving platform. e.g. (-1, 0) for left and (1, 0) for right
 
 ## Win Condition Component 
 
