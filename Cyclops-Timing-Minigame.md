@@ -5,7 +5,15 @@
 - **TimingBarLogic**: The logic that moves a marker back and forward along a bar.
 - **BlankTransitionScreen**: A transition screen (UI component) for hiding the current screen while transitioning actions take place.
 - **CyclopsMinigameLogic**: Game logic for minigame. Handles showing and running timing bar minigame and moving the player to next location
-- **CyclopsMinigameArea**:
+- **CyclopsMinigameArea**: Game area to load the map components (floor, player, statues) and loads and starts the minigame.
 
-## TODO
+## Usage
+
+## Implementation
+
+## UML Diagram
+
+## Assets
+
+## Testing
 
