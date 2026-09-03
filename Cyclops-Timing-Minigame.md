@@ -32,4 +32,5 @@ on create, the minigame handles loading assets, spawning terrain and obstacles, 
 ## Assets
 
 ## Testing
-
+Unit testing for the Timing Bar display and logic components has been added.
+For testing the minigame logic. No current tests, only play testing available.
