@@ -9,7 +9,23 @@
 
 ## Usage
 
+### Loading Cyclops Minigame Area
+To create and load the Cyclops Minigame Area, call the following code from a screen.
+
+```Java
+CameraComponent camera = renderer.getCamera();
+TerrainFactory terrainFactory = new TerrainFactory(render.getCamera());
+
+CyclopsMinigameArea minigame = new CyclopsMinigameArea(camera, terrainFactory);
+minigame.create();
+```
+
+on create, the minigame handles loading assets, spawning terrain and obstacles, and immediately starts the minigame logic at the end of the create method.
+
+
 ## Implementation
+
+
 
 ## UML Diagram
 
