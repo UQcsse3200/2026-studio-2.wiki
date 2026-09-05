@@ -51,7 +51,14 @@
 [AI](AI)
 
 [Physics](Physics)
-[Minigames](Minigames)
+
+<details>
+  <summary>Minigames</summary>
+
+  * [Minigames](Minigames)
+  * [Spin-the-wheel](spin-the-wheel)
+</details>
+
 
 <details>
   <summary>Game Screens and Areas</summary>
