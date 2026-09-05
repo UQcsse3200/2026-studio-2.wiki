@@ -146,8 +146,7 @@ WheelLogic wheel = new WheelLogic(items);
 
 WheelItem result = wheel.spin();
 float target = wheel.getTargetRotation(wheelGroup.getRotation(), 90f, 4);
-
-## Changing the items on the wheel
+```
 
 ## Changing the items on the wheel
 The wheel's contents are defined in `WheelConfig.ITEMS`, in the order they appear around the wheel. Segment sizes, spokes and sprites are all derived from the list size, so adding or removing an item needs no other changes:
