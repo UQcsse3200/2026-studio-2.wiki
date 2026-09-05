@@ -51,6 +51,7 @@
 [AI](AI)
 
 [Physics](Physics)
+[Minigames](Minigames)
 
 <details>
   <summary>Game Screens and Areas</summary>
