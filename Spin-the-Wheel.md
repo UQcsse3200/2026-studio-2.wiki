@@ -4,27 +4,30 @@
 item the pointer lands on.
 
 ## Key Components
-* **Wheel Item** - A single segment on the wheel, holding its label and value: `WheelItem`.
+* **Wheel Item** - A single segment on the wheel, holding the item awarded and the amount: `WheelItem`.
+* **Wheel Config** - The wheel's contents and the assets they need: `WheelConfig`.
 * **Wheel Logic** - Picks the winner and calculates the wheel's angles, with no rendering: `WheelLogic`.
-* **Wheel Display** - Builds the wheel and animates the spin: `SpinTheWheelDisplay`, extends `UIComponent`.
+* **Wheel Display** - Builds the wheel, animates the spin and shows the prize: `SpinTheWheelDisplay`, extends `UIComponent`.
 * **Wheel Actions** - Returns the player to the minigame select menu: `SpinTheWheelActions`.
 * **Wheel Screen** - Loads the wheel's textures and builds its UI entity: `SpinTheWheelScreen`, extends `MinigameScreen`.
+* **Wheel Overlay** - Shows the wheel over the paused game instead of on its own screen: `SpinTheWheelOverlay`.
+* **Overlay Actions** - Closes the overlay rather than changing screen: `SpinTheWheelOverlayActions`.
+* **Blurred Backdrop** - Draws the blurred snapshot behind the overlay: `BlurredBackdropDisplay`.
+* **Screen Blur** - Captures and blurs the frame the overlay opened on: `ScreenBlur`.
 
 # Implementation
 
 ## Wheel items
 
-Each segment is a record holding the label drawn on it and the amount awarded when it wins:
+Each segment is a record holding the item awarded and the amount. The item is an `ItemType`, which supplies both the name shown when it wins and the sprite drawn on the segment:
 
 ``` Java
-public record WheelItem(String name, int value) {}
+public record WheelItem(ItemType type, int value) {}
 ```
 
 ## Wheel layout
 
-The wheel is drawn inside two nested groups. The inner group holds the disc, spokes and labels and
-is the thing that rotates. The pointer sits in the outer container so it stays fixed while the
-wheel turns beneath it.
+The wheel is drawn inside two nested groups. The inner group holds the disc, spokes and labels and is the thing that rotates. The pointer sits in the outer container so it stays fixed while the wheel turns beneath it.
 
 ```text
 container (fixed)
@@ -64,26 +67,58 @@ classDiagram
     }
 
     class WheelItem {
-        +name() String
+        +type() ItemType
         +value() int
+    }
+
+    class WheelConfig {
+        +ITEMS List~WheelItem~
+        +TEXTURES String[]
     }
 
     class SpinTheWheelDisplay {
         -WheelLogic wheel
         -Group wheelGroup
-        -Label resultLabel
+        -Group prizeCard
+        +texturesFor(List~WheelItem~) String[]
+        +toFront()
     }
 
     class SpinTheWheelActions {
         -GdxGame game
     }
 
+    class SpinTheWheelOverlay {
+        -Entity overlay
+        +request()
+        +afterRender()
+    }
+
+    class SpinTheWheelOverlayActions {
+        -Runnable onClose
+    }
+
+    class BlurredBackdropDisplay {
+        -TextureRegion backdrop
+        +toFront()
+    }
+
+    class ScreenBlur {
+        +capture() TextureRegion
+    }
+
     class SpinTheWheelScreen
 
     WheelLogic "1" *-- "*" WheelItem
+    WheelConfig ..> WheelItem
+    WheelConfig ..> SpinTheWheelDisplay
     SpinTheWheelDisplay --> WheelLogic
     SpinTheWheelScreen --> SpinTheWheelDisplay
     SpinTheWheelScreen --> SpinTheWheelActions
+    SpinTheWheelOverlay --> SpinTheWheelDisplay
+    SpinTheWheelOverlay --> SpinTheWheelOverlayActions
+    SpinTheWheelOverlay --> BlurredBackdropDisplay
+    SpinTheWheelOverlay ..> ScreenBlur
 ```
 
 # Usage
@@ -102,27 +137,28 @@ classDiagram
 
 ``` Java
 List<WheelItem> items =
-    List.of(new WheelItem("Wood", 10), new WheelItem("Stone", 20), new WheelItem("Gold", 50));
+    List.of(
+        new WheelItem(ItemType.ARROW, 10),
+        new WheelItem(ItemType.FireArrow, 5),
+        new WheelItem(ItemType.CONSUMABLE, 1));
 
 WheelLogic wheel = new WheelLogic(items);
 
 WheelItem result = wheel.spin();
 float target = wheel.getTargetRotation(wheelGroup.getRotation(), 90f, 4);
-```
 
 ## Changing the items on the wheel
 
-The wheel's contents are defined in `SpinTheWheelScreen.createItems()`, in the order they appear
-around the wheel. Segment sizes, spokes and labels are all derived from the list size, so adding or
-removing an item needs no other changes:
+## Changing the items on the wheel
+The wheel's contents are defined in `WheelConfig.ITEMS`, in the order they appear around the wheel. Segment sizes, spokes and sprites are all derived from the list size, so adding or removing an item needs no other changes:
 
 ``` Java
-private static List<WheelItem> createItems() {
-  return List.of(
-      new WheelItem("Wood", 10),
-      new WheelItem("Stone", 20),
-      new WheelItem("Iron", 30),
-      new WheelItem("Gold", 50));
+public static final List<WheelItem> ITEMS =
+    List.of(
+        new WheelItem(ItemType.ARROW, 10),
+        new WheelItem(ItemType.FireArrow, 5),
+        new WheelItem(ItemType.ColdArrow, 5),
+        new WheelItem(ItemType.CONSUMABLE, 1));
 }
 ```
 
@@ -133,6 +169,11 @@ private static List<WheelItem> createItems() {
 | Wheel disc | `images/minigames/spinthewheel/wheel-disc.png` | <img src="https://github.com/UQcsse3200/2026-studio-2/blob/main/source/core/assets/images/minigames/spinthewheel/wheel-disc.png" width="160"> |
 | Segment divider | `images/minigames/spinthewheel/wheel-spoke.png` | <img src="https://github.com/UQcsse3200/2026-studio-2/blob/main/source/core/assets/images/minigames/spinthewheel/wheel-spoke.png" width="160"> |
 | Pointer | `images/minigames/spinthewheel/wheel-pointer.png` | <img src="https://github.com/UQcsse3200/2026-studio-2/blob/main/source/core/assets/images/minigames/spinthewheel/wheel-pointer.png" width="32"> |
+| Button | `images/minigames/spinthewheel/button-up.png` | <img src="https://github.com/UQcsse3200/2026-studio-2/blob/main/source/core/assets/images/minigames/spinthewheel/button-up.png" width="160"> |
+| Button, hovered | `images/minigames/spinthewheel/button-over.png` | <img src="https://github.com/UQcsse3200/2026-studio-2/blob/main/source/core/assets/images/minigames/spinthewheel/button-over.png" width="160"> |
+| Button, pressed | `images/minigames/spinthewheel/button-down.png` | <img src="https://github.com/UQcsse3200/2026-studio-2/blob/main/source/core/assets/images/minigames/spinthewheel/button-down.png" width="160"> |
+| Prize glow | `images/minigames/spinthewheel/glow-radial.png` | <img src="https://github.com/UQcsse3200/2026-studio-2/blob/main/source/core/assets/images/minigames/spinthewheel/glow-radial.png" width="120"> |
+| Prize rays | `images/minigames/spinthewheel/glow-rays.png` | <img src="https://github.com/UQcsse3200/2026-studio-2/blob/main/source/core/assets/images/minigames/spinthewheel/glow-rays.png" width="120"> |
 
 # Testing
 
@@ -142,3 +183,19 @@ private static List<WheelItem> createItems() {
 * `spin()` returns the item at the index chosen by `Random` (injected as a mock)
 * Requesting the winning angle before a spin throws
 * Every item on the wheel is reachable over repeated spins
+
+SpinTheWheelDisplayTest` covers `texturesFor()`:
+
+* Every item contributes its sprite path
+* The wheel's own art is included
+* One path is added per item
+
+`WheelConfigTest` guards the config:
+
+* The wheel has items
+* Every item has a sprite in `TEXTURES`, which catches the field ordering trap above
+
+`SpinTheWheelOverlayActionsTest` covers the overlay's close path:
+
+* `"back"` runs the close callback
+* Nothing runs before it
