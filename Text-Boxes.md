@@ -31,7 +31,7 @@ from a JSON file via `FileLoader.readClass(TextConfig.class, filePath)`.
 | `maxWidth`          | `int`          | `200`            | Wrap width of the text                                                |
 | `padding`           | `int`          | `16`             | Padding around the text inside the box                                |
 | `borderThickness`   | `int`          | `3`              | Also scales the scroll's roller/edge thickness (see below)            |
-| `fontPath`          | `String`       | `"fonts/scroll.fnt"` | Path to a bitmap font (`.fnt`), relative to assets. |
+| `fontPath`          | `String`       | `"fonts/Pixeloidsans"` | Path to a bitmap font (`.fnt`), relative to assets. |
 | `textAlignment`     | `String`       | `"center"`       | `"left"`, `"center"`/`"centre"`, or `"right"`                          |
 | `pages`             | `List<String>` | `["Test text"]`  | One or more pages of text, shown in order (see **Paging**, below)     |
 
