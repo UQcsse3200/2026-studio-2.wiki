@@ -1,5 +1,3 @@
-# UI Test Plan — Sprint 2 UI Team Features
-
 Manual/visual test cases for UI work that JUnit can't meaningfully assert on
 (layout, animation, colour, texture swap-in). Covers: Main Menu, Pause Menu,
 HUD (health bar + hotbar), Backpack, and the Game End screen.
