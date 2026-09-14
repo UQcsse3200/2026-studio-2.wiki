@@ -1,5 +1,3 @@
-# Player HUD
-
 ## Introduction
 
 The **Player HUD** displays the player's health as a row of heart icons in the top-left corner of the screen. Each heart represents a fixed chunk of health; hearts disappear (with a flicker animation) as the player takes damage, and the row grows automatically if the player's maximum health increases (e.g. an earned extra life).
