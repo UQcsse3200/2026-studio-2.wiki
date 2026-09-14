@@ -147,13 +147,10 @@ time. To change the colour, edit the JSON (or the constructor args) and recreate
 
 ## TypewriterEffect
 Superseded by the reveal logic now built directly into `TextBoxComponent` (driven by
-`charsPerSecond`). The standalone `TypewriterEffect` class, if still present in the repo, is
-no longer needed as a template for this feature.
+`charsPerSecond`). The standalone `TypewriterEffect` class is legacy code and is still
+needed as a dependecy for the game end screen back end, for the time being.
 
 ## Testing
-- `TextConfigTest`, `TextBoxFactoryTest`, `TextBoxComponentTest` — unit tests for the
-  logic reachable without a Gdx render context (config parsing/defaults, factory error
-  handling, component constructor defensiveness).
 - See `TextBox-TestPlan.md` for the full test plan, including the manual/integration cases
   (typewriter reveal, TAB paging, dismissal, visual scroll/font/alignment checks) that need the
   game actually running, plus known issues found while writing it.
