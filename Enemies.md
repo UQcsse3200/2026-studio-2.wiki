@@ -25,6 +25,17 @@ Handles Enemy Death when HP reaches 0.
 
 Uses a listener on CombatStatsComponent setHealth() to call scheduleForDisposal() when health is set to 0.
 
+## `EnemyItemDropComponent.java`
+Handles item dropping at arbitrary health. Specific health-item drops can be customised as a list within the `Enemies.json` config file.
+
+Uses a listener on CombatStatsComponent setHealth() to loop through the health-item drops, checks if any health thresholds have been crossed, creates and registers items as necessary.
+
+## `EnemyHealthRenderComponent.java`
+Renders a health bar for a given enemy.
+
+Uses a listener on CombatStatsComponent setHealth() to update a Pixmap / SpriteBatch illustration of a simple thin flat bar filled proportionately to the given health.
+
+
 # UML Diagram
 TBD
 
