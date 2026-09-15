@@ -26,7 +26,7 @@ For longer tests, requiring more skill due to the difficulty, cheats can be togg
 |----|-------|-----------------|
 |L2-1| After completing level 1, the player should be in level 2 now | Level 2 is loaded, with player appropriately at the start of the level, with the same inventory state and health |
 |L2-2| Jump off the map | Ensure the player respawns at the start of the current level | 
-|L2-3| Use the dash mechanic to ensure the first two platform jumps are doable |
+|L2-3| Use the dash mechanic to ensure the first two platform jumps are doable | The third platform should be reachable with little to no effort |
 |L2-4| Continue through the level until the first spiky balls are encountered. Intentionally get hit by one | Two hearts of health should be removed from the player |
 |L2-5| After completing the spiky ball section, stand on the crumbling platform | Platform should crumble after a short time |
 |L2-6| Jump up through the ledge at the entrance of the enemy arena | The collision should be disabled, allowing the player to pass through the ledge |
