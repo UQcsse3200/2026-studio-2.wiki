@@ -11,6 +11,7 @@ The Player Movement System handles walking, sprinting, jumping and ground detect
 | A / D or arrow keys | Walk left or right |
 | Shift | Sprint while held |
 | Space | Jump (only when grounded) |
+| S | Drop (only when on a ledge) |
 
 ## Architecture
 
