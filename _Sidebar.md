@@ -44,6 +44,8 @@
 
 [Player Grappling](Player-Grappling)
 
+[Player Health and Damage](Player-Health-and-Damage)
+
 [Animations](Animations)
 
 [Audio](Audio)
