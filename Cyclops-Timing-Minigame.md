@@ -9,6 +9,14 @@
 
 ## Usage
 
+### Loading the Cyclops Minigame
+Loading the cyclops minigame involves switching to the minigame screen.
+
+```Java
+game.setScreen(GdxGame.ScreenType.CYCLOPS_MINIGAME);
+/* Where game :  GdxGame */
+```
+
 ### Loading Cyclops Minigame Area
 To create and load the Cyclops Minigame Area, call the following code from a screen.
 
@@ -44,19 +52,43 @@ The terrain component is necessary as the cyclops minigame logic handles moving 
 
 The cyclops minigame logic is implemented as a state machine with 3 states, `STOPPED, PLAYING, GAME_OVER`. And utilizes LibGDX's Timer class to schedule changes within the logic. Once the `startMinigame()` function is called the cyclops minigame is self-sustaining and needs no extra function calls from outside the class.
 
+### UML -- TBD
+
 ## Assets
+- "sounds/minigames/cyclops/cave_background_noise.mp3"
 - "sounds/walkingSounds/walkingSound.mp3"
+- "sounds/minigames/cyclops/marker-hit.ogg"
+- "sounds/minigames/cyclops/marker-miss.ogg"
 
 ## Events
-A CyclopsMinigameEventHandler was added to the services, created by the CyclopsMinigameRoomScreen. The events added are:
-- `"startMinigame"`
-- `restartMinigame`
-- `timingSuccess`
-- `timingFailure`
-- `showTimingBar`
-- `hideTimingBar`
+### CyclopsMinigameEventHandler
+CyclopsMinigameEventHandler can be registered via
+```Java
+ServiceLocator.registerCyclopsMinigameEventHandler(new EventHandler());
+```
+The triggerable events associated with this handler are:
+- `start` - start the minigame
+- `restart` - resets player to first statue location and starts minigame
+- `success` - moves the player forward to the next statue or final win position
+- `failure` - moves the player to the next loss location
+- `showBar` - shows the timing bar display and starts the marker
+- `hideBar` - hides the timing bar display and stops the marker
 
-## Testing
+### Terminal Commands
+Terminal commands for the CyclopsMinigame are added to a terminal component via:
+```Java
+Terminal terminal = new Terminal();
+terminal.addCommand("cyclopsStart", new CyclopsStartCommand());
+terminal.addCommand("cyclopsStop", new CyclopsStopCommand());
+terminal.addCommand("cyclopsRestart", new CyclopsRestartCommand());
+terminal.addCommand("cyclopsSuccess", new CyclopsSuccessCommand());
+terminal.addCommand("cyclopsFailure", new CyclopsFailureCommand());
+terminal.addCommand("cyclopsShowBar", new CyclopsShowBarCommand());
+terminal.addCommand("cyclopsHideBar", new CyclopsHideBarCommand());
+```
+The above commands have the same functionality described in the above CyclopsMinigameEventHandler.
+
+## Testing Plan
 Unit tests for the TimingBarLogic class are existing.
 
-Testing for the CyclopsMinigameLogic class is done visually. By opening the minigame and visually identifying whether the player moves to the next statue on a successful timing bar stop, or between statues on an unsuccessful stop.
+Testing for sound effects, transition screen appearing between timing bar hits and moving is all done manually / visually. There are tests checking that the player moves to the next location depending on timing minigame outcome.
