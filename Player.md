@@ -106,4 +106,4 @@ The team comprises Dhiren Malik (`deerainn`), Darcy Franklin (`DarcyMF`), Rohan 
 - Tristan: player sprites, locomotion/death animations, charged bow, damping restoration and submission integration.
 - Josiah: hurt/earlier bow animation work, later melee/dash/air-dash assets and animation-anchor integration.
 
-Dash mechanics commits record `abhatia1be24-bit` as author. Aryan’s confirmed account is `AryanBhatia006`; those handles are not assumed equivalent. Credits follow verified history rather than assigning every change to the PR submitter. Inventory, HUD, terrain and enemy death integrations include other teams’ work and retain their authorship.
+Credits follow verified history rather than assigning every change to the PR submitter. Inventory, HUD, terrain and enemy death integrations include other teams’ work and retain their authorship.
