@@ -34,7 +34,7 @@ Each platform/floor is labelled in order to assist with development and quickly 
 
 To solve the puzzle you must shoot the buttons in the correct order as seen in the image below: A, D, B, D, B, C
 
-<img width="2072" height="1422" alt="image" src="https://github.com/user-attachments/assets/efcd1e6a-c3dc-42b6-a64c-204008be693c" />
+<img width="1367" height="750" alt="image" src="https://github.com/user-attachments/assets/efcd1e6a-c3dc-42b6-a64c-204008be693c" />
 
 ### Intended Completion
 
