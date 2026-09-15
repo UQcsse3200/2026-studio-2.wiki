@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Health-integration values reviewed against main `9fa2e67` on 15 September 2026. This page covers the UI; [Player Health and Damage](Player-Health-and-Damage) covers i-frames, hitboxes and the death-to-loss transition.
+Health-integration values reviewed against main `4941dba` on 15 September 2026. This page covers the UI; [Player Health and Damage](Player-Health-and-Damage) covers i-frames, hitboxes and the death-to-loss transition.
 
 The **Player HUD** displays the player's health as a row of heart icons in the top-left corner of the screen. Each heart represents a fixed chunk of health; hearts disappear (with a flicker animation) as the player takes damage, and the row grows automatically if the player's maximum health increases (e.g. an earned extra life).
 
@@ -123,7 +123,7 @@ These UI values are separate from player health and i-frame configuration in [Pl
 - `getMaxHealth()` reflects the value passed to the constructor and doesn't change when `setHealth()` is called.
 - `addMaxHealth()` increases `maxHealth` and heals by the same amount; non-positive amounts are ignored.
 
-`PlayerStatsDisplay` is currently verified manually (start a game, take damage, confirm hearts drop one at a time with the flicker, confirm the row grows after `addMaxHealth`) rather than via automated UI tests.
+`PlayerStatsDisplay` requires manual visual checks rather than being covered by automated UI tests: start a game, take enough damage to cross a two-HP heart boundary, check the flicker, then check row growth after `addMaxHealth`. These steps were not independently performed for this documentation update.
 
 ## Known Limitations
 
@@ -136,7 +136,7 @@ These UI values are separate from player health and i-frame configuration in [Pl
 - [Player HUD Test Plan](Player-HUD-Test-Plan)
 - [Player Health and Damage](Player-Health-and-Damage)
 - [HUD implementation PR #62](https://github.com/UQcsse3200/2026-studio-2/pull/62)
-- [Reviewed HUD source](https://github.com/UQcsse3200/2026-studio-2/blob/594edee4b70338f7754bb469b87a416310fe02cc/source/core/src/main/com/csse3200/game/components/player/PlayerStatsDisplay.java)
+- [Reviewed HUD source](https://github.com/UQcsse3200/2026-studio-2/blob/4941dba0d34ee05956853892d6db4384d39e6d35/source/core/src/main/com/csse3200/game/components/player/PlayerStatsDisplay.java)
 
 ## Contribution Attribution
 

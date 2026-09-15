@@ -6,35 +6,35 @@ Team 5 develops the player’s movement, grapple, combat, health and sprite-anim
 
 ### Reviewed Implementation Status
 
-Reviewed **15 September 2026**. Main is [`9fa2e67`](https://github.com/UQcsse3200/2026-studio-2/commit/9fa2e67b763ba3f5b70b9551c616bc04e6e31603); [PR #145 — Advanced Player Mechanics + Bug Fixes](https://github.com/UQcsse3200/2026-studio-2/pull/145) is open at [`594edee`](https://github.com/UQcsse3200/2026-studio-2/commit/594edee4b70338f7754bb469b87a416310fe02cc).
+Reviewed **15 September 2026** against main [`4941dba`](https://github.com/UQcsse3200/2026-studio-2/commit/4941dba0d34ee05956853892d6db4384d39e6d35), which merged [PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145). The player mechanics described below are merged unless explicitly labelled as branch-specific.
 
-| Area | Merged main | Additional implementation in open PR #145 |
-| --- | --- | --- |
-| Movement | Walk, sprint, grounded jump and air control | Dash/recovery and revised jump handling |
-| Grapple | Projectile attachment, fixed-length joint and swing | Saved-damping restoration, persistent terrain bends, W/S climbing/descent |
-| Combat | Inventory-selected arrow variants, weapon abstraction, melee and projectile damage | Charged bow and ammunition rejection fixes |
-| Health | Damage/i-frames, HUD events and death/loss integration | Compatibility with newer action/animation states |
-| Animations | Idle/walk/sprint/jump/hurt/death/sleep | Melee/dash/bow sequence and sprite anchors |
-| Tests | Existing input, combat, health and grapple coverage | Mockito combat regressions, bow/animation tests and new grapple geometry/climb tests |
-
-The wrapping/climbing commits were added after the earlier `37e5ee4` review. They are now implemented in the submission source, but not merged or manually verified here. Test counts recorded for earlier revisions are not claimed for this newer head.
+| Area | Merged implementation |
+| --- | --- |
+| Movement | Walk, sprint, ground jump, air control, dash/recovery and S ledge dropping |
+| Grapple | Projectile attachment, swing, saved-damping restoration, persistent terrain bends and W/S climbing/descent |
+| Combat | Inventory-selected arrows, weapon abstraction, melee, projectile damage, charged bow and ammunition rejection fixes |
+| Health | Damage/i-frames, HUD events, death/loss integration and level checkpoint-respawn support |
+| Animations | Locomotion/death clips, melee/dash/bow sequence, sprite anchors and looping-completion correction |
+| Tests | Input, combat, health, animation, grapple geometry/climbing, and movement/ledge regressions |
 
 ## Controls
 
 | Input | Action |
 | --- | --- |
 | A/D or Left/Right | Horizontal movement; pump swing while attached |
-| Shift | Sprint; PR #145 also attempts dash on press |
+| Shift | Sprint; also attempts dash on press |
 | Space | Ground jump or boosted grapple release |
-| W/S | PR #145: climb/descend while attached |
+| W/S | Climb/descend while attached; S also requests ledge drop |
 | Left click | Aimed melee |
 | E | Use selected item once per press; immediate combat-arrow shot |
-| Right click | Selected arrow; PR #145 combat arrows charge until release |
+| Right click | Combat arrows charge on press and fire on release |
 | Hold/release right click with rope arrow | Keep grapple active / detach |
 | 1–9, comma/period | Select slot, previous/next item |
 | F / B / R / Forward Delete | Interact, backpack, drop selected stack, delete selected stack |
 
-Number keys select slots rather than fixed arrow types. Q cycling and an S ledge-drop action are not current bindings.
+Number keys select slots rather than fixed arrow types. Q cycling is obsolete. S dispatches both grapple-descent and ledge-drop requests; it is not an exclusive context switch.
+
+The [Arrow Selection Wheel](Arrow-Selection-Wheel) is documented separately: PR #101 merged into the inventory branch, while [PR #144](https://github.com/UQcsse3200/2026-studio-2/pull/144) remains open at this snapshot. Its Tab binding is not a current-main player control.
 
 ## Architecture
 
@@ -48,14 +48,14 @@ flowchart TD
     Factory --> Visuals["Animation and HUD components"]
 ```
 
-`PlayerFactory` assembles the player entity. Input emits requests; movement, combat and grapple components apply behaviour; health and animation events connect gameplay to presentation. Each subsystem page explains its own component responsibilities.
+`PlayerFactory` assembles the player entity, including one animation controller and the level team's `RespawnComponent`. Input emits requests; movement, combat and grapple components apply behaviour; health and animation events connect gameplay to presentation. Each subsystem page explains its own component responsibilities.
 
 ### Subsystem Documentation
 
-- [Player Movement](Player-Movement): walking, sprint, jumping and pending dash.
-- [Player Grappling](Player-Grappling): attachment, swinging and pending wrapping/climbing.
+- [Player Movement](Player-Movement): walking, sprint, jumping and dash.
+- [Player Grappling](Player-Grappling): attachment, swinging and wrapping/climbing.
 - [Player Attack System](Player-Attack-System): bow, melee, ammunition, weapon abstraction and combat regression testing.
-- [Animations](Animations): player sprite/controller states, including the pending charged bow.
+- [Animations](Animations): player sprite/controller states, including the charged bow.
 - [Player Health and Damage](Player-Health-and-Damage): damage, i-frames, hitbox and player death.
 - [Player HUD](Player-HUD) and [HUD Test Plan](Player-HUD-Test-Plan): collaborating UI system.
 - [Player inventory](Player-inventory) and [Item System](Item-System): collaborating item/inventory documentation, including branch-specific work.
@@ -73,11 +73,13 @@ Subsystem-specific timing and tuning values are documented on the linked feature
 
 ## Testing
 
-Input, movement/grapple, weapons, projectiles, health and animation have component tests. The [attack page](Player-Attack-System#testing) records the Mockito combat integration scope and revision-bound results; the [HUD test plan](Player-HUD-Test-Plan) covers visual checks. New wrapping/climbing tests were read, not rerun, for the `594edee` documentation snapshot.
+Input, movement/grapple, weapons, projectiles, health and animation have component tests. The [attack page](Player-Attack-System#testing) records combat integration coverage; [Player Movement](Player-Movement#testing) describes the new Mockito-backed tests, and the [HUD test plan](Player-HUD-Test-Plan) covers visual checks.
+
+Recorded Java 21 verification at `c900c8d`: **503 tests, zero failures/errors/skips**, with successful `formatCheck` and `javadoc` checks. This includes the grapple wrapping/climbing tests and 19 new movement/ledge tests. The count belongs to that tested submission revision, not to every later main revision; merged main `4941dba` also contains cutscene changes absent from that run. Javadoc has existing documentation warnings.
 
 ## Known Limitations
 
-PR #145 is not merged at the reviewed revision. Its latest integrated gameplay was not manually verified here. Source-identified melee, animation and grapple constraints remain on the relevant feature pages; a passing historical test run is not evidence for every later addition.
+Reviewer playtests reported a walking-animation issue after dashing, a grapple remaining attached after checkpoint respawn, and ignored grapple-side restrictions. These are reviewer-reported findings, not independently reproduced during this documentation update. See [Animations](Animations#known-limitations) and [Player Grappling](Player-Grappling#known-limitations) for evidence and reproduction details. Automated checks do not establish every visual/gameplay combination.
 
 ## Relevant Development Links
 
@@ -89,7 +91,7 @@ PR #145 is not merged at the reviewed revision. Its latest integrated gameplay w
 | [#126](https://github.com/UQcsse3200/2026-studio-2/pull/126) | Projectile/grapple/weapon updates | Merged |
 | [#131](https://github.com/UQcsse3200/2026-studio-2/pull/131) | Test fixes | Merged |
 | [#134](https://github.com/UQcsse3200/2026-studio-2/pull/134) | Animation update | Merged |
-| [#145](https://github.com/UQcsse3200/2026-studio-2/pull/145) | Combined advanced mechanics and fixes | Open |
+| [#145](https://github.com/UQcsse3200/2026-studio-2/pull/145) | Combined advanced mechanics and fixes | Merged |
 | [#84](https://github.com/UQcsse3200/2026-studio-2/pull/84) | Earlier alternative ranged/animation branch | Open; not the reference implementation here |
 
 The original ranged PR [#46](https://github.com/UQcsse3200/2026-studio-2/pull/46) was superseded by #57. [Player Features #7](https://github.com/UQcsse3200/2026-studio-2/issues/7) and subsystem issues track plans; source and merged PRs establish implementation status.
@@ -98,7 +100,7 @@ The original ranged PR [#46](https://github.com/UQcsse3200/2026-studio-2/pull/46
 
 The team comprises Dhiren Malik (`deerainn`), Darcy Franklin (`DarcyMF`), Rohan Shirkhedkar (`Rohanator2314`), Tristan Sheedy (`TristanUniCoding`), Josiah Enns (`Jjmenns`) and Aryan Bhatia ([`AryanBhatia006`](https://github.com/AryanBhatia006)).
 
-- Dhiren: initial ranged projectiles/abstraction, player-system integration, ammunition fix and Mockito combat regression tests.
+- Dhiren: initial ranged projectiles/abstraction, player-system integration, ammunition fix, Mockito combat regressions, latest-main conflict integration and 19 movement/ledge regression tests.
 - Darcy: movement/grapple/swing, projectile improvements, weapon-coordinator refactor, melee logic and related tests.
 - Rohan: player health/i-frames/death integration, camera/SOLID-layer integration, and the new rope wrapping/persistence/climbing commits.
 - Tristan: player sprites, locomotion/death animations, charged bow, damping restoration and submission integration.

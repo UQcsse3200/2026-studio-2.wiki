@@ -4,7 +4,7 @@ This existing combined-page URL is retained for older links. Its grapple details
 
 ## Introduction
 
-Reviewed 15 September 2026 against main `9fa2e67` and open [PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145) at `594edee`. Main has fixed-length grappling; the pending submission now also implements terrain wrapping and W/S rope-length controls.
+Reviewed **15 September 2026** against main [`4941dba`](https://github.com/UQcsse3200/2026-studio-2/commit/4941dba0d34ee05956853892d6db4384d39e6d35), which merged [PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145). The player mechanics described below are merged unless explicitly labelled as branch-specific.
 
 The Grapple System lets the player fire a hook at terrain and swing from it as a pendulum. It reuses the projectile pipeline built for the bow, so the grapple is a physical arrow that travels and lands rather than an instant raycast.
 
@@ -19,7 +19,7 @@ Swinging is driven by Box2D physics rather than scripted motion, so momentum car
 | Release right click | Detach from the rope |
 | Space (while attached) | Jump off the rope, keeping momentum |
 | A / D (while attached) | Pump the swing |
-| W / S (PR #145, while attached) | Retract / extend the rope |
+| W / S (while attached) | Retract / extend the rope |
 
 Rope arrows are not consumed. Q cycling is obsolete; slot numbers depend on inventory contents. E can dispatch rope-item use, but keyboard attachment still requires right-click held at impact, making right-click the normal grapple control.
 
@@ -37,7 +37,7 @@ flowchart LR
 
 ### ItemUseComponent
 
-Uses the selected inventory item to route `shoot`. A rope arrow triggers `grappleFire` immediately without consuming it; normal arrows use the bow path, which charges in PR #145. This replaces the former `ArrowSelectionComponent`/Q-selection path.
+Uses the selected inventory item to route `shoot`. A rope arrow triggers `grappleFire` immediately without consuming it; combat arrows use the charged-bow path. This replaces the former `ArrowSelectionComponent`/Q-selection path.
 
 The input component doesn't know which arrow is selected, in the same way it doesn't know which weapon is equipped.
 
@@ -80,7 +80,7 @@ The arrow doesn't build the joint itself. Box2D locks its world during a physics
 
 ### GrappleRenderComponent
 
-Draws a brown rope while attached using a lazily created `ShapeRenderer`. Main draws one straight segment. PR #145 draws each segment returned by `getRopePath()`, including intervening bends, at width 0.05 world units.
+Draws a brown rope while attached using a lazily created `ShapeRenderer`. Each segment returned by `getRopePath()` is drawn, including intervening bends, at width 0.05 world units.
 
 ## Grapple Lifecycle
 
@@ -108,7 +108,7 @@ Vector2 tangent = direction > 0 ? new Vector2(-r.y, r.x).nor() : new Vector2(r.y
 
 The joint pivots from the player's centre of mass (`getLocalCenter()`) so the pendulum hangs evenly. `setFixedRotation(true)` stops the player spinning on the rope.
 
-While attached, linear damping is 0.5. Main resets it to zero on release. PR #145 instead saves the original damping once per grapple cycle and restores it when releasing; rebuilding joints around bends does not overwrite the saved value.
+While attached, linear damping is 0.5. The component saves the original damping once per grapple cycle and restores it when releasing; rebuilding joints around bends does not overwrite the saved value.
 
 Pumping stops when total speed is greater than 7; this is not a hard velocity clamp. A zero direction applies no extra swing force.
 
@@ -120,9 +120,9 @@ Air control is reduced to 10% of ground control so a fast landing from a swing i
 
 Jumping while attached releases the rope and adds an upward impulse scaled by `ROPE_JUMP_MULTIPLIER` on top of existing velocity, so swinging fast and jumping at the bottom of the arc launches the player properly.
 
-### Terrain Wrapping and Rope Climbing — PR #145
+### Terrain Wrapping and Rope Climbing
 
-These additions are implemented in the submission source but are **not merged into main**.
+Terrain wrapping, persistent bends and W/S climbing/descent were merged in PR #145.
 
 #### Persistent bends
 
@@ -138,7 +138,7 @@ W emits `grappleClimbStart`/`grappleClimbStop`; S emits `grappleDescendStart`/`g
 
 Length is based on the actual current path each update, so blocked movement does not accumulate an ever-larger constraint request. Releasing a control synchronises the requested length back to the actual path. Extension is capped at the initial attachment length. Retraction normally leaves at least a one-unit player segment, subject to that initial-length cap; the joint also has its numerical minimum.
 
-These controls change attached rope length. They do not implement free W/S movement or an S ledge drop.
+These controls change attached rope length rather than implementing free vertical walking. S also dispatches the separate `updateLedgeDrop(true)` request introduced by the level integration; see [Player Movement](Player-Movement#ledge-dropping-and-respawn).
 
 ## Tuning
 
@@ -147,7 +147,7 @@ These controls change attached rope length. They do not implement free W/S movem
 | `SWING_FORCE` | `GrappleComponent` | 7 | Tangent force multiplier, scaled by player mass |
 | `MAX_SWING_SPEED` | `GrappleComponent` | 7 | Cap on pumped speed |
 | `SWING_DAMPING` | `GrappleComponent` | 0.5 | How fast the swing decays |
-| Release damping | `GrappleComponent` | Main: 0; PR #145: saved value | Restore drag after letting go |
+| Release damping | `GrappleComponent` | Saved pre-grapple value | Restore drag after letting go |
 | `GRAPPLE_COOLDOWN` | `GrappleComponent` | 2s | Seconds between shots |
 | `ROPE_JUMP_MULTIPLIER` | `PlayerActions` | 0.7 | Upward kick when jumping off |
 | `AIR_CONTROL` | `PlayerActions` | 0.1 | Steering while airborne |
@@ -177,9 +177,11 @@ Relevant test classes:
 - `GrappleRenderComponentTest`
 - `KeyboardPlayerInputComponentTest`
 
-PR #145 includes real Box2D damping-restoration tests. Its newer `GrappleComponentGeometryTest` covers edge discovery, rotated fixtures, moving obstacles, winding-side state and fixed-path length. Additional component/input tests cover shortening, extension limits, blocked length changes, stopping controls, W/S events and simultaneous controls. These source tests were inspected, not rerun in this wiki review.
+The merged tests include real Box2D damping-restoration coverage. `GrappleComponentGeometryTest` covers edge discovery, rotated fixtures, moving obstacles, winding-side state and fixed-path length. Component/input tests cover shortening, extension limits, blocked length changes, stopping controls, W/S events and simultaneous controls. These tests were included in the **503-test pass at `c900c8d`**; that count is revision-bound, not a fresh run of merged main.
 
-Manually select a rope arrow, jump and hold right-click toward terrain. Check attachment, swing pumping, release and Space boost. For PR #145, also route around a corner, reverse direction to unwrap, climb with W, descend with S, hold both, and test a moving platform. These new wrapping/climbing scenarios remain unverified here. Earlier user-reported airborne grapple success applies to branch `70545fc`, before these additions.
+`PlayerMovementRegressionTest` additionally checks that player actions reject dash while attached, release on Space with an upward boost while preserving horizontal momentum, and release when right-click is let go. These use a mocked grapple boundary; they do not simulate the complete rope path. `PlayerLedgeDropIntegrationTest` separately covers the S-key ledge route. See [Player Movement](Player-Movement#testing).
+
+Manually select a rope arrow, jump and hold right-click toward terrain. Check attachment, swing pumping, release and Space boost. Also route around a corner, reverse direction to unwrap, climb with W, descend with S, hold both, and test a moving platform. These new wrapping/climbing scenarios remain unverified here. Earlier user-reported airborne grapple success applies to branch `70545fc`, before these additions.
 
 ## Known Limitations
 
@@ -187,9 +189,13 @@ There is no impact effect when the arrow lands. It disappears and the rope appea
 
 The grapple can attach to any terrain on the `OBSTACLE` or `GROUND` layers, so there is currently nothing stopping a player grappling past sections of a level. Restricting valid anchor points is future work and needs coordination with the map team.
 
-Main renders a straight line; PR #145 renders taut segments around bends, still without physical sag.
+The renderer draws taut segments around bends, without physical sag.
 
-The attachment and groundedness paths already use the equivalent `SOLID` mask; this is not an outstanding mismatch. Platform-side grapple permissions are not enforced by this collision path. Polygon-only routing and the contact limit constrain the pending wrapping implementation; arbitrary terrain shapes and all movement combinations are not proven by the included tests.
+The attachment and groundedness paths already use the equivalent `SOLID` mask; this is not an outstanding mismatch. Platform-side grapple permissions are not enforced by this collision path. Polygon-only routing and the contact limit constrain the wrapping implementation; arbitrary terrain shapes and all movement combinations are not proven by the included tests.
+
+### Reviewer-Reported Issues
+
+[PR #145 playtesting](https://github.com/UQcsse3200/2026-studio-2/pull/145#pullrequestreview-5209088311) reported the rope staying attached after an out-of-map checkpoint respawn: jump off the map, grapple its underside, then fall below the respawn threshold. The report also notes rope/terrain visual alignment and ignored grapple-side restrictions. These were not independently reproduced in this documentation update and are not claimed fixed by the new tests. The source respawn path repositions the existing player without explicitly releasing its grapple.
 
 ## Relevant Development Links
 
@@ -197,10 +203,12 @@ The attachment and groundedness paths already use the equivalent `SOLID` mask; t
 
 - [Grappling Mechanic #30](https://github.com/UQcsse3200/2026-studio-2/issues/30)
 - [Projectile/grapple PR #126](https://github.com/UQcsse3200/2026-studio-2/pull/126)
-- [Pending grapple implementation](https://github.com/UQcsse3200/2026-studio-2/blob/594edee4b70338f7754bb469b87a416310fe02cc/source/core/src/main/com/csse3200/game/components/item/weapons/bow/grapple/GrappleComponent.java)
+- [Merged grapple implementation](https://github.com/UQcsse3200/2026-studio-2/blob/4941dba0d34ee05956853892d6db4384d39e6d35/source/core/src/main/com/csse3200/game/components/item/weapons/bow/grapple/GrappleComponent.java)
 
 ## Contribution Attribution
 
 The grapple system, swing physics, rope rendering, camera aiming, arrow switching and associated tests were implemented by Darcy Franklin (DarcyMF). The projectile pipeline the grapple arrow reuses was built by Dhiren Malik (deerainn) as part of the ranged attack system.
 
-That original credit includes historical arrow cycling; current selection integrates the inventory system. Later work includes Rohan Shirkhedkar's hold/SOLID-layer integration and new terrain wrapping, bend persistence and W/S climbing; Tristan Sheedy's damping restoration; and Jared Smith's moving-platform integration. New grapple geometry and climb tests accompany Rohan's pending commits.
+That original credit includes historical arrow cycling; current selection integrates the inventory system. Later work includes Rohan Shirkhedkar's hold/SOLID-layer integration and new terrain wrapping, bend persistence and W/S climbing; Tristan Sheedy's damping restoration; and Jared Smith's moving-platform integration. New grapple geometry and climb tests accompany Rohan's merged commits.
+
+Dhiren Malik added the player-action/grapple interaction regressions and merged-input/ledge coverage; these complement the grapple component and geometry tests without reassigning their authorship.

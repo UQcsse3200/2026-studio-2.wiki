@@ -4,7 +4,7 @@
 
 The Player Animation System selects sprite clips in response to movement, combat and input events. `PlayerAnimationController` drives `AnimationRenderComponent`; combat damage stays in the combat components. Death-animation completion also signals the screen to finish the player-loss transition.
 
-This existing wiki page previously described the separate, unmerged [PR #84](https://github.com/UQcsse3200/2026-studio-2/pull/84) animation design. The current description instead references main `9fa2e67` and open [PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145) at `594edee`, reviewed **15 September 2026**. Pending features are not presented as merged.
+This existing wiki page previously described the separate [PR #84](https://github.com/UQcsse3200/2026-studio-2/pull/84) animation design. This description follows main `4941dba`, including merged [PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145), reviewed **15 September 2026**. The older alternative API is retained only as historical context.
 
 ## Architecture
 
@@ -26,13 +26,13 @@ Main registers idle, walk and sprint loops; jump, hurt and death one-shots; and 
 String desired = moving ? (sprinting ? "sprint" : "walk") : "idle";
 ```
 
-PR #145 additionally registers `melee`, `dash`, `air_dash`, `bow_draw`, `bow_hold` and `bow_shoot`. Its actual state flags include `moving`, `sprinting`, `jumping`, `dashing`, `hurt`, `attacking`, `dead`, `charging`, `drawingIn` and `bowActive`; the older `drawingBow`/`holdingBow`/`releasingBow` API on this page belongs to a different branch.
+The merged factory also registers `melee`, `dash`, `air_dash`, `bow_draw`, `bow_hold` and `bow_shoot`. Its actual state flags include `moving`, `sprinting`, `jumping`, `dashing`, `hurt`, `attacking`, `dead`, `charging`, `drawingIn` and `bowActive`; the older `drawingBow`/`holdingBow`/`releasingBow` API on this page belongs to a different branch.
 
 ### `AnimationRenderComponent` and Sprite Alignment
 
 The older PR #84 design described an entity-wide 1.15× bow scale pulse. That is not the reviewed PR #145 implementation. Instead, the renderer supports per-animation pixel anchors so larger melee/dash/bow canvases align with the player. Left-facing rendering mirrors the horizontal anchor.
 
-Shared pixel scaling and UV-based flipping already exist on main; the per-animation anchor extension is pending. PR #145 also makes `isFinished()` return false for looping playback modes, preventing a hold loop from being mistaken for a completed one-shot. Playback time advances only while the entity service is unpaused.
+Shared pixel scaling, UV-based flipping and per-animation anchors are merged. The renderer also makes `isFinished()` return false for looping playback modes, preventing a hold loop from being mistaken for a completed one-shot. Playback time advances only while the entity service is unpaused.
 
 ## Animation Lifecycle
 
@@ -40,9 +40,9 @@ Shared pixel scaling and UV-based flipping already exist on main; the per-animat
 
 Death starts the one-shot death clip and suppresses normal movement/hurt handling. Its completion emits `deathAnimationFinished` once, allowing the main/tutorial screen to schedule removal and display the loss screen.
 
-PR #145 guards a clean active bow sequence against subsequent jump, dash, hurt and melee animation requests. This is animation priority, not damage immunity or an action lock. It is not a complete mutually exclusive state machine: movement handlers lack a hurt guard, beginning a charge does not clear every pre-existing flag, and `sleep()` lacks dead/bow guards. Those source-level limitations remain unresolved.
+The controller guards a clean active bow sequence against subsequent jump, dash, hurt and melee animation requests. This is animation priority, not damage immunity or an action lock. It is not a complete mutually exclusive state machine: movement handlers lack a hurt guard, beginning a charge does not clear every pre-existing flag, and `sleep()` lacks dead/bow guards. Those source-level limitations remain unresolved.
 
-### Bow Draw / Hold / Release — PR #145
+### Bow Draw / Hold / Release
 
 1. `chargeStart` starts one-shot `bow_draw`, records the aimed facing and enters the bow state.
 2. Draw completion enters looping `bow_hold`.
@@ -62,10 +62,10 @@ The current implementation uses **`chargeStart` and `chargeRelease`**, not the f
 | `hurt` | Accepted combat damage | Hurt clip, subject to priority guards |
 | `death` | Health reaches zero | Death clip |
 | `deathAnimationFinished` | Animation controller | Screen handles player removal/loss |
-| `melee` (PR #145 animation) | Left-click input | Melee clip, independent of whether damage ray hits |
-| `dashStart` / `airDashStart` (PR #145) | PlayerActions | Both currently select `air_dash` |
-| `chargeStart` / `chargeRelease` (PR #145) | ItemUseComponent | Bow draw/hold/shoot |
-| `sprintEnd` (PR #145) | PlayerActions | End sprint animation state after grace period |
+| `melee` | Left-click input | Melee clip, independent of whether damage ray hits |
+| `dashStart` / `airDashStart` | PlayerActions | Both currently select `air_dash` |
+| `chargeStart` / `chargeRelease` | ItemUseComponent | Bow draw/hold/shoot |
+| `sprintEnd` | PlayerActions | End sprint animation state after grace period |
 
 ## Tuning
 
@@ -80,11 +80,11 @@ Clip timing is registered in `PlayerFactory`. Frame duration is not total clip l
 | hurt | 0.04 | One-shot | Main |
 | death | 0.1458 | One-shot | Main |
 | sleep | 0.1458 | Loop | Main |
-| melee | 0.03 | One-shot | PR #145 |
-| dash / air_dash | 0.025 | One-shot | PR #145 |
-| bow_draw | 0.08 | One-shot | PR #145 |
-| bow_hold | 0.1 | Loop | PR #145 |
-| bow_shoot | 0.05 | One-shot | PR #145 |
+| melee | 0.03 | One-shot | Main |
+| dash / air_dash | 0.025 | One-shot | Main |
+| bow_draw | 0.08 | One-shot | Main |
+| bow_hold | 0.1 | Loop | Main |
+| bow_shoot | 0.05 | One-shot | Main |
 
 These are presentation values, not damage, attack-cooldown or invulnerability timings.
 
@@ -92,12 +92,12 @@ These are presentation values, not damage, attack-cooldown or invulnerability ti
 
 Dedicated animation tests now exist; the old statement that the controller has no tests is obsolete.
 
-- `PlayerAnimationControllerTest`: selected locomotion/death transitions, one-time death completion, and pending draw/hold/shoot, quick release, tested bow priorities and death override.
+- `PlayerAnimationControllerTest`: selected locomotion/death transitions, one-time death completion, and draw/hold/shoot, quick release, tested bow priorities and death override.
 - `PlayerAtlasTest`: active tests for named atlas regions, including bow additions; not comprehensive melee/dash asset assertions.
 - `AnimationRenderComponentTest`: scaling, flipping and looping-completion behaviour.
 - `PlayerCombatIntegrationTest`: bow charging and death cancellation in the real inventory/weapon flow with Mockito dependencies, not visual playback.
 
-The recorded 435-test pass applies to executable revision `0c08a7f` before the new grapple commits. No fresh game tests or visual playtest were performed for this wiki revision. Manually check bow quick/long hold, last-arrow release, facing/anchor alignment, hurt/movement overlaps, ground/air dash visuals and death completion. See [Player Attack System](Player-Attack-System#testing) for combat regression evidence.
+These animation tests were included in the **503-test pass at `c900c8d`**. That result predates additional cutscene changes present in merged main; it is not a fresh main-wide count. No independent visual playtest was performed for this wiki update. Manually check bow quick/long hold, last-arrow release, facing/anchor alignment, hurt/movement overlaps, ground/air dash visuals and death completion. See [Player Attack System](Player-Attack-System#testing) for revision-bound verification evidence.
 
 ## Known Limitations
 
@@ -107,13 +107,17 @@ The recorded 435-test pass applies to executable revision `0c08a7f` before the n
 - Animation completion depends on clip time, not landing detection or i-frame duration.
 - Tests verify selected transitions/render calls, not every frame's visual alignment or gameplay overlap.
 
+### Reviewer-Reported Behaviour
+
+[Jared's PR #145 review](https://github.com/UQcsse3200/2026-studio-2/pull/145#pullrequestreview-5209886231) reports walking animation sometimes staying on or off after a dash. His reproduction is to jump off a spike and hold Shift until landing. This is reviewer-reported, not independently reproduced in this documentation update; the new movement tests do not verify visual animation recovery. Suggestions about separating sprint/dash controls and reducing jump delay are game-feel feedback, not confirmed animation defects.
+
 ## Relevant Development Links
 
 - [Player sprite/animation PR #67](https://github.com/UQcsse3200/2026-studio-2/pull/67)
 - [Merged animation update PR #134](https://github.com/UQcsse3200/2026-studio-2/pull/134)
 - [Historical alternative animation work PR #84](https://github.com/UQcsse3200/2026-studio-2/pull/84)
-- [Pending combined mechanics PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145)
-- [Reviewed controller source](https://github.com/UQcsse3200/2026-studio-2/blob/594edee4b70338f7754bb469b87a416310fe02cc/source/core/src/main/com/csse3200/game/components/player/PlayerAnimationController.java)
+- [Merged combined mechanics PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145)
+- [Reviewed controller source](https://github.com/UQcsse3200/2026-studio-2/blob/4941dba0d34ee05956853892d6db4384d39e6d35/source/core/src/main/com/csse3200/game/components/player/PlayerAnimationController.java)
 
 ## Contribution Attribution
 

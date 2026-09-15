@@ -4,7 +4,7 @@
 
 The Player Health and Damage System controls health changes, the invulnerability window after a hit, and the transition from player death to the loss screen. It separates combat rules from hitbox detection, animation and HUD presentation.
 
-Player health, damage filtering and death integration are merged on main at `9fa2e67`. This page was reviewed **15 September 2026**, also checking the open [PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145) at `594edee` for compatibility differences.
+Reviewed **15 September 2026** against main [`4941dba`](https://github.com/UQcsse3200/2026-studio-2/commit/4941dba0d34ee05956853892d6db4384d39e6d35), which merged [PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145). The player mechanics described below are merged unless explicitly labelled as branch-specific.
 
 ## Architecture
 
@@ -26,7 +26,7 @@ Stores current/max health, attack damage and the invulnerability deadline. It re
 
 The physical `ColliderComponent` handles solid contact. The separate `HitboxComponent` creates a sensor fixture on `PhysicsLayer.PLAYER` for combat interactions. Changing the ordinary collider’s scale does not also resize that separate sensor via the collider helper.
 
-The player’s rendered/entity width is scaled to 0.6 world units. Main uses collider scale 0.9 × 0.9; PR #145 uses 1 × 1, with density 1.5 in both.
+The player’s rendered/entity width is scaled to 0.6 world units. The merged factory uses collider scale 1 × 1 with density 1.5.
 
 The [Player HUD](Player-HUD) listens to health updates and displays two HP per heart using rounding up: 10 HP shows five hearts and 9 HP still shows five. HUD artwork/display belongs to the UI collaboration; Team 5’s health system supplies the integration events. See [inventory documentation](Player-inventory) for potion items; item use refuses a full-health potion and otherwise heals within the maximum.
 
@@ -57,7 +57,13 @@ Invulnerability is **damage filtering**, not collision immunity or an implemente
 4. On completion, it emits `deathAnimationFinished` once.
 5. Main/tutorial screen listeners schedule player removal and post `gameEnd` with the loss state.
 
-This describes input inhibition and the normal animation-to-loss transition, not a guarantee that all physics instantly freezes: vertical velocity is preserved, and PR #145 has additional active dash/recovery state. The pending bow also cancels a charge on death without refunding already-reserved ammunition.
+This describes input inhibition and the normal animation-to-loss transition, not a guarantee that all physics instantly freezes: vertical velocity is preserved, and the action component has active dash/recovery state. The bow also cancels a charge on death without refunding already-reserved ammunition.
+
+### Checkpoint Respawn Is Separate from Death
+
+`PlayerFactory` also attaches the level team's `RespawnComponent`. Falling below y = -10 emits `respawnAtCheckpoint`; the active `GameArea` repositions the existing player at the last active checkpoint in configuration order, or the default spawn. This path is separate from health reaching zero and completing the loss animation. It does not create a new player or explicitly reset every movement/grapple state.
+
+[PR #145 playtesting](https://github.com/UQcsse3200/2026-studio-2/pull/145#pullrequestreview-5209088311) reported the grapple remaining attached after this repositioning. This is a reviewer-reported issue, not a fix delivered by the regression tests.
 
 ### Enemy Lifecycle Boundary
 
@@ -81,9 +87,11 @@ Relevant test classes:
 
 - `CombatStatsComponentTest`: clamping, per-instance health limits, direct/event damage, invulnerability and death transitions.
 - `PlayerAnimationControllerTest`: death playback, selected blocked events and one-time completion.
-- `PlayerCombatIntegrationTest` (PR #145): charge cancellation on death alongside the inventory/weapon flow.
+- `PlayerCombatIntegrationTest`: charge cancellation on death alongside the inventory/weapon flow.
 
-The original regression-branch playtest reported damage, player loss and skeleton death working. Exact hurt timing, i-frame duration and integrated PR #145 state combinations were not independently measured.
+`RespawnComponentTest` covers threshold/event dispatch, not full player-state reset after respawn. Health/animation/combat tests were included in the 503-test run at `c900c8d`; see [Player Attack System](Player-Attack-System#testing) for the revision and verification limits.
+
+The original regression-branch playtest reported damage, player loss and skeleton death working. Exact hurt timing, i-frame duration and integrated player state combinations were not independently measured.
 
 ## Known Limitations
 
@@ -98,8 +106,8 @@ The original regression-branch playtest reported damage, player loss and skeleto
 - [Damage/invulnerability/death ticket #32](https://github.com/UQcsse3200/2026-studio-2/issues/32)
 - [Hitbox ticket #33](https://github.com/UQcsse3200/2026-studio-2/issues/33)
 - [Merged health PR #69](https://github.com/UQcsse3200/2026-studio-2/pull/69)
-- [Reviewed combat-stat source](https://github.com/UQcsse3200/2026-studio-2/blob/594edee4b70338f7754bb469b87a416310fe02cc/source/core/src/main/com/csse3200/game/components/CombatStatsComponent.java)
+- [Reviewed combat-stat source](https://github.com/UQcsse3200/2026-studio-2/blob/4941dba0d34ee05956853892d6db4384d39e6d35/source/core/src/main/com/csse3200/game/components/CombatStatsComponent.java)
 
 ## Contribution Attribution
 
-Rohan Shirkhedkar implemented/integrated player damage, configurable i-frames and health/death hooks. Tristan Sheedy contributed player death animation/input handling and player sizing; Josiah Enns contributed hurt animation. Dhiren Malik contributed projectile-damage integration and combat regressions. UI/HUD work includes Ayooluwa Fadeyibi and the UI team; enemy lifecycle work includes Jordan Conis, Ernie Cheng and Team 1. These collaborations are not reassigned wholesale to Team 5.
+Rohan Shirkhedkar implemented/integrated player damage, configurable i-frames and health/death hooks. Tristan Sheedy contributed player death animation/input handling and player sizing; Josiah Enns contributed hurt animation. Dhiren Malik contributed projectile-damage integration and combat regressions. UI/HUD work includes Ayooluwa Fadeyibi and the UI team; enemy lifecycle work includes Jordan Conis, Ernie Cheng and Team 1. Checkpoint/respawn and ledge integration belong to the level team. These collaborations are not reassigned wholesale to Team 5.

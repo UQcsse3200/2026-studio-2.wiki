@@ -6,7 +6,7 @@ The Player Attack System provides mouse-aimed bow and melee combat while separat
 
 The original Sprint 1 bow used unlimited ammunition. Main now integrates inventory-selected standard, fire and cold arrows, while rope arrows route to the grapple system without being consumed.
 
-Reviewed 15 September 2026 against main `9fa2e67` and open [PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145) at `594edee`. Charged bow and the ammunition regression fixes below are in that PR, **not yet merged**.
+Reviewed **15 September 2026** against main [`4941dba`](https://github.com/UQcsse3200/2026-studio-2/commit/4941dba0d34ee05956853892d6db4384d39e6d35), which merged [PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145). The player mechanics described below are merged unless explicitly labelled as branch-specific.
 
 ## Controls
 
@@ -15,12 +15,14 @@ Reviewed 15 September 2026 against main `9fa2e67` and open [PR #145](https://git
 | `E`         | Use the selected item; fire a combat arrow immediately |
 | Release `E` | Allows another arrow to be fired      |
 | Left click | Attempt melee toward the mouse cursor |
-| Right click | Main: fire selected arrow; PR #145: charge combat arrow on press, fire on release |
+| Right click | Charge selected combat arrow on press; fire on release |
 | 1–9 or comma/period | Select an inventory slot / previous or next item |
 
 Only one arrow is fired per key press, preventing repeated attacks while the key is held.
 
 Slots are not fixed arrow-type bindings. Rope arrows remain immediate on right-click; hold it to stay grappled. Potions use E and are ignored by right-click shooting. See [Player Grappling](Player-Grappling) and [Player inventory](Player-inventory). The inventory page also describes newer inventory-branch work; its grid/API details should not be assumed to be merged into this player revision.
+
+The [Arrow Selection Wheel](Arrow-Selection-Wheel) documents separate inventory-branch work: PR #101 merged into `feat/advanced-inventory-system`, whose PR #144 remains open at this snapshot. Its Tab control and selection API are not part of this main revision. Likewise, selected Sword/Spear item attacks from that branch should not be confused with the merged left-click `MeleeComponent` path.
 
 ## Architecture
 
@@ -43,7 +45,7 @@ The input component does not know which weapon is equipped.
 
 ### `ItemUseComponent`
 
-Routes the selected inventory item to bow, grapple or potion behaviour. A normal E arrow request selects the arrow type, emits `primaryAttack`, consumes one arrow and emits `itemUsed`. The pending readiness check rejects unavailable/busy primary weapons before spending ammunition.
+Routes the selected inventory item to bow, grapple or potion behaviour. A normal E arrow request selects the arrow type, emits `primaryAttack`, consumes one arrow and emits `itemUsed`. The readiness check rejects unavailable/busy primary weapons before spending ammunition.
 
 ### `WeaponComponent`
 
@@ -74,7 +76,7 @@ Implements `PrimaryWeapon` and owns bow-specific behaviour:
 - Creates the arrow through `ProjectileFactory`.
 - Registers the projectile with `EntityService`.
 - Plays the attack sound.
-- Triggers `attackAnimation`; PR #145's charged sprite sequence separately follows charge events.
+- Triggers `attackAnimation`; the charged sprite sequence separately follows charge events.
 - Enforces a 0.4-second cooldown shared by its E and right-click paths.
 
 ### `ProjectileFactory`
@@ -99,7 +101,7 @@ Enemy death and removal are handled separately from the attack system. The curre
 
 `MeleeComponent` already exists on main. It raycasts one world unit toward the cursor against NPC fixtures and uses the player's combat stats to apply a hit. The configured player base attack is 2. Its 0.3-second cooldown begins on an accepted attempt even when the ray misses. Terrain is not in the raycast filter, creating a source-identified through-wall concern; this has not been manually reproduced here.
 
-## Charged Bow and Ammunition Fix — PR #145
+## Charged Bow and Ammunition Handling
 
 Right-click reserves/consumes one selected combat arrow at charge start and emits `itemUsed` and `chargeStart`. No projectile is created until release. The release direction uses the current cursor aim. Speed scales from 0.3 times base speed for a tap to 1.5 times base speed after 1.5 seconds; damage and maximum range stay unchanged. E remains immediate at base speed.
 
@@ -156,7 +158,7 @@ Coverage includes successful shots, empty/last-arrow inventory, standard/fire/co
 
 Before the original ammo fix (`fd64fdd`), firing once and retrying during cooldown from a stack of three left **1 arrow instead of the expected 2**. The regression passes after `26f0cec`. Later charged-bow integration added protection against repeated charge starts and E during charging.
 
-Recorded Java 21 checks on executable revision `0c08a7f` (documented at `37e5ee4`): **435 tests, zero failures/errors/skips**, plus passing `formatCheck` and `javadoc` with existing warnings. These results predate the new wrapping/climbing commits through `594edee`; those newer tests were inspected but not rerun for this wiki edit.
+Recorded Java 21 verification at `c900c8d`: **503 tests, zero failures/errors/skips**, with successful `formatCheck` and `javadoc` checks. This includes the grapple wrapping/climbing tests and 19 new movement/ledge tests. The count belongs to that tested submission revision, not to every later main revision; merged main `4941dba` also contains cutscene changes absent from that run. Javadoc has existing documentation warnings.
 
 ```bash
 ./gradlew :core:test --tests '*PlayerCombatIntegrationTest' --tests '*ItemUseComponentTest' --tests '*BowComponentTest'
@@ -165,11 +167,13 @@ Recorded Java 21 checks on executable revision `0c08a7f` (documented at `37e5ee4
 ./gradlew javadoc
 ```
 
-Run from `source` with Java 21. Dhiren reported ammunition/counts, inventory, movement, airborne grapple, collisions/damage, skeleton death, potions and pause/death working on the earlier `70545fc` branch. That is user-reported evidence, not a visual test of the integrated charged bow or new climbing. On the current PR, manually check quick/long charge, slot changes and last-arrow release, E/right-click cooldown, rope wrapping/climbing and death cancellation. Exact aiming matrices, i-frame timing and animation overlaps remain unverified.
+Run from `source` with Java 21. Dhiren reported ammunition/counts, inventory, movement, airborne grapple, collisions/damage, skeleton death, potions and pause/death working on the earlier `70545fc` branch. That is user-reported evidence, not a visual test of the integrated charged bow or new climbing. For the merged player mechanics, manually check quick/long charge, slot changes and last-arrow release, E/right-click cooldown, rope wrapping/climbing and death cancellation. Exact aiming matrices, i-frame timing and animation overlaps remain unverified.
+
+The latest test-only additions are [movement regressions (`fee4e84`)](https://github.com/UQcsse3200/2026-studio-2/commit/fee4e84) and [ledge-drop integration (`c900c8d`)](https://github.com/UQcsse3200/2026-studio-2/commit/c900c8d). Their 19 tests complement combat coverage; see [Player Movement](Player-Movement#testing) for scope.
 
 ## Known Limitations
 
-- Fire/cold arrows emit effect requests, but no `applyFire`/`burn`/`applyCold`/`slow` receivers were found in reviewed main/PR Java source. Direct damage works separately; ongoing burning/slowing is not established.
+- Fire/cold arrows emit effect requests, but no `applyFire`/`burn`/`applyCold`/`slow` receivers were found in reviewed main Java source. Direct damage works separately; ongoing burning/slowing is not established.
 - The arrow uses a programmatically rendered shaft rather than final artwork.
 - Enemy death/removal is outside the current attack component.
 - PR #145 contains actual attack sprite integration, but its priority/overlap limitations remain documented on [Animations](Animations).
@@ -181,11 +185,11 @@ Run from `source` with Java 21. Dhiren reported ammunition/counts, inventory, mo
 - [Initial ranged attack implementation](https://github.com/UQcsse3200/2026-studio-2/commit/da6ecb86f27b45f35163c830f193335718f063d9)
 - [Attack abstraction refactor](https://github.com/UQcsse3200/2026-studio-2/commit/7b4c741a9389bac113c568a3aba3b661490754ba)
 - [Projectile/weapon update PR #126](https://github.com/UQcsse3200/2026-studio-2/pull/126)
-- [Pending bow/mechanics/fixes PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145)
-- [Reviewed weapon implementation](https://github.com/UQcsse3200/2026-studio-2/tree/594edee4b70338f7754bb469b87a416310fe02cc/source/core/src/main/com/csse3200/game/components/item/weapons)
+- [Merged bow/mechanics/fixes PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145)
+- [Reviewed weapon implementation](https://github.com/UQcsse3200/2026-studio-2/tree/4941dba0d34ee05956853892d6db4384d39e6d35/source/core/src/main/com/csse3200/game/components/item/weapons)
 
 ## Contribution Attribution
 
 The ranged-attack implementation, automated tests, attack abstraction, and initial player-system integration were completed by Dhiren Malik (`deerainn`). Movement and grapple functionality were implemented by Darcy Franklin, while later integration changes to camera handling, physics, and damage events were completed by Rohan Shirkhedkar
 
-Later contributions include Darcy's weapon/projectile refactoring and melee implementation, Tristan Sheedy's charged-bow integration, Josiah Enns's attack-animation work, and Dhiren's ammunition fix and Mockito combat regression coverage. Inventory/item-use and elemental-item integration also include other teams' work; the player system builds on those contributions rather than claiming sole ownership.
+Later contributions include Darcy's weapon/projectile refactoring and melee implementation, Tristan Sheedy's charged-bow integration, Josiah Enns's attack-animation work, and Dhiren's ammunition fix, Mockito combat regressions, conflict integration and later movement/ledge regression coverage. Inventory/item-use and elemental-item integration also include other teams' work; the player system builds on those contributions rather than claiming sole ownership.
