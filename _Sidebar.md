@@ -40,6 +40,8 @@
 
 [Player Attack System](Player-Attack-System)
 
+[Arrow Selection Wheel](Arrow-Selection-Wheel)
+
 [Player Movement](Player-Movement)
 
 [Player Grappling](Player-Grappling)
