@@ -196,7 +196,7 @@ These UI values are separate from player health and i-frame configuration in [Pl
 
 ## Relevant Development Links
 
-- [Player HUD Test Plan](Player-HUD-Test-Plan)
+- [Player HUD & Menus Test Plan](https://github.com/UQcsse3200/2026-studio-2/wiki/Player-HUD-&-Menus-Test-Plan)
 - [Player Health and Damage](Player-Health-and-Damage)
 - [Player Inventory](Player-inventory)
 - [HUD implementation PR #62](https://github.com/UQcsse3200/2026-studio-2/pull/62)
