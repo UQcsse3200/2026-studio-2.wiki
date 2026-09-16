@@ -1,6 +1,6 @@
 # Cutscene Framework
 
-> **Status:** Draft — written against PR #151 (*136 cutscene framework*) and PR #166 (*final additional cutscenes*).
+> written against PR #151 (*136 cutscene framework*) and PR #166 (*final additional cutscenes*).
 
 ## Overview
 
