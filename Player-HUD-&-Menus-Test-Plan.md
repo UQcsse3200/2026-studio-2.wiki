@@ -13,9 +13,10 @@ HUD (health bar + hotbar), Backpack, and the Game End screen.
 | MM-1 | Launch the game. | Main menu loads with the Odysseus logo, a background image, and 5 buttons: **Play** and **Continue** in a left column, **Minigames** and **Settings** in a right column, **Exit** centred at the bottom. |
 | MM-2 | Watch the background for ~5 seconds without interacting. | The background image gently shakes/jitters continuously (small, smooth back-and-forth motion) — it should never reveal a gap or edge at the screen border while shaking. |
 | MM-3 | Hover/click each button. | Every button visibly swaps to its "down" art while pressed and back to "up" on release. |
-| MM-4 | Click **Play**. | Screen fades to black, then fades in to the tutorial/game screen — no instant hard-cut. |
-| MM-5 | Click **Exit**. | Application closes. |
-| MM-6 | Resize or test at a different resolution (if supported). | Logo and all 5 buttons stay proportionally positioned — logo above the buttons, columns evenly spaced, Exit still centred — nothing overlaps or runs off-screen. |
+| MM-4 | Click **Play**. | First cutscene is shown, with a static image and text appearing one character at a time. |
+| MM-5 | Click or use **Tab** to progress through cutscenes. | Cutscenes play, with text appearing one character at a time. Clicking or pressing tab early displays the full text immediately. After the final cutscene, the screen fades to black, then fades in to the tutorial/game screen — no instant hard-cut. |
+| MM-6 | Click **Exit**. | Application closes. |
+| MM-7 | Resize or test at a different resolution (if supported). | Logo and all 5 buttons stay proportionally positioned — logo above the buttons, columns evenly spaced, Exit still centred — nothing overlaps or runs off-screen. |
 
 ---
 
