@@ -173,9 +173,19 @@ Uses delta time to move in a direction specified by the SpikyBallTrap (uses the 
 
 ### RotatableMapComponent
 
+Stores a rotation float for the entity, allowing for other components to read the requested rotation and update accordingly. In the future, it will rotate the hitbox of the entity as well, but there are currently some issues with the calculation. This is performed in an initialisation frame (the first frame of update()). 
+
 ### AttachableMapComponent
 
+Stores information about the parent entity the entity with this component found to attach to, it's offset from that parent and whether it has attempted to find a parent yet. When applied to an (the child) entity close to another (the parent) entity that is below it, the child will attach and follow all movements made to the body of that parent entity. 
+
+#### Methods
+- *(Override)update()* tries to discover a parent to attempt to attach to, or, if attached to a parent, forces the child to make any movements the parent has made since this child last checked 
+- *discoverParent()* shoots a raycast down from its base (accounting for rotation - 0f base = down, 180f = up) and looks for any valid entity within a close enough distance. If it finds any entity close enough, it stores a reference and sets attached to true. Either way, discovery has been attempted and will not be attempted again. 
+- *moveWithParent()* uses the offset from the parent and the parent's new location this frame to calculate whether/how much the child needs to move this frame. this emulates the idea of being attached another entity, and only works if the parent entity is not null.
+
 ### ActivatableMapComponent
+Stores an entity's activation state
 
 ### CheckpointComponent
 
