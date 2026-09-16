@@ -1,3 +1,449 @@
+# Cutscene Framework
+
+> **Status:** Draft — written against PR #151 (*136 cutscene framework*) and PR #166 (*final additional cutscenes*).
+
+## Overview
+
+The **Cutscene Framework** is a reusable, fully **data-driven** system for displaying fullscreen cutscenes in the game. A cutscene is an ordered sequence of fullscreen JPEG images that fade into one another, with an optional text box overlaid on each scene to provide narrative context.
+
+Cutscenes are defined **entirely by assets** — a `config.json` manifest plus the scene JPEGs — stored in a folder under `core/assets/images/cutscenes/<name>/`. This means **new cutscenes can be added without writing any Java code**: drop the images and a manifest into a new folder and the framework picks it up.
+
+The framework was introduced in PR #151 and powers the intro cutscene (`cutscene1`) that plays once per game session when the player presses **Play** on the main menu. PR #166 extended it with two additional cutscenes (`cutscene2`, `cutscene3`) that bookend the Cyclops fight, currently triggerable only via the debug terminal.
+
+### Key features
+
+- **Isolated `CutsceneScreen`** — a self-contained screen with its own input, resource, and render services, so it never collides with gameplay. When the cutscene finishes it fades to black and hands off to a configured destination screen (e.g. the tutorial level).
+- **Fade state machine** — each scene fades in, the text box fades out, the next image fades in, and the final scene fades to black before the destination screen is created.
+- **TAB + mouse click advance** — both triggers advance the flow: first through the text box pages, then to the next scene image, repeating until the last scene.
+- **Terminal command** — `cutscene <name>` starts any cutscene from the in-game debug terminal, with the destination screen configurable per screen.
+- **Intro cutscene wiring** — pressing **Play** on the main menu plays `cutscene1` once per game session before entering the tutorial level, with a graceful fallback to the tutorial if the cutscene is missing.
+- **Text box integration** — `TextBoxComponent` was extended with externally-driven calls (`advance()`, `revealCurrentPage()`, `dismiss()`, `setOpacity()`, paging state queries) so the cutscene screen can drive it.
+
+---
+
+## Architecture
+
+The framework follows the game's existing **screen + service locator** architecture. A cutscene is loaded from disk, wrapped in a validated `LoadedCutscene`, and handed to an isolated `CutsceneScreen` that runs a fade-driven state machine before transitioning to the destination screen.
+
+```mermaid
+flowchart LR
+    subgraph Trigger
+        MM[MainMenuActions\nonPlay]
+        TERM[Terminal\ncutscene &lt;name&gt;]
+    end
+    subgraph Core
+        GAME[GdxGame]
+        LOADER[CutsceneLoader]
+        CMD[CutsceneCommand]
+    end
+    subgraph Assets
+        DIR[images/cutscenes/&lt;name&gt;/\nconfig.json + scene*.jpeg]
+    end
+    subgraph Screen
+        SCREEN[CutsceneScreen]
+        INPUT[CutsceneInputComponent]
+        TB[TextBoxComponent]
+    end
+
+    MM -->|startInitialCutscene| GAME
+    TERM --> CMD
+    CMD -->|load| LOADER
+    GAME -->|load| LOADER
+    LOADER -->|reads| DIR
+    LOADER -->|LoadedCutscene| GAME
+    GAME -->|startCutscene| SCREEN
+    SCREEN --> INPUT
+    SCREEN --> TB
+    SCREEN -->|transitionTo| GAME
+```
+
+### Flow summary
+
+1. A cutscene is **triggered** either by the main menu (`startInitialCutscene()`) or by the debug terminal (`cutscene <name>` → `CutsceneCommand`).
+2. `GdxGame` asks the `CutsceneLoader` to load and validate the named cutscene from `images/cutscenes/<name>/`.
+3. The loader returns a `Result` wrapping a validated `LoadedCutscene` (or an error message).
+4. `GdxGame.startCutscene(...)` disposes the current screen and swaps in a `CutsceneScreen`.
+5. `CutsceneScreen` loads the scene textures + music, then runs its fade state machine, driven by `CutsceneInputComponent` (TAB / mouse click) and `TextBoxComponent`.
+6. On completion the screen fades to black and calls `GdxGame.transitionTo(destination)`, which fades into the destination screen.
+
+---
+
+## UML Class Diagram
+
+```mermaid
+classDiagram
+    class GdxGame {
+        -boolean transitioning
+        -boolean introStarted
+        +startCutscene(LoadedCutscene, ScreenType) void
+        +startInitialCutscene() void
+        +transitionTo(ScreenType) void
+        +createScreen(ScreenType) Screen
+    }
+
+    class CutsceneLoader {
+        -String ROOT
+        -String MANIFEST
+        +load(String name) Result
+        -fallback(FileHandle) CutsceneDefinition
+    }
+
+    class CutsceneLoader..Result {
+        -LoadedCutscene cutscene
+        -String error
+        +isSuccess() boolean
+        +getCutscene() LoadedCutscene
+        +getError() String
+    }
+
+    class CutsceneLoader..LoadedCutscene {
+        -String name
+        -CutsceneDefinition definition
+        -String[] imagePaths
+        +getName() String
+        +getDefinition() CutsceneDefinition
+        +getImagePaths() String[]
+    }
+
+    class CutsceneDefinition {
+        +float fadeDuration
+        +String music
+        +List~CutsceneScene~ scenes
+    }
+
+    class CutsceneScene {
+        +String image
+        +TextConfig text
+    }
+
+    class TextConfig {
+        +int xPos
+        +int yPos
+        +String textColour
+        +String backgroundColour
+        +String borderColour
+        +float charsPerSecond
+        +int maxWidth
+        +int padding
+        +int borderThickness
+        +String fontPath
+        +String textAlignment
+        +List~String~ pages
+    }
+
+    class CutsceneScreen {
+        -enum State
+        -State state
+        -int sceneIndex
+        -float fadeTimer
+        -Image sceneImage
+        -Image fadeOverlay
+        -Music music
+        -TextBoxComponent textBox
+        -CutsceneInputComponent input
+        +render(float delta) void
+        -updateState(float delta) void
+        -showScene(int index) void
+        -advanceRequested() void
+        -setFadeAlpha(float alpha) void
+    }
+
+    class CutsceneInputComponent {
+        -Runnable advanceAction
+        +keyDown(int) boolean
+        +touchUp(int, int, int, int) boolean
+    }
+
+    class CutsceneCommand {
+        -GdxGame game
+        -ScreenType destination
+        -CutsceneLoader loader
+        +action(ArrayList~String~) boolean
+    }
+
+    class TextBoxComponent {
+        -boolean externallyControlled
+        +setExternallyControlled(boolean) void
+        +advance() AdvanceResult
+        +revealCurrentPage() void
+        +dismiss() void
+        +setOpacity(float) void
+        +isCurrentPageComplete() boolean
+        +isOnLastPage() boolean
+        +isDismissed() boolean
+    }
+
+    class MainMenuActions {
+        -GdxGame game
+        -onPlay() void
+    }
+
+    class Terminal {
+        +Terminal(GdxGame, ScreenType)
+        +addCommand(String, Command) void
+    }
+
+    GdxGame --> CutsceneLoader : uses
+    GdxGame --> CutsceneScreen : creates
+    GdxGame --> CutsceneLoader..LoadedCutscene : receives
+    CutsceneLoader --> CutsceneDefinition : deserialises
+    CutsceneLoader --> CutsceneLoader..Result : returns
+    CutsceneLoader --> CutsceneLoader..LoadedCutscene : wraps
+    CutsceneDefinition *-- CutsceneScene : scenes
+    CutsceneScene --> TextConfig : text
+    CutsceneScreen --> CutsceneLoader..LoadedCutscene : holds
+    CutsceneScreen --> CutsceneInputComponent : owns
+    CutsceneScreen --> TextBoxComponent : drives
+    CutsceneScreen --> GdxGame : transitionTo
+    CutsceneInputComponent --> CutsceneScreen : advanceAction callback
+    CutsceneCommand --> CutsceneLoader : uses
+    CutsceneCommand --> GdxGame : startCutscene
+    MainMenuActions --> GdxGame : startInitialCutscene
+    Terminal --> CutsceneCommand : registers
+```
+
+---
+
+## Entities
+
+### `GdxGame` (`com.csse3200.game.GdxGame`)
+The central game class and screen manager. It owns the cutscene lifecycle:
+
+- **`startCutscene(LoadedCutscene cutscene, ScreenType destination)`** — disposes the current screen and swaps in a `CutsceneScreen` for the given validated cutscene. The `destination` is the screen created once the cutscene completes.
+- **`startInitialCutscene()`** — plays `cutscene1` once per game session (tracked by the `introStarted` boolean until a proper save state exists). If the cutscene can't be loaded it logs and falls back to `transitionTo(TUTORIAL_GAME)`.
+- **`transitionTo(ScreenType)`** — fades the current screen to black, swaps to the target screen via a `TransitionScreen`, then fades back in. Used by `CutsceneScreen` on completion so the destination fades in from black instead of swapping instantly.
+
+### `CutsceneLoader` (`com.csse3200.game.cutscene.CutsceneLoader`)
+Loads and validates cutscenes from the internal assets directory (`images/cutscenes/`). It never throws — it returns a `Result`:
+
+- **`load(String name)`** — validates the name (no path traversal), checks the directory exists, reads `config.json` (or falls back to auto-discovering JPEGs in the folder), validates every scene has a safe, existing JPEG image, and returns a `Result`.
+- **`fallback(FileHandle directory)`** — if no `config.json` exists, builds a `CutsceneDefinition` from every `.jpg`/`.jpeg` in the folder, sorted alphabetically, with default text.
+- **`Result`** (nested) — a success/error wrapper exposing `isSuccess()`, `getCutscene()`, and `getError()`.
+- **`LoadedCutscene`** (nested) — the immutable result of a successful load: the cutscene `name`, its `CutsceneDefinition`, and the resolved `imagePaths`.
+
+### `CutsceneDefinition` (`com.csse3200.game.cutscene.CutsceneDefinition`)
+Plain data object deserialised from `config.json`:
+
+- **`fadeDuration`** — seconds for each fade transition (default `0.4f`; values ≤ 0 are reset to the default).
+- **`music`** — background music path relative to assets (defaults to `sounds/Main_menu_sound.mp3`).
+- **`scenes`** — ordered list of `CutsceneScene`.
+
+### `CutsceneScene` (`com.csse3200.game.cutscene.CutsceneScene`)
+One frame of the cutscene:
+
+- **`image`** — the JPEG filename relative to the cutscene folder.
+- **`text`** — a `TextConfig` describing the text box overlaid on this scene.
+
+### `TextConfig` (`com.csse3200.game.entities.configs.TextConfig`)
+Reused text-box configuration (also used by the normal text box system). Key fields: `xPos`/`yPos` (position), `textColour`/`backgroundColour`/`borderColour` (colour names resolved via reflection), `charsPerSecond` (typewriter speed), `maxWidth`/`padding`/`borderThickness` (box sizing), `fontPath`, `textAlignment`, and `pages` (the ordered list of text pages shown on this scene).
+
+### `CutsceneScreen` (`com.csse3200.game.screens.CutsceneScreen`)
+An isolated `ScreenAdapter` that renders the cutscene. It registers its **own** `InputService`, `ResourceService`, and `RenderService` so it never collides with gameplay services. Components:
+
+- **`State` (enum)** — `FADE_IN`, `TEXT_ACTIVE`, `FADE_TEXT`, `FADE_TO_NEXT`, `FADE_TO_BLACK`, `COMPLETE`.
+- **`sceneImage`** — fullscreen `Image` actor with `Scaling.fit` showing the current JPEG.
+- **`fadeOverlay`** — a black overlay `Image` whose alpha drives all fades.
+- **`textBox`** — a `TextBoxComponent` created per scene from the scene's `TextConfig`, set to `setExternallyControlled(true)`.
+- **`input`** — a `CutsceneInputComponent` wired to `advanceRequested()`.
+- **`updateState(delta)`** — the fade state machine (see below).
+- **`showScene(index)`** — swaps the image, rebuilds the text box, and starts `FADE_IN`.
+- **`advanceRequested()`** — only acts in `TEXT_ACTIVE`; calls `textBox.advance()` and moves to `FADE_TEXT` when the box is dismissed.
+- **`dispose()`** — tears down input, text box, music, stage, batch, texture, and services.
+
+#### Fade state machine
+
+```mermaid
+stateDiagram-v2
+    [*] --> FADE_IN : showScene(0)
+    FADE_IN --> TEXT_ACTIVE : fade completes
+    TEXT_ACTIVE --> FADE_TEXT : advance() returns DISMISSED
+    FADE_TEXT --> FADE_TO_NEXT : fade completes, more scenes
+    FADE_TEXT --> FADE_TO_BLACK : fade completes, last scene
+    FADE_TO_NEXT --> FADE_IN : showScene(index + 1)
+    FADE_TO_BLACK --> COMPLETE : fade completes
+    COMPLETE --> [*] : transitionTo(destination)
+```
+
+### `CutsceneInputComponent` (`com.csse3200.game.input.CutsceneInputComponent`)
+An `InputComponent` (priority 100) that routes **TAB** (`keyDown`) and **mouse/touch release** (`touchUp`) to the supplied `advanceAction` callback. All other keys are ignored.
+
+### `CutsceneCommand` (`com.csse3200.game.ui.terminal.commands.CutsceneCommand`)
+A debug-terminal command with format `cutscene <name>`. It loads the named cutscene via `CutsceneLoader` and, on success, calls `game.startCutscene(result.getCutscene(), destination)`. The destination is fixed per screen (e.g. `TUTORIAL_GAME`, `MAIN_GAME`, `CYCLOPS_MINIGAME`).
+
+### `TextBoxComponent` (`com.csse3200.game.components.TextBoxComponent`)
+The existing text box was extended to support external (cutscene) control:
+
+- **`setExternallyControlled(boolean)`** — when true, the box no longer polls TAB itself; it waits for external `advance()` calls.
+- **`advance()`** — one externally supplied advance request. First request reveals the current page (`REVEALED_PAGE`), subsequent requests move through pages (`NEXT_PAGE`), and a request on the final page dismisses the box (`DISMISSED`).
+- **`revealCurrentPage()` / `dismiss()` / `setOpacity(float)`** — immediate reveal, teardown, and opacity control used by the fade-out.
+- **`isCurrentPageComplete()` / `isOnLastPage()` / `isDismissed()`** — state queries used by the cutscene flow.
+
+### `MainMenuActions` (`com.csse3200.game.components.mainmenu.MainMenuActions`)
+Wires the main menu **Play** button to `game.startInitialCutscene()` instead of going straight to the tutorial, so the intro cutscene plays first.
+
+### `Terminal` (`com.csse3200.game.ui.terminal.Terminal`)
+The debug terminal now takes a `GdxGame` and a destination `ScreenType`, and registers the `cutscene` command. Each game screen constructs it with its own destination so the command returns to the right place.
+
+---
+
+## Path to the Cutscenes
+
+All cutscene assets live under the core module's internal assets:
+
+```
+source/core/assets/images/cutscenes/
+├── cutscene1/          # Intro cutscene (plays on "Play", once per session)
+│   ├── config.json
+│   ├── scene1.jpeg
+│   ├── scene2.jpeg
+│   ├── scene3.jpeg
+│   ├── scene4.jpeg
+│   └── scene5.jpeg
+├── cutscene2/          # Pre-Cyclops fight cutscene (terminal only, PR #166)
+│   ├── config.json
+│   └── scene1.jpeg ... scene6.jpeg
+├── cutscene3/          # Post-Cyclops fight cutscene (terminal only, PR #166)
+│   ├── config.json
+│   └── scene1.jpeg ... scene5.jpeg
+└── test-no-manifest/   # Test fixture: JPEGs with no config.json (auto-discovery)
+    ├── a.jpeg
+    └── b.jpeg
+```
+
+### Manifest format (`config.json`)
+
+```json
+{
+  "fadeDuration": 0.4,
+  "music": "sounds/Main_menu_sound.mp3",
+  "scenes": [
+    {
+      "image": "scene1.jpeg",
+      "text": {
+        "xPos": 600,
+        "yPos": 150,
+        "charsPerSecond": 20,
+        "maxWidth": 600,
+        "padding": 16,
+        "borderThickness": 3,
+        "textAlignment": "center",
+        "pages": [
+          "First page of text for scene 1.",
+          "Second page of text for scene 1."
+        ]
+      }
+    }
+  ]
+}
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `fadeDuration` | `float` | Seconds per fade transition (default `0.4`). |
+| `music` | `string` | Background music path relative to assets (default `sounds/Main_menu_sound.mp3`). |
+| `scenes[].image` | `string` | JPEG filename relative to the cutscene folder. Must be `.jpg`/`.jpeg` and exist. |
+| `scenes[].text` | `object` | `TextConfig` for the text box overlaid on this scene. |
+
+> **No manifest?** If `config.json` is absent, the loader auto-discovers every JPEG in the folder (sorted alphabetically) and uses default text — handy for quick prototypes.
+
+### Triggering a cutscene
+
+- **In code:** `game.startCutscene(loadedCutscene, destination)` or `game.startInitialCutscene()`.
+- **Debug terminal:** open the in-game terminal and type `cutscene <name>`, e.g. `cutscene cutscene2`. The destination screen is whatever screen registered the terminal.
+
+---
+
+## JPEG Prompts
+
+> **Reserved section.** This is where the prompts used to generate each cutscene's JPEG artwork are declared. Fill in the prompt for each scene as the artwork is produced/updated.
+
+| Cutscene | Scene | Image file | Prompt |
+| --- | --- | --- | --- |
+| `cutscene1` | 1 | `scene1.jpeg` | *TODO: add prompt* |
+| `cutscene1` | 2 | `scene2.jpeg` | *TODO: add prompt* |
+| `cutscene1` | 3 | `scene3.jpeg` | *TODO: add prompt* |
+| `cutscene1` | 4 | `scene4.jpeg` | *TODO: add prompt* |
+| `cutscene1` | 5 | `scene5.jpeg` | *TODO: add prompt* |
+| `cutscene2` | 1 | `scene1.jpeg` | *TODO: add prompt* |
+| `cutscene2` | 2 | `scene2.jpeg` | *TODO: add prompt* |
+| `cutscene2` | 3 | `scene3.jpeg` | *TODO: add prompt* |
+| `cutscene2` | 4 | `scene4.jpeg` | *TODO: add prompt* |
+| `cutscene2` | 5 | `scene5.jpeg` | *TODO: add prompt* |
+| `cutscene2` | 6 | `scene6.jpeg` | *TODO: add prompt* |
+| `cutscene3` | 1 | `scene1.jpeg` | *TODO: add prompt* |
+| `cutscene3` | 2 | `scene2.jpeg` | *TODO: add prompt* |
+| `cutscene3` | 3 | `scene3.jpeg` | *TODO: add prompt* |
+| `cutscene3` | 4 | `scene4.jpeg` | *TODO: add prompt* |
+| `cutscene3` | 5 | `scene5.jpeg` | *TODO: add prompt* |
+
+---
+
+## Sequence Diagram
+
+The following sequence diagram shows the full cutscene lifecycle, from the main menu trigger through to the destination screen.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Player
+    participant MM as MainMenuActions
+    participant G as GdxGame
+    participant L as CutsceneLoader
+    participant CS as CutsceneScreen
+    participant RS as ResourceService
+    participant CI as CutsceneInputComponent
+    participant TB as TextBoxComponent
+    participant TS as TransitionScreen
+    participant D as Destination Screen
+
+    Player->>MM: clicks "Play"
+    MM->>G: startInitialCutscene()
+    G->>L: load("cutscene1")
+    L->>L: validate name, dir, manifest, images
+    L-->>G: Result.success(LoadedCutscene)
+    G->>CS: new CutsceneScreen(game, cutscene, TUTORIAL_GAME)
+    CS->>RS: loadTextures(imagePaths) + loadMusic(music)
+    CS->>RS: loadAll()
+    CS->>CS: showScene(0) → State.FADE_IN
+    CS->>CI: create() (registers input)
+
+    loop each scene
+        CS->>CS: updateState: fade in image
+        CS->>TB: new TextBoxComponent(scene.text), externallyControlled
+        CS->>CS: State.TEXT_ACTIVE
+        Player->>CI: TAB / mouse click
+        CI->>CS: advanceRequested()
+        CS->>TB: advance()
+        TB-->>CS: REVEALED_PAGE / NEXT_PAGE
+        Player->>CI: TAB / mouse click (page complete)
+        CI->>CS: advanceRequested()
+        CS->>TB: advance()
+        TB-->>CS: DISMISSED
+        CS->>CS: State.FADE_TEXT (fade box out)
+        alt more scenes
+            CS->>CS: State.FADE_TO_NEXT → showScene(index + 1)
+        else last scene
+            CS->>CS: State.FADE_TO_BLACK
+        end
+    end
+
+    CS->>CS: State.COMPLETE
+    CS->>CI: dispose()
+    CS->>G: transitionTo(TUTORIAL_GAME)
+    G->>TS: new TransitionScreen(game, CS, destination)
+    TS-->>D: fades in destination screen
+```
+
+---
+
+## Related
+
+- Issue: [#136 Cutscene framework](https://github.com/UQcsse3200/2026-studio-2/issues/136)
+- PR: [#151 136 cutscene framework](https://github.com/UQcsse3200/2026-studio-2/pull/151)
+- PR: [#166 final additional cutscenes](https://github.com/UQcsse3200/2026-studio-2/pull/166)
+- Tests: `CutsceneLoaderTest`, `CutsceneScreenTest`, `CutsceneInputComponentTest`, `CutsceneCommandTest`, `TextBoxComponentTest`
+
+
 ##**AI Declaration**
 All the jpeg in the cutscens are the products of generative AI.
 Model: GPT5.6
