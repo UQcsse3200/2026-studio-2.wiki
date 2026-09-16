@@ -1,30 +1,49 @@
 # Entities
-## Basic Platform
+## Platforms
+### Basic Platform
 
 This entity represents a basic, static platform that uses a ColliderComponent to interact with the grapple raycast system and a PlatformGrappleComponent to set which sides can be grappled to. Instantiated through the object factory.
 
-## Moving Platform
+### Moving Platform
 
-***stub***
+A platform that moves between two targets at a set speed. Can be activated/deactivated through a trigger button if activation id(s) are specified. 
 
-## Win Condition
+### Crumbling Platform
+
+A platform that crumbles after a certain amount of time post-contact with the player. Also has a respawn timer that will re-enable the platform after it has crumbled. See [here](https://github.com/UQcsse3200/2026-studio-2/wiki/Crumbling-Platforms-Level%E2%80%902) for more information.
+
+### Triggerable Platform
+
+A platform that has an initial activation state and updates it's visibility/physics collision 
+
+### Ledge
+
+### Floor/Walls
+
+Represents solid ground the player can stand on and cannot move through
+
+## Sensors
+### Win Condition
 
 This entity is implemented as a sensor, rather than a physical object, and uses the NPC physics layer to wait for a player to interact with it's hitbox in order to trigger a signal on the WinCondition component. Instaniated through the object factory.
 
-## Floor/Walls
+### Level Trigger
 
-***stub***
+## Traps
 
-## Spikes
+### Spikes
 
-***stub***
+### Spiky Ball Trap
+
+Deals damage to the player when they collide with a spike hitbox. Deals 1 heart of damage.
 
 # Components
-## Platform Grapple Component
+## Platforms
+### PlatformGrappleComponent
 
 A component that can be added to anything with a hitbox and **strictly 4 sides**. This component allows a hitbox to specify which sides can be grappled to, allowing for the map team to not need to worry about being able to skip parts of the level by just grappling to the end.
 
-### Constants
+#### Constants
 To ease development and improve readability, 4 constants were added:
 - LEFT_SIDE = 8
 - TOP_SIDE = 4
@@ -33,22 +52,55 @@ To ease development and improve readability, 4 constants were added:
 
 These allow for quick comparison checks against fixed binary representations to ensure the corresponding side is eligible to be hit. 
 
-### Methods
+#### Methods
 - *getGrappleSides()*: returns the base 10 integer representing which sides can be grappled to
 - *updateGrappleSides(int grappleSides)*: updates this components grappleSides integer. Note: This method and the constructor are clamped to 15 as the maximum grapple sides a platform can have is all 4 (8 + 4 + 2 + 1 = 15)
 - *checkSideHit(Entity platform, Vector2 raycastEnd)*: returns a base 10 integer of either LEFT, TOP, RIGHT, or BOTTOM SIDE representing which side the impact point of the grapple raycast actually hit on the provided platform entity. If no valid point on the platform was found, 0 is returned, meaning the grapple missed the platform. Note: Due to floating point inaccuracies, there is a lenience factor set to 0.005f.
 - *calculatePlatformBounds(Entity platform)*: uses the provided platform entity and calculates the distance from the topLeft to the center of the platform, and uses this to determine the overall bounding box size.
 - *successfulGrapple(int hitSide)*: does a bitwise and to compare the stored grappleable-sides of this component against the side that was hit. If both bits are 1 in the binary representation of grappleSides and hitSide, this method returns true, representing a successful grapple. Note: should generally be called after checkSideHit which returns a hitSide
 
-## Moving Platform Component
+### MovingPlatformComponent
 
 A component that can be added for anything applying to Platform Grapple Component. This component inherits Platform Grapple Component functionality and adds additional functionality allowing it to move. Takes 3 additional parameters: *firstTarget*, *rightTarget*, *maxSpeed*. *firstTarget* and *secondTarget* are the two positions the moving platform will rotate between, travelling at a speed equal to *maxSpeed*.
 
 NOTE: Moving Platform Component currently only works for horizontal or vertical movement only, not diagonal. i.e. either X component of *maxSpeed* should be 0 or Y component of *maxSpeed* should be 0.
 
-### Methods
+#### Methods
 - *getDirection()* returns the normalised current XY direction of the moving platform. e.g. (-1, 0) for left and (1, 0) for right
 
-## Win Condition Component 
+### crumblingPlatformComponent
+
+### TriggerablePlatformComponent
+
+### LedgeComponent
+
+## Sensors
+### WinConditionComponent 
 
 A lightweight component that simply responds to a player hitbox collision by emitting a signal to the UI that the win screen should display. There are no methods to call or ways to interact with this object for now, as it is incredibly simplistic in design.
+
+### LevelTriggerComponent
+
+## Traps
+
+### SpikyBallComponent
+
+### SpikyBallTrapComponent
+
+
+
+## Miscellaneous
+
+### RotatableMapComponent
+
+### AttachableMapComponent
+
+### ActivatableMapComponent
+
+### CheckpointComponent
+
+### TriggerButtonComponent
+
+### SpawnerComponent
+
+### RespawnComponent
