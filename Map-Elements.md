@@ -31,20 +31,35 @@ A platform that moves between two targets at a set speed. Can be activated/deact
 #### Overview
 A platform that crumbles after a certain amount of time post-contact with the player. Also has a respawn timer that will re-enable the platform after it has crumbled. See [here](https://github.com/UQcsse3200/2026-studio-2/wiki/Crumbling-Platforms-Level%E2%80%902) for more information.
 
+#### Config
+*Extends platform, so includes all configuration available on platform [here](https://github.com/UQcsse3200/2026-studio-2/wiki/Map-Elements#config).*
+- timeBeforeCrumble (float): how long should pass between the player colliding with the entity and the crumbling beginning
+- crumbleTime (float): how long the crumble should take
+- respawnTime (float): how long from the beginning of the whole interaction should the platform take to respawn. Note: the actual time taken is currently respawnTime - (timeBeforeCrumble + crumbleTime). This will be fixed to be more usable and accurate next sprint.
+
 ### Triggerable Platform
 
 #### Overview
 A platform that has an initial activation state and updates it's visibility/physics collision 
 
+#### Config
+*Extends platform, so includes all configuration available on platform [here](https://github.com/UQcsse3200/2026-studio-2/wiki/Map-Elements#config).*
+- ids (String[]): all IDs the platform should be triggered by
+- initialState (boolean): whether the platform should start on in the level
 
 ### Ledge
 #### Overview
 A platform type that allows for the player to move up through it and then stand on it as normal. Furthermore, at the player's discretion, they are able to press 'S' whilst standing on a ledge to fall back through it. 
 
+#### Config
+*Uses platform config, so includes all configuration available on platform [here](https://github.com/UQcsse3200/2026-studio-2/wiki/Map-Elements#config).*
 
 ### Floor/Walls
 #### Overview
 Represents solid ground the player can stand on and cannot move through
+
+#### Config
+*Uses platform config, so includes all configuration available on platform [here](https://github.com/UQcsse3200/2026-studio-2/wiki/Map-Elements#config).*
 
 ## Sensors
 ### Win Condition
@@ -62,10 +77,26 @@ This entity is implemented as a sensor, rather than a physical object, and uses 
 #### Overview
 Deals damage to the player when they collide with a spike hitbox. Deals 1 heart of damage.
 
+#### Config
+- xMin (int): the coordinate for the leftmost column of spikes in the cluster
+- xMax (int): the coordinate for the rightmost columns of spikes in the cluster
+- yMin (int): the coordinate for the bottom row of spikes in the cluster
+- yMax (int): the coordinate for the top row of spikes in the cluster
+- rotation (float): the rotation to apply to the spikes if they should be attached to a wall/roof (Use 0f for floor, 90f for right wall, 180f for roof, 270f for left wall)
+- attached (boolean): whether each individual spike should try and attach to something from the base (rotation included - a 0f spike will shoot it's raycast down, whereas a 180f spike will shoot it's raycast up)
+
 ### Spiky Ball Trap
 
 #### Overview
 Shoots spiky balls at set intervals that deal 2 hearts of damage. Note: The trap itself deals no damage and has no collision associated with it at all.
+
+#### Config
+- position (GridPoint2): where to position the trap in the level
+- rotation (float): the rotation to apply to the spikes if they should be attached to a wall/roof (Use 0f for floor, 90f for right wall, 180f for roof, 270f for left wall)
+- ids (String[]): all IDs the platform should be triggered by
+- spawnInterval (float): how frequently in delta time the trap should spawn spiky balls
+- initialState (boolean): whether the platform should start on in the level
+- mode (ActivationMode): the spawn behaviour of the spawn component when it receives an activation attempt. SpikyBallTraps should generally use TOGGLE.
 
 # Components
 ## Platforms
