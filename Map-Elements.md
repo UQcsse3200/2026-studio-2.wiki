@@ -131,9 +131,24 @@ NOTE: Moving Platform Component currently only works for horizontal or vertical 
 
 ### CrumblingPlatformComponent
 
+A component that is added to an entity to remove it and add it back (crumble/respawn) when a player collides with it. For any further information, see [here](https://github.com/UQcsse3200/2026-studio-2/wiki/Crumbling-Platforms-Level%E2%80%902).
+
+#### Methods
+- *(Override)update()* method to use delta time to track time in each state to appropriately move between crumble/respawn states.
+- *crumble()* disables the physics component and sets the texture to transparent
+- *respawn()* re-enables the physics component and resets the texture to the specified platform texture
+
+
 ### TriggerablePlatformComponent
 
+Handles activation from trigger buttons based on any id's the entity is configured to respond to, otherwise, acts just like a regular platform
+
+#### Methods
+- *handleActivation(boolean)* receives a new state and applies it by enabling/disabling the platform collider and texture
+
 ### LedgeComponent
+
+Nothing specified in this component, only used to differentiate ledges from other platforms in the physics collision preSolve() handling.
 
 ## Sensors
 ### WinConditionComponent 
@@ -142,13 +157,17 @@ A lightweight component that simply responds to a player hitbox collision by emi
 
 ### LevelTriggerComponent
 
+A lightweight component that simply responds to a player hitbox collision by emitting a signal to the GameScreen that a new level should be loaded. There are no ways to call or interact with this object for now, as it is incredibly simplistic in design.
+
 ## Traps
 
 ### SpikyBallComponent
 
-### SpikyBallTrapComponent
+Uses delta time to move in a direction specified by the SpikyBallTrap (uses the rotation to figure out which way the ball should move - 0f balls move up, 180f balls move down). The ball ignores gravity to allow for balls to move left and right based on rotation.
 
-
+#### Methods
+*handleDispose()* - when this object collides with anything, it schedules the ball for disposal
+*(Override)update()* - moves the ball in the specified direction based on a constant speed factor and delta time
 
 ## Miscellaneous
 
