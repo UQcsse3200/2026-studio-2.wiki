@@ -1,5 +1,13 @@
-Prompts for Cutscene1
-https://github.com/UQcsse3200/2026-studio-2/blob/main/source/core/assets/images/cutscene1
+##**AI Declaration**
+All the jpeg in the cutscens are the products of generative AI.
+Model: GPT5.6
+
+Give below are **ALL** the prompts for every jpeg of each each cutscene.
+
+Prompts for cutscene1
+* Scene1
+<img width="1672" height="941" alt="scene1" src="https://github.com/user-attachments/assets/8000a4a1-bf41-40bc-8f5b-63f9aa7a29c2" />
+
 1. The Trojan Horse Enters Troy 🐎
 Prompt
 Create a 1920×1080, 16:9 widescreen desktop game cutscene background in a handcrafted pixel-art style inspired by a 64×64 pixel-art grid.
@@ -14,7 +22,10 @@ Style: Desert Shores pixel-art aesthetic, limited natural palette, warm sand and
 Camera: wide cinematic establishing shot, slightly low viewpoint so the Trojan Horse feels enormous.
 Important: no text, no UI, no captions, no modern objects, no borders. Designed specifically as a 1920×1080 desktop game background.
 
-2. The Night Attack ⚔️🔥
+2. The Night Attack
+
+<img width="1672" height="941" alt="scene2" src="https://github.com/user-attachments/assets/8ac442de-ebdf-4fe8-8549-fbf9318f6edd" />
+
 Prompt
 Create a 1920×1080, 16:9 widescreen desktop game cutscene background in a handcrafted pixel-art style inspired by a 64×64 pixel-art grid.
 Show the Greek soldiers emerging from the Trojan Horse in the middle of the night and attacking Troy's soldiers.
@@ -29,7 +40,10 @@ Style: Desert Shores pixel-art aesthetic adapted to nighttime, limited palette, 
 Camera: wide cinematic street-level view, approximately eye level with the soldiers.
 Important: no text, no UI, no captions, no modern objects, no borders, no excessive gore. Designed specifically as a 1920×1080 desktop game background.
 
-3. Odysseus and Agamemnon Leave Burning Troy 🔥
+3. Odysseus and Agamemnon Leave Burning Troy
+
+<img width="1672" height="941" alt="scene3" src="https://github.com/user-attachments/assets/d482e614-3821-4a22-8f66-e8e273ce492e" />
+
 Prompt
 Create a 1920×1080, 16:9 widescreen desktop game cutscene background in a handcrafted pixel-art style inspired by a 64×64 pixel-art grid.
 Show Odysseus and Agamemnon walking away from the ruins of Troy after the city's destruction.
@@ -45,7 +59,10 @@ Style: Desert Shores pixel-art aesthetic, limited natural palette, chunky pixels
 Camera: wide rear-facing cinematic shot, characters occupying the lower-middle foreground, ruined Troy dominating the background.
 Important: no text, no UI, no captions, no modern objects, no borders, no excessive gore. Designed specifically as a 1920×1080 desktop game background.
 
-4. Odysseus Faces the Storm 🌊⚡
+4. Odysseus Faces the Storm
+
+<img width="1672" height="941" alt="scene4" src="https://github.com/user-attachments/assets/a4acd8c4-6f5d-41e0-aba1-eb55b28c59a2" />
+
 Prompt
 Create a 1920×1080, 16:9 widescreen desktop game cutscene background in a handcrafted pixel-art style inspired by a 64×64 pixel-art grid.
 Show Odysseus and his Greek soldiers struggling aboard their wooden ship during a catastrophic torrential storm somewhere in the open sea.
@@ -61,7 +78,10 @@ Style: Desert Shores pixel-art aesthetic adapted to extreme weather, limited pal
 Camera: wide cinematic side/front three-quarter shot, slightly elevated so both the ship and enormous waves are visible.
 Important: no text, no UI, no captions, no modern objects, no borders, no excessive gore. Designed specifically as a 1920×1080 desktop game background.
 
-5. Odysseus Found by Calypso 🏝️
+5. Odysseus Found by Calypso
+
+<img width="1672" height="941" alt="scene5" src="https://github.com/user-attachments/assets/7fffe714-e715-431d-a0f5-37a60c907300" />
+
 This one is where I'd lean hardest into the actual Desert Shores aesthetic, because it should visually transition us from the violent storm into the game's island environment.
 Prompt
 Create a 1920×1080, 16:9 widescreen desktop game cutscene background in a handcrafted pixel-art style inspired by a 64×64 pixel-art grid.
