@@ -355,7 +355,7 @@ source/core/assets/images/cutscenes/
 
 ## JPEG Prompts
 
-> **Reserved section.** This is where the prompts used to generate each cutscene's JPEG artwork are declared. Fill in the prompt for each scene as the artwork is produced/updated.
+> **Reserved section.** This section will link to each prompt used in generating the corresponding scene.
 
 | Cutscene | Scene | Image file | Prompt |
 | --- | --- | --- | --- |
