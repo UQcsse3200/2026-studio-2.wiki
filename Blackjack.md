@@ -1,5 +1,3 @@
-# Blackjack
-
 ## Introduction
 
 **Blackjack** is a minigame where the player places a bet, draws cards, and tries to finish
