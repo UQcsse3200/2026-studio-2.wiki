@@ -204,4 +204,25 @@ Animates the button press through the RotatableAnimationRenderComponent componen
 
 ### SpawnerComponent
 
+Allows for an entity to spawn children of it's own by providing a number of important parameters when creating a new component of this type. These are explained below, with an example usage:
+
+#### Parameters
+ArrayList<Supplier<Entity>> spawnableEntities: This is a list of methods this spawn component should use to create entities when attempting to spawn a new entity.
+spawnInterval: how long between spawn attempts (if set to -1, the spawn component will only spawn 1 entity when triggered by it's activation id)
+maxSpawns: how many total enemies this spawn component should spawn (if set to -1, the spawn component will indefinitely spawn entities each interval)
+active: the default state of this spawner
+mode: specifies how to react to an activation made. these are detailed further below
+
+#### Example SpawnComponent
+`new SpawnerComponent(new ArrayList<>(List.of(() -> ObstacleFactory.createSpikyBall(direction))), 2f, -1, true, SpawnerComponent.ACTIVATE_MODE.TOGGLE`
+
+#### Activation Mode
+- NORMAL: whatever is provided by the activation attempt is what the activation state is set to on this entity. if handleActivation receives true, active = true, and vice versa.
+- TOGGLE: whatever is provided by the activation attempt is ignored, and it simply responds like a toggle. if handleActivation receives true or false, active = !active
+
+#### Methods
+- *(Overide)update()* uses delta time to keep track of when to spawn a new enemy 
+- *spawnChild()* gets a random method from the list of suppliers of spawnable entities, positions them in the exact middle of this spawner component and emits a signal received by the GameArea to spawn an entity through the proper channels.
+- *handleActivation(boolean)* handles activation attempts as outlined by the Activation Mode section
+
 ### RespawnComponent
