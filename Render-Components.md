@@ -24,7 +24,7 @@ Variables:
 - *velocity*: the velocity of the layer independent to player movement
 - *position*: a position that is incremented relative to velocity, moving layers faster with higher velocities
 - *repeat*: a boolean value which determines whether a layer should be horizontally repeated once travelling off screen or not
-- *distance*: a float representing the 'distance' this layer is from the frame. It affects vertical movement of the layer following player movement. a distance of 1 will cause the background to not move vertically at all with player movement, and 0 to follow player vertical movement.
+- *distance*: a float representing the 'distance' this layer is from the frame. It affects vertical movement of the layer following player movement. a distance of 1 will cause the background to not move vertically at all with player movement, and 0 to directly follow player vertical movement.
 - *transparency*: the transparency of the layer, also used to control the sense of how far away this layer visually appears.
 
 ### Methods ###
