@@ -16,15 +16,25 @@ This component handles rendering of different background layers to produce a par
 
 Parameters:
 -*texture*: the texture of the layer
+
 -*parallaxFactor*: move much the layer moves relative to player movement, higher values cause it to move faster. A value of 1 will cause the layer to travel at -playerSpeed, while 0 will cause it to have no dependence on player movement.
+
 -*width*: the widhth of the layer
+
 -*height*: the height of the layer
+
 -*offset*: the positional offset of the layer relative to the position of the base background
+
 -*backgroundType*: the type of background layer this layer is, currently either DEPENDENT or INDEPENDENT, referring to dependency on player movement
+
 -*velocity*: the velocity of the layer independent to player movement
+
 -*position*: a position that is incremented relative to velocity, moving layers faster with higher velocities
+
 -*repeat*: a boolean value which determines whether a layer should be horizontally repeated once travelling off screen or not
+
 -*distance*: a float representing the 'distance' this layer is from the frame. It affects vertical movement of the layer following player movement. a distance of 1 will cause the background to not move vertically at all with player movement, and 0 to follow player vertical movement.
+
 -*transparency*: the transparency of the layer, also used to control the sense of how far away this layer visually appears.
 
 ### Methods ###
