@@ -7,7 +7,7 @@ During development, testing individual items directly in the normal game can be 
 The sandbox addresses this problem by providing a controlled map where developers can quickly access the existing item types and verify their behaviour without depending on normal game progression.
 
 It is primarily intended as a **development and integration testing tool**, rather than a normal gameplay level.
-
+<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/d01397d1-68a6-4529-bb41-a279cd727e34" />
 ---
 
 ## Purpose
@@ -48,7 +48,7 @@ The environment contains:
 * Items positioned in a predictable order for easier identification and testing.
 
 Items are arranged from **left to right in ascending `ItemType.getId()` order**.
-
+<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/51f5160c-291f-4dfb-8235-cbcddde4268f" />
 This deterministic layout makes the sandbox easier to maintain and allows developers to locate specific items consistently between test sessions.
 
 ---
