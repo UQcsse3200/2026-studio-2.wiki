@@ -185,11 +185,22 @@ Stores information about the parent entity the entity with this component found 
 - *moveWithParent()* uses the offset from the parent and the parent's new location this frame to calculate whether/how much the child needs to move this frame. this emulates the idea of being attached another entity, and only works if the parent entity is not null.
 
 ### ActivatableMapComponent
-Stores an entity's activation state
+Stores an entity's activation state allowing for any components that require handling activation to respond accordingly. If no array of IDs are provided, or the array is empty, the entity is considered non-activatable, and must remain in the state it was initially set to. 
+
+#### Methods
+- *checkID(String[])* ensures the array is not null, and handles setting whether this entity is activatable
+- *isActive()* returns the current activation state - true if this entity is active.
+- *setActive(boolean)* updates the activation state with the provided value and emits a signal on the current entity to allow it to respond to the new state. if this entity is considered non-activatable, it will not get updated and a warning will be logged.
+- *getIds()* returns an array of ids this entity responds to
 
 ### CheckpointComponent
 
 ### TriggerButtonComponent
+
+Animates the button press through the RotatableAnimationRenderComponent component and emits a pressed signal on all IDs stored by the button when an arrow shot by the player collides with the button.
+
+#### Methods
+- *onCollisionStart()* ensures the other colliding fixture is an ArrowProjectile from the player, and debounces any repeat hits, requiring a gap of 300ms before another collision will successfully trigger the button. If these are successful, it loops through all ids in the array and emits a signal for that key that the GameArea responds to. From there, the GameArea loops through all entities with that key and triggers them with the opposite of their current value.
 
 ### SpawnerComponent
 
