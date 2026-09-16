@@ -195,6 +195,15 @@ Stores an entity's activation state allowing for any components that require han
 
 ### CheckpointComponent
 
+A component that can be added to an entity that serves as a checkpoint in game. The component takes 2 parameters: *collected* which is a boolean value representing the collected status of the checkpoint, and *position* a GridPoint2 value denoting its position in game.
+
+#### Methods
+- *activate()* sets collected to true
+- *deactivate()* sets collected to false
+- *isActive()* returns collected status
+- *getPosition()* returns position of checkpoint
+- *update()* locates player entity and checks if player position is in range of checkpoint position (currently +/- 1 in both x and y directions)
+
 ### TriggerButtonComponent
 
 Animates the button press through the RotatableAnimationRenderComponent component and emits a pressed signal on all IDs stored by the button when an arrow shot by the player collides with the button.
@@ -226,6 +235,7 @@ Allows for an entity to spawn children of it's own by providing a number of impo
 - *handleActivation(boolean)* handles activation attempts as outlined by the Activation Mode section
 
 ### RespawnComponent
+
 A component that can be added to the player. This component inherits from Component, and acts as a position tracker for the player entity to which it is attached. Currently, it triggers a respawn event and reduces the health of the player if the y position of the player reaches -10 or less.
 
 #### Methods
