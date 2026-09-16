@@ -226,3 +226,7 @@ Allows for an entity to spawn children of it's own by providing a number of impo
 - *handleActivation(boolean)* handles activation attempts as outlined by the Activation Mode section
 
 ### RespawnComponent
+A component that can be added to the player. This component inherits from Component, and acts as a position tracker for the player entity to which it is attached. Currently, it triggers a respawn event and reduces the health of the player if the y position of the player reaches -10 or less.
+
+#### Methods
+- *update()* checks the entity position and triggers respawn and updates health if requirement is satisfied
