@@ -38,4 +38,4 @@ To solve the puzzle you must shoot the buttons in the correct order as seen in t
 
 ### Intended Completion
 
-There is an intended completion path set through the arrows *(yellow = jump, green = grapple, orange = dash)* that represent how the player is intended to jump/grapple to solve the tutorial level.
+There is an intended completion path set through the arrows *(yellow = jump, green = grapple, orange = dash)* that represent how the player is intended to jump/grapple to solve the level.
