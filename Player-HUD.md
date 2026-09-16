@@ -6,8 +6,6 @@ Health-integration values reviewed against main `4941dba` on 15 September 2026; 
 
 The **Player HUD** displays the player's health as a row of heart icons in the top-left corner of the screen, and the player's hotbar as a row of item slots along the bottom edge. Hearts disappear (with a flicker animation) as the player takes damage, and the row grows automatically if the player's maximum health increases (e.g. an earned extra life); the hotbar redraws itself whenever the inventory or selection changes.
 
-[Full class diagrams for both components →](https://claude.ai/artifact/8xEWmLjGyyqJFVuVf2UEuV)
-
 ## Architecture
 
 ```mermaid
@@ -44,6 +42,8 @@ classDiagram
     PlayerStatsDisplay --> CombatStatsComponent : reads
     CombatStatsComponent ..> PlayerStatsDisplay : "updateHealth" event
 ```
+
+![UML class diagram of PlayerStatsDisplay: it extends UIComponent, reads CombatStatsComponent, composes Table/Group/Image/Texture actors, and depends on ServiceLocator](player-stats-display-uml.png)
 
 ### `PlayerStatsDisplay`
 
@@ -150,6 +150,8 @@ classDiagram
     InventoryBarDisplay ..> InventorySlotStyle : styles slots
 ```
 
+![UML class diagram of InventoryBarDisplay: it extends UIComponent, reads InventoryComponent live on every refresh, and depends on InventorySlotStyle and ServiceLocator](inventory-bar-display-uml.png)
+
 `InventoryComponent` and `InventorySlot` are the data model; see [Player Inventory](Player-inventory) for how items are added, stacked and swapped. This page only covers how that state gets drawn.
 
 - Listens for four events fired on the player entity: `inventoryChanged` and `inventorySelectionChanged` both trigger a full `populateSlots()` rebuild; `backpackOpened` / `backpackClosed` hide and show the hotbar so it doesn't compete with the full inventory grid.
@@ -200,7 +202,6 @@ These UI values are separate from player health and i-frame configuration in [Pl
 - [HUD implementation PR #62](https://github.com/UQcsse3200/2026-studio-2/pull/62)
 - [Reviewed HUD source](https://github.com/UQcsse3200/2026-studio-2/blob/4941dba0d34ee05956853892d6db4384d39e6d35/source/core/src/main/com/csse3200/game/components/player/PlayerStatsDisplay.java)
 - [Reviewed hotbar source](https://github.com/UQcsse3200/2026-studio-2/blob/81f7bf0c/source/core/src/main/com/csse3200/game/components/inventory/InventoryBarDisplay.java)
-- [Full class diagrams (PlayerStatsDisplay & InventoryBarDisplay)](https://claude.ai/artifact/8xEWmLjGyyqJFVuVf2UEuV)
 
 ## Contribution Attribution
 
