@@ -12,44 +12,48 @@ This entity represents a basic, static platform that uses a ColliderComponent to
 - grappleSides (int): which sides should be grappleable
 - textureFilePath (String): the asset filepath that should be used at the texture for the platform
 
-#### Overview
+
 ### Moving Platform
 
+#### Overview
 A platform that moves between two targets at a set speed. Can be activated/deactivated through a trigger button if activation id(s) are specified. 
 
 #### Config
-*Extends platform, so includes all configuration available on platform [here]().*
+*Extends platform, so includes all configuration available on platform [here](https://github.com/UQcsse3200/2026-studio-2/wiki/Map-Elements#config).*
 - firstTarget (Vector2): the position in the map that should be the first target for this platform. moves between firstTarget and secondTarget in a loop.
 - secondTarget (Vector2): the position in the map that should be the second target for this platform. moves between secondTarget and firstTarget in a loop.
 - speed (Vector2): a float variable in both x and y that represents how quickly the platform should move on that axis. note: firstTarget and secondTarget should share the same value in either the x or y, and this speed should set the opposite (e.g. firstTarget = (0, 1); secondTarget = (0, 2); speed should set y)
 - activateIds (String[]): all IDs the platform should be triggered by
 
-#### Overview
+
 ### Crumbling Platform
 
+#### Overview
 A platform that crumbles after a certain amount of time post-contact with the player. Also has a respawn timer that will re-enable the platform after it has crumbled. See [here](https://github.com/UQcsse3200/2026-studio-2/wiki/Crumbling-Platforms-Level%E2%80%902) for more information.
 
-#### Overview
 ### Triggerable Platform
 
+#### Overview
 A platform that has an initial activation state and updates it's visibility/physics collision 
 
-#### Overview
-### Ledge
 
+### Ledge
+#### Overview
 A platform type that allows for the player to move up through it and then stand on it as normal. Furthermore, at the player's discretion, they are able to press 'S' whilst standing on a ledge to fall back through it. 
 
-#### Overview
-### Floor/Walls
 
+### Floor/Walls
+#### Overview
 Represents solid ground the player can stand on and cannot move through
 
 ## Sensors
 ### Win Condition
-
+#### Overview
 This entity is implemented as a sensor, rather than a physical object, and uses the NPC physics layer to wait for a player to interact with it's hitbox in order to trigger a signal on the WinCondition component. Instaniated through the object factory.
 
 ### Level Trigger
+#### Overview
+This entity is implemented as a sensor, rather than a physical object, and uses the NPC physics layer to wait for a player to interact with it's hitbox in order to emit a signal with a String representing the next level's name to be loaded by TutorialGameScreen.
 
 ## Traps
 
