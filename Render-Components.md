@@ -15,9 +15,8 @@ Extends the AnimationRenderComponent to utilise all the same functionality seen 
 This component handles rendering of different background layers to produce a parallax background. It supports multiple parameters to design the background in a very large range of ways, allowing for very specifics effects to be added.
 
 Parameters:
--*texture*: the texture of the layer
-
--*parallaxFactor*: how much the layer moves relative to player movement, higher values cause it to move faster. A value of 1 will cause the layer to travel at -playerSpeed, while 0 will cause it to have no dependence on player movement.\n
+- *texture*: the texture of the layer
+- *parallaxFactor*: how much the layer moves relative to player movement, higher values cause it to move faster. A value of 1 will cause the layer to travel at -playerSpeed, while 0 will cause it to have no dependence on player movement.
 
 -*width*: the widhth of the layer
 
