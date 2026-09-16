@@ -39,11 +39,17 @@ Parameters:
 
 ### Methods ###
 -*parallaxLayer(texture, parallaxFactor, width, height, offset, backgroundType, velocity, repeat, distance, transparency)*: initiates a parallax layer
+
 -*backgroundRenderComponent(camera, backgroundPos, worldBounds): *camera* is the cameraComponent used in the gameArea, *backgroundPos* is the position of the base background, *worldBounds* are the worldBounds of the level.
+
 -*addLayer(texture, parallaxFactor, width, height, offset, backgroundType, velocity, repeat, distance, transparency): all parameters same as above except *texture* is passed as a String not a Texture
+
 -*getPosUpdate(ParallaxLayer layer)*: updates the position of the layer based on velocity of the layer
+
 -*getIndependentPosition(ParallaxLayer layer, Vector3 cameraPos, Vector2 position)*: returns the position for layers that do not depend on player movement
+
 *getDependentPosition(ParallaxLayer layer, Vector3 cameraPos, Vector2 position)*: returns the position for layers that do depend on player movement
+
 -*draw(SpriteBatch batch)*: draws each layer with computed layer positions
 
 
