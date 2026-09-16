@@ -240,3 +240,85 @@ A component that can be added to the player. This component inherits from Compon
 
 #### Methods
 - *update()* checks the entity position and triggers respawn and updates health if requirement is satisfied
+
+# Level Configuration
+
+## LevelConfig
+
+### Overview
+
+Base configuration class used to define all entities and map elements that should be spawned for a level. Extended by each level-specific config to define its layout and contents.
+
+### Config
+
+* platforms: all basic platforms in the level
+* movingPlatforms: all moving platforms in the level
+* crumblingPlatforms: all crumbling platforms in the level
+* triggerablePlatforms: all triggerable platforms in the level
+* ledges: all ledges in the level
+* floors: all floors/walls in the level
+* spikeClusters: all spike clusters in the level
+* spikyBallTraps: all spiky ball traps in the level
+* triggerButtons: all trigger buttons in the level
+* checkpoints: all checkpoints in the level
+* entities: all entities to be spawned into the level
+
+`LevelConfig -> Level Config -> GameArea`
+
+## LevelTutorialConfig
+
+### Overview
+
+Extends `LevelConfig` and defines the layout and configuration for the tutorial level. Contains the positions and configuration of map elements, items and checkpoints used within the tutorial.
+
+### Config
+
+* platform/floor layouts
+* item spawn positions and quantities
+* checkpoint positions
+* traps
+* other tutorial-specific map elements
+
+`LevelTutorialConfig -> LevelConfig -> TutorialGameArea`
+
+# Terrain
+
+## Overview
+
+Terrain represents the tiled terrain underneath the entities and map elements spawned by the level config.
+
+## TerrainFactory
+
+Creates the terrain used by a GameArea, including the map dimensions, terrain type and placement of individual tiles.
+
+## TerrainComponent
+
+Stores the generated tiled map and handles rendering the terrain within the GameArea.
+
+## TerrainTile
+
+Represents the different tile types available to the `TerrainFactory` when generating terrain.
+
+`Terrain Type -> TerrainFactory -> TerrainTile -> TerrainComponent -> GameArea`
+
+# Game Areas
+
+## TutorialGameArea
+
+### Overview
+
+GameArea used for the tutorial level. Loads all required assets, creates the terrain and spawns all entities specified by `LevelTutorialConfig`.
+
+Also handles spawning the player, background, camera, UI and level events.
+
+`LevelTutorialConfig -> TutorialGameArea -> Spawn Entities -> Run Level`
+
+## Level2GameArea
+
+### Overview
+
+GameArea used for Level 2. Loads all required assets, creates the terrain and spawns all entities specified by the Level 2 configuration.
+
+Also handles spawning the player, background, camera, UI and level events.
+
+`Level 2 Config -> Level2GameArea -> Spawn Entities -> Run Level`
