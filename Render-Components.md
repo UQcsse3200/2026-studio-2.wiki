@@ -10,3 +10,30 @@ Furthermore, it also changes the batch draw to use a larger overload in order to
 
 ### RotatableAnimationRenderComponent
 Extends the AnimationRenderComponent to utilise all the same functionality seen there, with a custom draw method that allows for a RotatableMapComponent's rotation request to be applied to any map element that requires a rotation AND has an animation texture atlas associated with it. There are no additional methods added here.
+
+### BackgroundRenderComponent
+This component handles rendering of different background layers to produce a parallax background. It supports multiple parameters to design the background in a very large range of ways, allowing very specifics effects to be added.
+
+Parameters:
+*texture*: the texture of the layer
+*parallaxFactor*: move much the layer moves relative to player movement, higher values cause it to move faster. A value of 1 will cause the layer to travel at -playerSpeed, while 0 will cause it to have no dependence on player movement.
+*width*: the widhth of the layer
+*height*: the height of the layer
+*offset*: the positional offset of the layer relative to the position of the base background
+*backgroundType*: the type of background layer this layer is, currently either DEPENDENT or INDEPENDENT, referring to dependency on player movement
+*velocity*: the velocity of the layer independent to player movement
+*position*: a position that is incremented relative to velocity, moving layers faster with higher velocities
+*repeat*: a boolean value which determines whether a layer should be horizontally repeated once travelling off screen or not
+*distance*: a float representing the 'distance' this layer is from the frame. It affects vertical movement of the layer following player movement. a distance of 1 will cause the background to not move vertically at all with player movement, and 0 to follow player vertical movement.
+*transparency*: the transparency of the layer, also used to control the sense of how far away this layer visually appears.
+
+### Methods ###
+-*parallaxLayer(texture, parallaxFactor, width, height, offset, backgroundType, velocity, repeat, distance, transparency)*: initiates a parallax layer
+-*backgroundRenderComponent(camera, backgroundPos, worldBounds): *camera* is the cameraComponent used in the gameArea, *backgroundPos* is the position of the base background, *worldBounds* are the worldBounds of the level.
+-*addLayer(texture, parallaxFactor, width, height, offset, backgroundType, velocity, repeat, distance, transparency): all parameters same as above except *texture* is passed as a String not a Texture
+-*getPosUpdate(ParallaxLayer layer)*: updates the position of the layer based on velocity of the layer
+-*getIndependentPosition(ParallaxLayer layer, Vector3 cameraPos, Vector2 position)*: returns the position for layers that do not depend on player movement
+*getDependentPosition(ParallaxLayer layer, Vector3 cameraPos, Vector2 position)*: returns the position for layers that do depend on player movement
+-*draw(SpriteBatch batch)*: draws each layer with computed layer positions
+
+
