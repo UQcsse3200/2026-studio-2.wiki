@@ -17,7 +17,7 @@ This component handles rendering of different background layers to produce a par
 Parameters:
 -*texture*: the texture of the layer
 
--*parallaxFactor*: move much the layer moves relative to player movement, higher values cause it to move faster. A value of 1 will cause the layer to travel at -playerSpeed, while 0 will cause it to have no dependence on player movement.
+-*parallaxFactor*: how much the layer moves relative to player movement, higher values cause it to move faster. A value of 1 will cause the layer to travel at -playerSpeed, while 0 will cause it to have no dependence on player movement.\n
 
 -*width*: the widhth of the layer
 
