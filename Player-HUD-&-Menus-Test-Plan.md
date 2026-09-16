@@ -28,7 +28,7 @@ HUD (health bar + hotbar), Backpack, and the Game End screen.
 | PM-3 | Click **Resume**. | Menu closes, blur clears, gameplay resumes immediately (player isn't stuck ignoring input). |
 | PM-4 | Re-open the pause menu, click **Controls**. | A graphic showing the control scheme appears, with a Back button. |
 | PM-5 | Click **Back** on the controls graphic. | Returns to the normal pause menu (Resume/Settings/Controls/Exit), still paused/blurred. |
-| PM-6 | Click **Settings** from pause. | Settings screen opens; exiting it returns to the paused game (not the main menu). |
+| PM-6 | Click **Settings** from pause. | Settings screen opens; exiting it returns to the game screen (not the main menu). |
 | PM-7 | Click **Exit** from pause. | Returns to the main menu. |
 
 ---
