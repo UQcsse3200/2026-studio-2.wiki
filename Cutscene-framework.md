@@ -355,7 +355,7 @@ source/core/assets/images/cutscenes/
 
 ## JPEG Prompts
 
-> **Reserved section.** This section will link to each prompt used in generating the corresponding scene.
+> **Reserved section.** This section will link to each prompt used in generating the correspon.
 
 | Cutscene | Scene | Image file | Prompt |
 | --- | --- | --- | --- |
