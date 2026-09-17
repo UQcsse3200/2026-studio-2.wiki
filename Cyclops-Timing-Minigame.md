@@ -52,7 +52,9 @@ The terrain component is necessary as the cyclops minigame logic handles moving 
 
 The cyclops minigame logic is implemented as a state machine with 3 states, `STOPPED, PLAYING, GAME_OVER`. And utilizes LibGDX's Timer class to schedule changes within the logic. Once the `startMinigame()` function is called the cyclops minigame is self-sustaining and needs no extra function calls from outside the class.
 
-### UML -- TBD
+### Diagrams
+
+#### Cyclops Logic State Machine
 
 ## Assets
 - "sounds/minigames/cyclops/cave_background_noise.mp3"
