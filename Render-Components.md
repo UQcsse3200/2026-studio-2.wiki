@@ -17,7 +17,7 @@ This component handles rendering of different background layers to produce a par
 Variables:
 - *Texture texture*: the texture of the layer
 - *Vector2 parallaxFactor*: how much the layer moves relative to player movement, higher values cause it to move faster. A value of 1 will cause the layer to travel at -playerSpeed, while 0 will cause it to have no dependence on player movement.
-- *float width*: the widhth of the layer
+- *float width*: the width of the layer
 - *float height*: the height of the layer
 - *Vector2 offset*: the positional offset of the layer relative to the position of the base background
 - *BackgroundType backgroundType*: the type of background layer this layer is, currently either DEPENDENT or INDEPENDENT, referring to dependency on player movement
