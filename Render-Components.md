@@ -20,20 +20,18 @@ Variables:
 - *float width*: the width of the layer
 - *float height*: the height of the layer
 - *Vector2 offset*: the positional offset of the layer relative to the position of the base background
-- *BackgroundType backgroundType*: the type of background layer this layer is, currently either DEPENDENT or INDEPENDENT, referring to dependency on player movement
 - *Vector2 velocity*: the velocity of the layer independent to player movement
-- *Vector2 position*: a position that is incremented relative to velocity, moving layers faster with higher velocities
+- *Vector2 startPos*: a position that is incremented relative to velocity, moving layers faster with higher velocities
 - *boolean repeat*: a boolean value which determines whether a layer should be horizontally repeated once travelling off screen or not
 - *float distance*: a float representing the 'distance' this layer is from the frame. It affects vertical movement of the layer following player movement. a distance of 1 will cause the background to not move vertically at all with player movement, and 0 to directly follow player vertical movement.
 - *float transparency*: the transparency of the layer, also used to control the sense of how far away this layer visually appears.
 
 ### Methods ###
-- *parallaxLayer(texture, parallaxFactor, width, height, offset, backgroundType, velocity, repeat, distance, transparency)*: initiates a parallax layer
+- *parallaxLayer(texture, parallaxFactor, width, height, offset, velocity, repeat, distance, transparency)*: initiates a parallax layer
 - *backgroundRenderComponent(camera, backgroundPos, worldBounds)*: *camera* is the cameraComponent used in the gameArea, *backgroundPos* is the position of the base background, *worldBounds* are the worldBounds of the level.
-- *addLayer(texture, parallaxFactor, width, height, offset, backgroundType, velocity, repeat, distance, transparency)*: all parameters same as above except *texture* is passed as a String not a Texture
+- *addLayer(texture, parallaxFactor, width, height, offset, velocity, repeat, distance, transparency)*: all parameters same as above except *texture* is passed as a String not a Texture
 - *getPosUpdate(ParallaxLayer layer)*: updates the position of the layer based on velocity of the layer
-- *getIndependentPosition(ParallaxLayer layer, Vector3 cameraPos, Vector2 position)*: returns the position for layers that do not depend on player movement
-- *getDependentPosition(ParallaxLayer layer, Vector3 cameraPos, Vector2 position)*: returns the position for layers that do depend on player movement
+- *getPosition(ParallaxLayer layer, Vector3 cameraPos, Vector2 currentPos)*: returns the position for a single layer based off its parameters and current position.
 - *draw(SpriteBatch batch)*: draws each layer with computed layer positions
 
 
