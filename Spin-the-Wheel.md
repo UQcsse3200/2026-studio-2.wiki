@@ -138,9 +138,9 @@ classDiagram
 ``` Java
 List<WheelItem> items =
     List.of(
-        new WheelItem(ItemType.ARROW, 10),
-        new WheelItem(ItemType.FireArrow, 5),
-        new WheelItem(ItemType.CONSUMABLE, 1));
+        new WheelItem(ItemType.STANDARD_ARROW, 10),
+        new WheelItem(ItemType.FIRE_ARROW, 5),
+        new WheelItem(ItemType.HEALTH_POTION, 1));
 
 WheelLogic wheel = new WheelLogic(items);
 
@@ -154,11 +154,10 @@ The wheel's contents are defined in `WheelConfig.ITEMS`, in the order they appea
 ``` Java
 public static final List<WheelItem> ITEMS =
     List.of(
-        new WheelItem(ItemType.ARROW, 10),
-        new WheelItem(ItemType.FireArrow, 5),
-        new WheelItem(ItemType.ColdArrow, 5),
-        new WheelItem(ItemType.CONSUMABLE, 1));
-}
+        new WheelItem(ItemType.STANDARD_ARROW, 10),
+        new WheelItem(ItemType.FIRE_ARROW, 5),
+        new WheelItem(ItemType.ICE_ARROW, 5),
+        new WheelItem(ItemType.HEALTH_POTION, 1));
 ```
 
 # Assets
@@ -167,9 +166,10 @@ public static final List<WheelItem> ITEMS =
 | Wheel disc | `images/minigames/spinthewheel/wheel-disc.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/spinthewheel/wheel-disc.png" width="160"> |
 | Segment divider | `images/minigames/spinthewheel/wheel-spoke.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/spinthewheel/wheel-spoke.png" width="160"> |
 | Pointer | `images/minigames/spinthewheel/wheel-pointer.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/spinthewheel/wheel-pointer.png" width="32"> |
-| Button | `images/minigames/spinthewheel/button-up.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/spinthewheel/button-up.png" width="160"> |
-| Button, hovered | `images/minigames/spinthewheel/button-over.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/spinthewheel/button-over.png" width="160"> |
-| Button, pressed | `images/minigames/spinthewheel/button-down.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/spinthewheel/button-down.png" width="160"> |
+| Spin button | `images/Buttons/spin_up_btn.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/Buttons/spin_up_btn.png" width="160"> |
+| Spin button, pressed | `images/Buttons/spin_down_btn.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/Buttons/spin_down_btn.png" width="160"> |
+| Back button | `images/Buttons/back_up_btn.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/Buttons/back_up_btn.png" width="160"> |
+| Back button, pressed | `images/Buttons/back_down_btn.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/Buttons/back_down_btn.png" width="160"> |
 | Prize glow | `images/minigames/spinthewheel/glow-radial.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/spinthewheel/glow-radial.png" width="120"> |
 | Prize rays | `images/minigames/spinthewheel/glow-rays.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/spinthewheel/glow-rays.png" width="120"> |
 
