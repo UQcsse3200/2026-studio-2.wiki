@@ -81,7 +81,6 @@ Terminal commands for the CyclopsMinigame are added to a terminal component via:
 ```Java
 Terminal terminal = new Terminal();
 terminal.addCommand("cyclopsStart", new CyclopsStartCommand());
-terminal.addCommand("cyclopsStop", new CyclopsStopCommand());
 terminal.addCommand("cyclopsRestart", new CyclopsRestartCommand());
 terminal.addCommand("cyclopsSuccess", new CyclopsSuccessCommand());
 terminal.addCommand("cyclopsFailure", new CyclopsFailureCommand());
