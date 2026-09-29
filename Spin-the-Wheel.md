@@ -14,6 +14,8 @@ item the pointer lands on.
 * **Overlay Actions** - Closes the overlay rather than changing screen: `SpinTheWheelOverlayActions`.
 * **Blurred Backdrop** - Draws the blurred snapshot behind the overlay: `BlurredBackdropDisplay`.
 * **Screen Blur** - Captures and blurs the frame the overlay opened on: `ScreenBlur`.
+* **Wheel Token** - A pickup in Level 1 that opens the wheel when collected: `WheelTokenPickupComponent`.
+* **Spin the Wheel Command** - A debug terminal command that opens the wheel on any screen: `SpinTheWheelCommand`.
 
 # Implementation
 
@@ -154,10 +156,17 @@ The wheel's contents are defined in `WheelConfig.ITEMS`, in the order they appea
 ``` Java
 public static final List<WheelItem> ITEMS =
     List.of(
-        new WheelItem(ItemType.STANDARD_ARROW, 10),
+        new WheelItem(ItemType.STANDARD_ARROW, 8),
         new WheelItem(ItemType.FIRE_ARROW, 5),
         new WheelItem(ItemType.ICE_ARROW, 5),
-        new WheelItem(ItemType.HEALTH_POTION, 1));
+        new WheelItem(ItemType.HEALTH_POTION, 2));
+```
+
+## Opening the wheel in game
+The wheel opens when an event is triggered on the player. Each game screen that owns a `SpinTheWheelOverlay` listens for it and calls `request()`:
+
+``` Java
+player.getEvents().addListener("spinTheWheel", wheelOverlay::request);
 ```
 
 # Assets
@@ -172,6 +181,7 @@ public static final List<WheelItem> ITEMS =
 | Back button, pressed | `images/Buttons/back_down_btn.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/Buttons/back_down_btn.png" width="160"> |
 | Prize glow | `images/minigames/spinthewheel/glow-radial.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/spinthewheel/glow-radial.png" width="120"> |
 | Prize rays | `images/minigames/spinthewheel/glow-rays.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/spinthewheel/glow-rays.png" width="120"> |
+| Wheel token | `images/minigames/spinthewheel/wheel-token.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/spinthewheel/wheel-token.png" width="64"> |
 
 # Testing
 
