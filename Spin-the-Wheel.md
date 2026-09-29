@@ -185,25 +185,14 @@ player.getEvents().addListener("spinTheWheel", wheelOverlay::request);
 
 # Testing
 
-`WheelLogicTest` covers the logic that can be tested without a rendering context:
 
-* An empty wheel is rejected
-* `spin()` returns the item at the index chosen by `Random` (injected as a mock)
-* Requesting the winning angle before a spin throws
-* Every item on the wheel is reachable over repeated spins
-
-SpinTheWheelDisplayTest` covers `texturesFor()`:
-
-* Every item contributes its sprite path
-* The wheel's own art is included
-* One path is added per item
-
-`WheelConfigTest` guards the config:
-
-* The wheel has items
-* Every item has a sprite in `TEXTURES`, which catches the field ordering trap above
-
-`SpinTheWheelOverlayActionsTest` covers the overlay's close path:
-
-* `"back"` runs the close callback
-* Nothing runs before it
+| Test | Covers |
+| --- | --- |
+| `WheelLogicTest` | Picking the winner, the winning angle and the spin's target rotation |
+| `SpinTheWheelDisplayTest` | Building the wheel, spinning, awarding and showing the prize, the buttons, sounds and closing |
+| `SpinTheWheelOverlayTest` | Pausing the game, opening at the end of the frame, not opening over another minigame, closing and resuming |
+| `SpinTheWheelOverlayActionsTest` | `"back"` closes the overlay |
+| `SpinTheWheelActionsTest` | `"back"` returns to minigame select |
+| `SpinTheWheelScreenTest` | The screen loads the wheel's assets and builds its UI |
+| `WheelConfigTest` | The wheel has items, and every sprite and sound exists |
+| `SpinTheWheelCommandTest` | The terminal command opens the wheel on the player |
