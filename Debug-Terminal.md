@@ -31,6 +31,8 @@ addCommand("debug", new DebugCommand());
 
 Sets the health of each currently registered enemy to 0.
 
+### spinTheWheel
+Opens Spin the Wheel by triggering `"spinTheWheel"`.
 
 
 
