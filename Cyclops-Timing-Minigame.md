@@ -4,7 +4,7 @@
 ## Key Components
 These are the key components necessary for the cyclops timing minigame to run as a self sustaining minigame:
 
-#### TimingBarLogic:
+#### TimingBarLogic
 The logic that moves a marker back and forward along a bar
 ```mermaid
 classDiagram
@@ -32,7 +32,7 @@ classDiagram
     }
 ```
 
-#### TimingBarDisplay:
+#### TimingBarDisplay
 The display element that shows the timing bar
 ```mermaid
 classDiagram
@@ -61,7 +61,7 @@ classDiagram
     }
 ```
 
-#### CyclopsMinigameLogic:
+#### CyclopsMinigameLogic
 Game logic for minigame. Handles showing and running timing bar minigame and moving the player to next location
 ```mermaid
 classDiagram
@@ -103,10 +103,10 @@ classDiagram
     }
 ```
 
-#### CyclopsMinigameArea:
+#### CyclopsMinigameArea
 Game area to load the map components (floor, player, statues) and loads and starts the minigame.
 
-#### BlankTransitionScreenCover:
+#### BlankTransitionScreenCover
 A transition screen element for hiding the current screen while transitioning actions take place.
 
 # Usage
