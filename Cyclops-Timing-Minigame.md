@@ -63,15 +63,25 @@ The terrain component is necessary as the cyclops minigame logic handles moving 
 ```mermaid
 classDiagram
     class TimingBarLogic {
+        %% Attributes %%
         -float barStart
         -float barWidth
-        +float scoringAreaSize
+        -float scoringAreaSize
         -float markerSpeed
         -int direction
-        +float markerX
+        -float markerX
         -float greenStart
         -float greenEnd
         -boolean isStopped
+        %% Methods %%
+        +TimingBarLogic(float)
+        +getMarkerX() float
+        +changeScoringAreaWidth(float) void
+        +update(float) void
+        +stopMarker() void
+        +startMarker() void
+        +resetMarker() void
+        +checkHit() boolean
     }
     
     class TimingBarDisplay {
