@@ -34,7 +34,7 @@ classDiagram
 
 #### TimingBarDisplay:
 The display element that shows the timing bar
-```
+```mermaid
 classDiagram
     class TimingBarDisplay {
         %% Attributes %%
@@ -63,7 +63,7 @@ classDiagram
 
 #### CyclopsMinigameLogic:
 Game logic for minigame. Handles showing and running timing bar minigame and moving the player to next location
-```
+```mermaid
 classDiagram
     class CyclopsMinigameLogic {
         %% Attributes %%
@@ -105,13 +105,13 @@ classDiagram
 
 #### CyclopsMinigameArea:
 Game area to load the map components (floor, player, statues) and loads and starts the minigame.
-```
+```mermaid
 classDiagram
 ```
 
 #### BlankTransitionScreenCover:
 A transition screen element for hiding the current screen while transitioning actions take place.
-```
+```mermaid
 classDiagram
 ```
 
