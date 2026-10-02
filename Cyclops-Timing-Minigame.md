@@ -151,12 +151,9 @@ The cyclops minigame logic relies on 4 classes:
 The terrain component is necessary as the cyclops minigame logic handles moving the player between safe / loss locations. Both of which are given through calls to: `setWinLocation(Gridpoint2)`, `setLossLocations(List<Gridpoint2>)`, `setSafeLocations(List<Gridpoint2>)`
 
 
-# Implementation Specifics and UML Diagrams
+# Implementation Specifics and UML Diagram
 
-## UML Diagram
-```mermaid
-classDiagram
-```
+
 
 # CyclopsMinigameEventHandler
 The CyclopsMinigameEventHandler is designed to handle the loading of the cyclops minigame from anywhere in the LibGDX game, as well as handle any dev commands implemented into the minigame logic.
