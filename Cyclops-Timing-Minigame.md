@@ -76,6 +76,7 @@ classDiagram
         %% Methods %%
         +TimingBarLogic(float)
         +getMarkerX() float
+        +getScoringAreaSize() float
         +changeScoringAreaWidth(float) void
         +update(float) void
         +stopMarker() void
