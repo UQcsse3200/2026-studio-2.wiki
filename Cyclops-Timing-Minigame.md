@@ -74,7 +74,7 @@ classDiagram
         -float greenEnd
         -boolean isStopped
         %% Methods %%
-        +TimingBarLogic(float)
+        +TimingBarLogic(float) TimingBarLogic
         +getMarkerX() float
         +getScoringAreaSize() float
         +changeScoringAreaWidth(float) void
@@ -86,6 +86,7 @@ classDiagram
     }
     
     class TimingBarDisplay {
+        %% Attributes %%
         ~float MARKER_WIDTH
         ~float BAR_WIDTH
         ~float BAR_HEIGHT
@@ -98,10 +99,51 @@ classDiagram
         ~Table table
         ~Image marker
         -boolean visible
+        %% Methods %%
+        +TimingBarDisplay(TimingBarLogic) TimingBarDisplay
+        +setVisible(boolean) void
+        +isVisible() boolean
+        +create() void
+        +update() void
+        #draw(SpriteBatch) void
+        +dispose() void
     }
 
     class CyclopsMinigameLogic {
-
+        %% Attributes %%
+        
+        %% Methods %%
+        +CyclopsMinigameLogic(TimingBarLogic, TimingBarDisplay, TerrainComponent, Entity) CyclopsMinigameLogic
+        +setWinLocation(GridPoint2) void
+        +setLossLocations(List~GridPoint2~) void
+        +setSafeLocations(List~GridPoint2~) void
+        +areNextSafeLocations() boolean
+        ~getWinLocation() GridPoint2
+        ~getLossLocations() List~GridPoint2~
+        ~getSafeLocations() List~GridPoint2~
+        -movePlayer(GridPoint2) void
+        -moveToNextLocation(boolean) void
+        ~timingSuccess() void
+        ~timingFailure() void
+        -stopPressed() boolean
+        -loadSounds() void
+        -playWalkingSound() void
+        -stopWalkingSound() void
+        -playMarkerHitSound() void
+        -stopMarkerHitSound() void
+        -playMarkerMissSound() void
+        -soptMarkerMissSound() void
+        ~playCorrectMarkerSound() void
+        ~changeState(State) void
+        ~elapsed(float) boolean
+        -handleTimingOutcome() void
+        -handlePlaying(float) void
+        +startMinigame() void
+        +stopMinigame() void
+        +restartMinigame() void
+        +create() void
+        +update() void
+        +dispose() void
     }
 
     class CyclopsMinigameArea {
