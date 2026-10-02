@@ -86,7 +86,18 @@ classDiagram
     }
     
     class TimingBarDisplay {
-
+        ~float MARKER_WIDTH
+        ~float BAR_WIDTH
+        ~float BAR_HEIGHT
+        -Color MARKER_COLOR
+        -Color SCORING_COLOR
+        -Color BACKGROUND_COLOR
+        -Color BORDER_COLOR
+        -TimingBarLogic logic
+        -Texture blankTexture
+        ~Table table
+        ~Image marker
+        -boolean visible
     }
 
     class CyclopsMinigameLogic {
