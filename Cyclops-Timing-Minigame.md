@@ -4,16 +4,116 @@
 ## Key Components
 These are the key components necessary for the cyclops timing minigame to run as a self sustaining minigame:
 
-- TimingBarLogic: The logic that moves a marker back and forward along a bar
+#### TimingBarLogic:
+The logic that moves a marker back and forward along a bar
+```mermaid
+classDiagram
+    class TimingBarLogic {
+        %% Attributes %%
+        -float barStart
+        -float barWidth
+        -float scoringAreaSize
+        -float markerSpeed
+        -int direction
+        -float markerX
+        -float greenStart
+        -float greenEnd
+        -boolean isStopped
+        %% Methods %%
+        +TimingBarLogic(float) TimingBarLogic
+        +getMarkerX() float
+        +getScoringAreaSize() float
+        +changeScoringAreaWidth(float) void
+        +update(float) void
+        +stopMarker() void
+        +startMarker() void
+        +resetMarker() void
+        +checkHit() boolean
+    }
+```
 
-- TimingBarDisplay: The display element that shows the timing bar
+#### TimingBarDisplay:
+The display element that shows the timing bar
+```
+classDiagram
+    class TimingBarDisplay {
+        %% Attributes %%
+        ~float MARKER_WIDTH
+        ~float BAR_WIDTH
+        ~float BAR_HEIGHT
+        -Color MARKER_COLOR
+        -Color SCORING_COLOR
+        -Color BACKGROUND_COLOR
+        -Color BORDER_COLOR
+        -TimingBarLogic logic
+        -Texture blankTexture
+        ~Table table
+        ~Image marker
+        -boolean visible
+        %% Methods %%
+        +TimingBarDisplay(TimingBarLogic) TimingBarDisplay
+        +setVisible(boolean) void
+        +isVisible() boolean
+        +create() void
+        +update() void
+        #draw(SpriteBatch) void
+        +dispose() void
+    }
+```
 
-- CyclopsMinigameLogic: Game logic for minigame. Handles showing and running timing bar minigame and moving the player to next location
+#### CyclopsMinigameLogic:
+Game logic for minigame. Handles showing and running timing bar minigame and moving the player to next location
+```
+classDiagram
+    class CyclopsMinigameLogic {
+        %% Attributes %%
+        
+        %% Methods %%
+        +CyclopsMinigameLogic(TimingBarLogic, TimingBarDisplay, TerrainComponent, Entity) CyclopsMinigameLogic
+        +setWinLocation(GridPoint2) void
+        +setLossLocations(List~GridPoint2~) void
+        +setSafeLocations(List~GridPoint2~) void
+        +areNextSafeLocations() boolean
+        ~getWinLocation() GridPoint2
+        ~getLossLocations() List~GridPoint2~
+        ~getSafeLocations() List~GridPoint2~
+        -movePlayer(GridPoint2) void
+        -moveToNextLocation(boolean) void
+        ~timingSuccess() void
+        ~timingFailure() void
+        -stopPressed() boolean
+        -loadSounds() void
+        -playWalkingSound() void
+        -stopWalkingSound() void
+        -playMarkerHitSound() void
+        -stopMarkerHitSound() void
+        -playMarkerMissSound() void
+        -soptMarkerMissSound() void
+        ~playCorrectMarkerSound() void
+        ~changeState(State) void
+        ~elapsed(float) boolean
+        -handleTimingOutcome() void
+        -handlePlaying(float) void
+        +startMinigame() void
+        +stopMinigame() void
+        +restartMinigame() void
+        +create() void
+        +update() void
+        +dispose() void
+    }
+```
 
-- CyclopsMinigameArea: Game area to load the map components (floor, player, statues) and loads and starts the minigame.
+#### CyclopsMinigameArea:
+Game area to load the map components (floor, player, statues) and loads and starts the minigame.
+```
+classDiagram
+```
 
-- BlankTransitionScreenCover: A transition screen element for hiding the current screen while transitioning actions take place.
-
+#### BlankTransitionScreenCover:
+A transition screen element for hiding the current screen while transitioning actions take place.
+```
+classDiagram
+```
 
 # Usage
 
@@ -62,98 +162,6 @@ The terrain component is necessary as the cyclops minigame logic handles moving 
 ## UML Diagram
 ```mermaid
 classDiagram
-    class TimingBarLogic {
-        %% Attributes %%
-        -float barStart
-        -float barWidth
-        -float scoringAreaSize
-        -float markerSpeed
-        -int direction
-        -float markerX
-        -float greenStart
-        -float greenEnd
-        -boolean isStopped
-        %% Methods %%
-        +TimingBarLogic(float) TimingBarLogic
-        +getMarkerX() float
-        +getScoringAreaSize() float
-        +changeScoringAreaWidth(float) void
-        +update(float) void
-        +stopMarker() void
-        +startMarker() void
-        +resetMarker() void
-        +checkHit() boolean
-    }
-    
-    class TimingBarDisplay {
-        %% Attributes %%
-        ~float MARKER_WIDTH
-        ~float BAR_WIDTH
-        ~float BAR_HEIGHT
-        -Color MARKER_COLOR
-        -Color SCORING_COLOR
-        -Color BACKGROUND_COLOR
-        -Color BORDER_COLOR
-        -TimingBarLogic logic
-        -Texture blankTexture
-        ~Table table
-        ~Image marker
-        -boolean visible
-        %% Methods %%
-        +TimingBarDisplay(TimingBarLogic) TimingBarDisplay
-        +setVisible(boolean) void
-        +isVisible() boolean
-        +create() void
-        +update() void
-        #draw(SpriteBatch) void
-        +dispose() void
-    }
-
-    class CyclopsMinigameLogic {
-        %% Attributes %%
-        
-        %% Methods %%
-        +CyclopsMinigameLogic(TimingBarLogic, TimingBarDisplay, TerrainComponent, Entity) CyclopsMinigameLogic
-        +setWinLocation(GridPoint2) void
-        +setLossLocations(List~GridPoint2~) void
-        +setSafeLocations(List~GridPoint2~) void
-        +areNextSafeLocations() boolean
-        ~getWinLocation() GridPoint2
-        ~getLossLocations() List~GridPoint2~
-        ~getSafeLocations() List~GridPoint2~
-        -movePlayer(GridPoint2) void
-        -moveToNextLocation(boolean) void
-        ~timingSuccess() void
-        ~timingFailure() void
-        -stopPressed() boolean
-        -loadSounds() void
-        -playWalkingSound() void
-        -stopWalkingSound() void
-        -playMarkerHitSound() void
-        -stopMarkerHitSound() void
-        -playMarkerMissSound() void
-        -soptMarkerMissSound() void
-        ~playCorrectMarkerSound() void
-        ~changeState(State) void
-        ~elapsed(float) boolean
-        -handleTimingOutcome() void
-        -handlePlaying(float) void
-        +startMinigame() void
-        +stopMinigame() void
-        +restartMinigame() void
-        +create() void
-        +update() void
-        +dispose() void
-    }
-
-    class CyclopsMinigameArea {
-
-    }
-
-    class CyclopsMinigameRoomScreen {
-
-
-    }
 ```
 
 # CyclopsMinigameEventHandler
