@@ -59,6 +59,38 @@ The terrain component is necessary as the cyclops minigame logic handles moving 
 
 # Implementation Specifics and UML Diagrams
 
+## UML Diagram
+```mermaid
+classDiagram
+    class TimingBarLogic {
+        -float barStart
+        -float barWidth
+        +float scoringAreaSize
+        -float markerSpeed
+        -int direction
+        +float markerX
+        -float greenStart
+        -float greenEnd
+        -boolean isStopped
+    }
+    
+    class TimingBarDisplay {
+
+    }
+
+    class CyclopsMinigameLogic {
+
+    }
+
+    class CyclopsMinigameArea {
+
+    }
+
+    class CyclopsMinigameRoomScreen {
+
+
+    }
+```
 
 # CyclopsMinigameEventHandler
 The CyclopsMinigameEventHandler is designed to handle the loading of the cyclops minigame from anywhere in the LibGDX game, as well as handle any dev commands implemented into the minigame logic.
