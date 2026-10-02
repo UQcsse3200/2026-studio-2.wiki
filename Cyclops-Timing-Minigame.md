@@ -105,15 +105,9 @@ classDiagram
 
 #### CyclopsMinigameArea:
 Game area to load the map components (floor, player, statues) and loads and starts the minigame.
-```mermaid
-classDiagram
-```
 
 #### BlankTransitionScreenCover:
 A transition screen element for hiding the current screen while transitioning actions take place.
-```mermaid
-classDiagram
-```
 
 # Usage
 
