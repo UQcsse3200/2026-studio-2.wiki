@@ -1,5 +1,3 @@
-# ParticleEffectsRenderingComponent
-
 ## Overview
 
 `ParticleEffectsRenderingComponent` is a visual effect renderer that draws procedural fire, ice, and poison particles above an entity using LibGDX `ShapeRenderer` instead of sprite-based animations. It is designed for status-based effects and creates a layered look using small, animated rectangles that rise upward and sway slightly over time.
