@@ -24,6 +24,10 @@ game.setScreen(GdxGame.ScreenType.CYCLOPS_MINIGAME);
 /* Where game :  GdxGame */
 ```
 
+Alternatively,
+
+The cyclops minigame can be loaded and switched to by triggering the `load` command from the CyclopsMinigameEventHandler, which is retrieved via `ServiceLocator.getCyclopsMinigameEventHandler()`. Then `trigger("load")`.
+
 ### Loading Cyclops Minigame Area
 To create and load the Cyclops Minigame Area, call the following code from a screen.
 
