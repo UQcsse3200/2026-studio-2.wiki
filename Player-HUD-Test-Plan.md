@@ -100,7 +100,7 @@ Shop, the game icon, and the Game End screen.
 |----|-------|------------------|----------|
 | GI-1 | Launch the game on Windows or Linux and look at the title bar and taskbar. | The window title is **Odysseus** and the custom game icon is shown (not the default libGDX icon). |  |
 | GI-2 | Alt-tab (Windows) or use the window switcher. | The custom icon is crisp at this size too (the 32px/64px/256px variants are chosen by the OS). |  |
-| GI-3 | Launch the game on macOS and look at the Dock. | The Dock shows the custom game icon once the game has started. GLFW ignores window icons on macOS, so the title bar will not show one. |  |
+| GI-3 | Launch the game on macOS and look at the Dock. | The Dock shows the custom game icon once the game has started. GLFW ignores window icons on macOS, so the title bar will not show one. | <img src="images/game-icon-dock.png" width="150"> |
 
 ---
 

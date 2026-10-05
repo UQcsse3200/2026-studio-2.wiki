@@ -302,6 +302,8 @@ The game window is titled **Odysseus** and uses a custom icon, set in `DesktopLa
 - `Lwjgl3ApplicationConfiguration.setWindowIcon` is given three sizes (`desktop_icon_256.png`, `_64.png`, `_32.png` in `assets/images/ui/`) so the OS can pick the best fit for the title bar, taskbar and alt-tab.
 - GLFW ignores window icons on macOS, so `MacDockIcon.set("images/ui/desktop_icon_256.png")` sets the Dock icon through Cocoa once the game has started (called from `create()` after `super.create()`).
 
+![Game icon in the macOS Dock](images/game-icon-dock.png)
+
 ## Relevant Development Links
 
 - [Player HUD & Menus Test Plan](https://github.com/UQcsse3200/2026-studio-2/wiki/Player-HUD-&-Menus-Test-Plan)
