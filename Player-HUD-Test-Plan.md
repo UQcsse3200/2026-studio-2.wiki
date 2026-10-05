@@ -113,10 +113,3 @@ Reference screenshots of the current build for areas without an Evidence column.
 | HUD — Health Bar (full health) | <img src="images/hud-health-bar.png" width="400"> |
 | HUD — Inventory Bar with 5 standard arrows selected | <img src="images/hud-hotbar.png" width="600"> |
 | Backpack with Item Details panel | <img src="images/backpack-item-details.png" width="600"> |
-
----
-
-## Notes for testers
-- **Visual evidence:** for UI cases JUnit can't assert on, back up the result with a screenshot (PNG), a GIF added to the wiki, or an unlisted YouTube video of the test, and link or embed it in the **Evidence** column of the matching test ID (e.g. `![SH-4](images/SH-4.png)`).
-- Recently fixed bugs worth double-checking regressions on: the game-over screen used to **crash on death** (missing texture load) and its buttons used to render **full-screen-sized** — both fixed; GE-1/GE-3 above specifically guard against these coming back.
-- If any `getAsset(...)` call throws on screen load, check that the texture path was added to that screen's `createTextures()`/texture-loading array — this has been the root cause of two bugs already.
