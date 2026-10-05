@@ -3,7 +3,7 @@
 ## Introduction
 The **Player HUD** handles all components and features visually displayed on the game screen relating to the player. It gives the player constant feedback on their health, equipment, resources and level context without interrupting gameplay. It is drawn as a screen-space overlay, independent of the world camera, so it stays fixed while the level scrolls.
 
-##Player's Health
+## Player's Health
 The Player HUD displays the player's health as a row of heart icons in the top-left corner of the screen, and the player's hotbar as a row of item slots along the bottom edge. Hearts disappear (with a flicker animation) as the player takes damage, and the row grows automatically if the player's maximum health increases (e.g. an earned extra life); the hotbar redraws itself whenever the inventory or selection changes.
 
 ## Architecture
