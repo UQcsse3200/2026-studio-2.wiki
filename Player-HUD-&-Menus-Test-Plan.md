@@ -1,6 +1,7 @@
 Manual/visual test cases for UI work that JUnit can't meaningfully assert on
 (layout, animation, colour, texture swap-in). Covers: Main Menu, Pause Menu,
-HUD (health bar + hotbar), Backpack, and the Game End screen.
+HUD (health bar, hotbar, gold counter), Backpack, Arrow Wheel, Item Dictionary,
+Shop, the game icon, and the Game End screen.
 
 **Setup:** run `./gradlew desktop:run` from `source/`.
 
@@ -68,6 +69,68 @@ HUD (health bar + hotbar), Backpack, and the Game End screen.
 
 ---
 
+## 6. HUD — Gold Counter
+
+| ID | Steps | Expected Result |
+|----|-------|------------------|
+| GC-1 | Start a new game and look below the hearts. | A gold amount (default **50**) is shown followed by a gold coin icon, left-aligned under the health bar. Nothing overlaps the hearts. |
+| GC-2 | Stand next to a gold pickup and press **F**. | The pickup disappears and the counter increases by the pickup's amount immediately. |
+| GC-3 | Buy something from the shop (see SH-4). | The counter decreases by the item's price immediately, both in the HUD and in the shop's `Gold:` label. |
+| GC-4 | Spend all gold, then try to buy again. | Counter stays at **0** and never shows a negative number. |
+
+---
+
+## 7. Arrow Wheel
+
+| ID | Steps | Expected Result |
+|----|-------|------------------|
+| AW-1 | With a bow equipped, hold **Tab**. | A radial wheel appears in the centre of the screen with three wedges (standard, fire, ice), each tinted its own colour and labelled with the arrow name and ammo count (e.g. `Fire x5`). |
+| AW-2 | Keep holding **Tab** and move the mouse around the wheel. | The wedge under the pointer becomes brighter and slightly larger; moving into the small centre circle un-highlights every wedge. |
+| AW-3 | Highlight a wedge and release **Tab**. | The wheel closes, the inventory selection moves to that arrow type, and the bow fires it. Reopening the wheel shows the new type in the centre. |
+| AW-4 | Use up all arrows of one type (or start without any), then open the wheel. | That wedge is **greyed out** and releasing **Tab** over it does not change the selected arrow. |
+| AW-5 | Release **Tab** while the pointer is in the centre circle. | The wheel closes and the selected arrow type is unchanged. |
+| AW-6 | Unequip the bow, then hold **Tab**. | The wheel does not open. If the bow is dropped while the wheel is open, the wheel closes without changing the selection. |
+
+---
+
+## 8. Item Dictionary
+
+| ID | Steps | Expected Result |
+|----|-------|------------------|
+| ID-1 | Press **I**. | The dictionary overlay opens with the title **ITEM DICTIONARY** and a 5-column grid of square slots. |
+| ID-2 | Look at slots for items you have never picked up. | They show a **?** placeholder, and clicking them does nothing. |
+| ID-3 | Pick up an item for the first time, then open the dictionary. | That item's slot now shows its icon. Picking up a second copy changes nothing. |
+| ID-4 | Click a discovered item. | A details page shows the icon, name, description and only the stats relevant to that item (e.g. damage/range/cooldown for weapons, heal amount for the health potion). |
+| ID-5 | Click **< Back** on the details page. | Returns to the grid page. |
+| ID-6 | Open the dictionary, then press **B**. | The backpack opens and the dictionary closes — the two overlays never show at once. |
+| ID-7 | Open the dictionary on the details page, close it with **I**, then reopen it. | It opens on the **grid** page, not the details page. |
+
+---
+
+## 9. Shop
+
+| ID | Steps | Expected Result |
+|----|-------|------------------|
+| SH-1 | Walk up to a shopkeeper NPC and press **F**. | The shop overlay opens and the game pauses (enemies and player stop). It shows the title **Shop**, `Gold: N`, six rows (standard/fire/ice arrows, health/speed/poison potions), a status line and a **Close** button. |
+| SH-2 | Read each row. | Each shows the item icon, name, quantity (`x5` for arrows, `x1` for potions), price (`10g`, `15g`, `15g`, `8g`, `12g`, `12g`) and a **Buy** button. |
+| SH-3 | With less gold than an item costs, look at its row. | That item's **Buy** button is disabled; affordable items stay enabled. |
+| SH-4 | Click **Buy** on an affordable item. | The status line reads `Purchased <item>.`, the `Gold:` label drops by the price, the item appears in the hotbar/backpack, and buttons you can no longer afford become disabled. |
+| SH-5 | Fill the inventory with different items, then check an item you don't already own. | Its **Buy** button is disabled (no room). An item you already own can still be bought as long as there is a stack to add to. |
+| SH-6 | With the shop open, press movement/attack keys. | Gameplay input is ignored while the shop is open. |
+| SH-7 | Press **F** again, or click **Close**. | The shop closes, the game resumes, and the player is not stuck moving or firing (no held key carried over). |
+| SH-8 | Press **F** away from any shopkeeper. | The shop does not open. |
+
+---
+
+## 10. Game Icon
+
+| ID | Steps | Expected Result |
+|----|-------|------------------|
+| GI-1 | Launch the game on Windows or Linux and look at the title bar and taskbar. | The window title is **Odysseus** and the custom game icon is shown (not the default libGDX icon). |
+| GI-2 | Alt-tab (Windows) or use the window switcher. | The custom icon is crisp at this size too (the 32px/64px/256px variants are chosen by the OS). |
+| GI-3 | Launch the game on macOS and look at the Dock. | The Dock shows the custom game icon once the game has started. GLFW ignores window icons on macOS, so the title bar will not show one. |
+
+---
 
 ## Notes for testers
 - Recently fixed bugs worth double-checking regressions on: the game-over screen used to **crash on death** (missing texture load) and its buttons used to render **full-screen-sized** — both fixed; GE-1/GE-3 above specifically guard against these coming back.
