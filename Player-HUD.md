@@ -1,10 +1,10 @@
 # Player HUD
 
 ## Introduction
+The **Player HUD** handles all components and features visually displayed on the game screen relating to the player. It gives the player constant feedback on their health, equipment, resources and level context without interrupting gameplay. It is drawn as a screen-space overlay, independent of the world camera, so it stays fixed while the level scrolls.
 
-Health-integration values reviewed against main `4941dba` on 15 September 2026; the Inventory Hotbar section below was added against main `81f7bf0c` on 16 September 2026. This page covers the UI; [Player Health and Damage](Player-Health-and-Damage) covers i-frames, hitboxes and the death-to-loss transition, and [Player Inventory](Player-inventory) covers the inventory data model behind the hotbar.
-
-The **Player HUD** displays the player's health as a row of heart icons in the top-left corner of the screen, and the player's hotbar as a row of item slots along the bottom edge. Hearts disappear (with a flicker animation) as the player takes damage, and the row grows automatically if the player's maximum health increases (e.g. an earned extra life); the hotbar redraws itself whenever the inventory or selection changes.
+##Player's Health
+The Player HUD displays the player's health as a row of heart icons in the top-left corner of the screen, and the player's hotbar as a row of item slots along the bottom edge. Hearts disappear (with a flicker animation) as the player takes damage, and the row grows automatically if the player's maximum health increases (e.g. an earned extra life); the hotbar redraws itself whenever the inventory or selection changes.
 
 ## Architecture
 
@@ -187,12 +187,13 @@ These UI values are separate from player health and i-frame configuration in [Pl
 
 `InventoryBarDisplay` also has no dedicated test class and needs the same kind of manual check: pick up, drop and select items, and confirm the hotbar redraws, the selected-slot border moves, and the bar hides while the backpack is open. The underlying data it reads is covered by `InventoryComponentTest` — see [Player Inventory § Testing](Player-inventory#testing). These steps were likewise not independently performed for this documentation update.
 
-## Known Limitations
+## Game Currency
 
-- **Heart counts are rounded up in two-HP units.** A one-HP hit does not always remove a visible heart; compare underlying health as well as icons when testing damage. The player currently starts with 10 HP. Invulnerability controls whether another hit is accepted; heart-flicker timing is a separate UI concern.
-- **The UI `Stage` and the world renderer share one `SpriteBatch`** (`Renderer.java`). Any Scene2D `Actions` animation that changes an actor's colour/alpha (like the heart flicker) will leave the shared batch tinted unless it's reset before the next draw — `Renderer.render()` resets it to white before world rendering each frame specifically to guard against this. Keep that reset in place if you touch `Renderer.java`.
-- New assets referenced via `ServiceLocator.getResourceService().getAsset(...)` must be added to the relevant screen's texture-loading list (e.g. `MainGameScreen.mainGameTextures`) or the game will crash with `Asset not loaded` the first time that UI component is created.
-- **`InventoryBarDisplay.populateSlots()` assumes the entity has an `InventoryComponent`.** It calls `entity.getComponent(InventoryComponent.class)` and immediately dereferences the result with no null check; attaching `InventoryBarDisplay` to an entity without an `InventoryComponent` throws a `NullPointerException` the first time the hotbar refreshes.
+## Arrow ScrollWheel
+
+## Item Dictionary
+
+## Player Shop
 
 ## Relevant Development Links
 
@@ -203,6 +204,4 @@ These UI values are separate from player health and i-frame configuration in [Pl
 - [Reviewed HUD source](https://github.com/UQcsse3200/2026-studio-2/blob/4941dba0d34ee05956853892d6db4384d39e6d35/source/core/src/main/com/csse3200/game/components/player/PlayerStatsDisplay.java)
 - [Reviewed hotbar source](https://github.com/UQcsse3200/2026-studio-2/blob/81f7bf0c/source/core/src/main/com/csse3200/game/components/inventory/InventoryBarDisplay.java)
 
-## Contribution Attribution
-
-The HUD display/artwork includes Ayooluwa Fadeyibi and the UI team's work. Team 5's health integration, including Rohan Shirkhedkar's work, supplies the combat events and configured health values. Ayooluwa Fadeyibi also implemented the `InventoryBarDisplay` hotbar covered above. These corrections document the shared interface without reassigning UI ownership. See the existing [Player HUD Test Plan](Player-HUD-Test-Plan) for visual checks.
+See the existing [Player HUD Test Plan](Player-HUD-Test-Plan) for visual checks.
