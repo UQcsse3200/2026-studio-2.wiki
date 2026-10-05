@@ -56,11 +56,11 @@ Shop, the game icon, and the Game End screen.
 
 | ID | Steps | Expected Result | Evidence |
 |----|-------|------------------|----------|
-| AW-1 | With a bow equipped, hold **Tab**. | A radial wheel appears in the centre of the screen with three wedges (standard, fire, ice), each tinted its own colour and labelled with the arrow name and ammo count (e.g. `Fire x5`). |  |
-| AW-2 | Keep holding **Tab** and move the mouse around the wheel. | The wedge under the pointer becomes brighter and slightly larger; moving into the small centre circle un-highlights every wedge. |  |
-| AW-3 | Highlight a wedge and release **Tab**. | The wheel closes, the inventory selection moves to that arrow type, and the bow fires it. Reopening the wheel shows the new type in the centre. |  |
-| AW-4 | Use up all arrows of one type (or start without any), then open the wheel. | That wedge is **greyed out** and releasing **Tab** over it does not change the selected arrow. |  |
-| AW-5 | Release **Tab** while the pointer is in the centre circle. | The wheel closes and the selected arrow type is unchanged. |  |
+| AW-1 | With a bow equipped, hold **Tab**. | The arrow wheel appears with three icon tiles: standard arrow on top, ice arrow bottom-left, fire arrow bottom-right. Each tile is a rounded dark-teal box like a hotbar slot. | <img src="images/arrow-wheel.png" width="250"> |
+| AW-2 | Keep holding **Tab** and move the mouse around the wheel. | The tile under the pointer gets a brown border; the other tiles keep the normal dark border. |  |
+| AW-3 | Highlight a tile and release **Tab**. | The wheel closes, the inventory selection moves to that arrow type, and the bow fires it. Reopening the wheel shows that tile highlighted. |  |
+| AW-4 | Use up all arrows of one type (or start without any), then open the wheel. | Releasing **Tab** over that tile does not change the selected arrow. |  |
+| AW-5 | Release **Tab** without pointing at any tile. | The wheel closes and the selected arrow type is unchanged. |  |
 | AW-6 | Unequip the bow, then hold **Tab**. | The wheel does not open. If the bow is dropped while the wheel is open, the wheel closes without changing the selection. |  |
 
 ---

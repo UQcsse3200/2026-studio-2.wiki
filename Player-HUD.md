@@ -189,21 +189,13 @@ The player's gold is shown in the HUD directly below the hearts, as a number fol
 
 ## Arrow ScrollWheel
 
-Holding `Tab` while a bow is equipped opens a radial wheel in the centre of the screen for choosing the arrow type; releasing `Tab` confirms the choice. The state and input logic are covered in [Arrow Selection Wheel](Arrow-Selection-Wheel); this section covers how it is drawn.
+Holding `Tab` while a bow is equipped opens a wheel for choosing the arrow type; releasing `Tab` confirms the choice. The state and input logic are covered in [Arrow Selection Wheel](Arrow-Selection-Wheel); this section covers how it looks.
 
-`ArrowWheelDisplay` is a `UIComponent` on the player entity that only draws while `ArrowWheelComponent.isOpen()` is true:
+![Arrow wheel](images/arrow-wheel.png)
 
-- It is drawn with a `ShapeRenderer` in raw screen pixels, so the wedges line up with the pointer offsets the input component reports (rather than going through the stage's viewport).
-- One wedge per type in `ArrowType.getWheelTypes()` (standard, fire, ice), laid out clockwise from the top to match `ArrowType.forDirection`, so the wedge under the mouse is the one that gets selected.
-- Each wedge is tinted with the arrow type's colour. The highlighted wedge is brighter (alpha 0.95 vs 0.55) and drawn slightly larger (+6px radius). A type the player has no arrows for is drawn grey and cannot be selected.
-- Labels show the type name and remaining ammo (e.g. `Fire x5`), read live from `InventoryComponent`.
-- The centre deadzone (`ArrowType.DEADZONE_RADIUS`, 40px) is punched out and shows the currently selected type; pointing inside it selects nothing.
-
-| Constant | Value | Purpose |
-| --- | --- | --- |
-| `OUTER_RADIUS` | 140px | Outer edge of the wedges |
-| `WEDGE_GAP_DEGREES` | 3 | Gap between neighbouring wedges |
-| `IDLE_ALPHA` / `HIGHLIGHT_ALPHA` | 0.55 / 0.95 | Wedge opacity normally / when highlighted |
+- The wheel is three icon tiles arranged in a triangle: the standard arrow on top, the ice arrow bottom-left and the fire arrow bottom-right.
+- Each tile is a rounded dark-teal box matching the hotbar slot style, with the arrow's own icon centred in it.
+- The tile currently pointed at gets the brown border used for the selected hotbar slot (fire in the screenshot above).
 
 ## Item Dictionary
 
