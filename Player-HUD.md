@@ -61,7 +61,7 @@ Tracks `health` (current) and `maxHealth` (the ceiling the HUD sizes itself agai
 - `getMaxHealth()` — used by the HUD to compute how many hearts should exist.
 - `addMaxHealth(int amount)` — increases `maxHealth` and heals by the same amount. This is the hook for an "earn an extra life" mechanic.
 
-## HUD Lifecycle
+### Player's Health Lifecycle
 
 Each heart is worth `HP_PER_HEART` (2) points of health. The number of hearts shown is derived using ceiling division:
 
