@@ -68,7 +68,47 @@ Buttons follow a carved wooden plank design with light sand/stone top borders an
 <img width="217" height="72" alt="apply_down_btn" src="https://github.com/user-attachments/assets/15718137-4a66-49d8-aa28-c308561c58fc" />
 <img width="217" height="72" alt="apply_up_btn" src="https://github.com/user-attachments/assets/2e6215d9-d9f4-49c5-b1d6-57286b142c79" />
 
-## 5. Music & Sound Effects (Audio Lead: Soumya)
+## 5. In-Game HUD & Menus
+In-game panels share one look: dark teal rounded boxes with a darker outline, white pixel text, and a **brown** border to mark the selected or highlighted element. Hotbar slots, the backpack, the item dictionary, the shop and the arrow wheel all reuse this box style so they read as one system. See [Player HUD](Player-HUD) for how each is built.
+
+### Health bar & gold counter
+The health bar is a wooden plank with a laurel-wreath player portrait and a row of red hearts (a lost heart shows as an empty outline). The gold counter sits below it: pixel-font amount followed by the gold coin.
+
+<img width="400" alt="Health bar" src="images/hud-health-bar.png">
+<img width="400" alt="Health bar with gold counter" src="images/hud-gold-counter.png">
+
+### Hotbar
+Eight rounded slots along the bottom of the screen. The selected slot has a brown border; stackable items show a white `x<count>` label in the corner.
+
+<img width="700" alt="Hotbar" src="images/hud-hotbar.png">
+
+### Backpack
+The full inventory grid, with an **Item Details** panel beside it for the selected item.
+
+<img width="700" alt="Backpack with item details" src="images/backpack-item-details.png">
+
+### Arrow wheel
+Three arrow icons in rounded boxes (standard, ice, fire). The tile being pointed at has the brown highlight border.
+
+<img width="300" alt="Arrow wheel" src="images/arrow-wheel.png">
+
+### Item dictionary
+A grid of item slots on a dark teal panel. Undiscovered items show a `?`; clicking a discovered item opens its details page.
+
+<img width="700" alt="Item dictionary grid" src="images/item-dictionary-grid.png">
+<img width="700" alt="Item dictionary details" src="images/item-dictionary-details.png">
+
+### Shop
+A centred dark panel with one row per item (icon, name, quantity, price, **Buy** button) and a **Close** button at the bottom.
+
+<img width="700" alt="Shop" src="images/shop-overlay.png">
+
+### Game icon
+The Dock/taskbar icon: a pixel-art archer on a rounded-square background.
+
+<img width="150" alt="Game icon" src="images/game-icon-dock.png">
+
+## 6. Music & Sound Effects (Audio Lead: Soumya)
 Audio elements enhance gameplay feedback and reinforce the desert atmosphere.
 - **Background Music (BGM):** Ambient desert melodies featuring warm acoustics and light percussion. BGM loops seamlessly in the background without overwhelming UI interaction sounds.
 - **UI Sound Effects (SFX):** Tactile wooden click sounds for button presses, subtle paper/scroll rustles when toggling panels, and distinct chime cues for successful actions.
