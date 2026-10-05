@@ -7,35 +7,7 @@ Shop, the game icon, and the Game End screen.
 
 ---
 
-## 1. Main Menu
-
-| ID | Steps | Expected Result |
-|----|-------|------------------|
-| MM-1 | Launch the game. | Main menu loads with the Odysseus logo, a background image, and 5 buttons: **Play** and **Continue** in a left column, **Minigames** and **Settings** in a right column, **Exit** centred at the bottom. |
-| MM-2 | Watch the background for ~5 seconds without interacting. | The background image gently shakes/jitters continuously (small, smooth back-and-forth motion) — it should never reveal a gap or edge at the screen border while shaking. |
-| MM-3 | Hover/click each button. | Every button visibly swaps to its "down" art while pressed and back to "up" on release. |
-| MM-4 | Click **Play**. | First cutscene is shown, with a static image and text appearing one character at a time. |
-| MM-5 | Click or use **Tab** to progress through cutscenes. | Cutscenes play, with text appearing one character at a time. Clicking or pressing tab early displays the full text immediately. After the final cutscene, the screen fades to black, then fades in to the tutorial/game screen — no instant hard-cut. |
-| MM-6 | Click **Exit**. | Application closes. |
-| MM-7 | Resize or test at a different resolution (if supported). | Logo and all 5 buttons stay proportionally positioned — logo above the buttons, columns evenly spaced, Exit still centred — nothing overlaps or runs off-screen. |
-
----
-
-## 2. Pause Menu
-
-| ID | Steps | Expected Result |
-|----|-------|------------------|
-| PM-1 | Start a game, press **Esc**. | Game pauses; a menu appears with **Resume**, **Settings**, **Controls**, **Exit** buttons. |
-| PM-2 | While paused, look at the gameplay behind the menu. | The game world underneath is visibly **blurred**; the pause menu itself is sharp/unblurred. |
-| PM-3 | Click **Resume**. | Menu closes, blur clears, gameplay resumes immediately (player isn't stuck ignoring input). |
-| PM-4 | Re-open the pause menu, click **Controls**. | A graphic showing the control scheme appears, with a Back button. |
-| PM-5 | Click **Back** on the controls graphic. | Returns to the normal pause menu (Resume/Settings/Controls/Exit), still paused/blurred. |
-| PM-6 | Click **Settings** from pause. | Settings screen opens; exiting it returns to the game screen (not the main menu). |
-| PM-7 | Click **Exit** from pause. | Returns to the main menu. |
-
----
-
-## 3. HUD — Health Bar
+## 1. HUD — Health Bar
 
 | ID | Steps | Expected Result |
 |----|-------|------------------|
@@ -46,7 +18,7 @@ Shop, the game icon, and the Game End screen.
 
 ---
 
-## 4. HUD — Inventory Bar (Hotbar)
+## 2. HUD — Inventory Bar (Hotbar)
 
 | ID | Steps | Expected Result |
 |----|-------|------------------|
@@ -58,7 +30,7 @@ Shop, the game icon, and the Game End screen.
 
 ---
 
-## 5. Backpack
+## 3. Backpack
 
 | ID | Steps | Expected Result |
 |----|-------|------------------|
@@ -69,7 +41,7 @@ Shop, the game icon, and the Game End screen.
 
 ---
 
-## 6. HUD — Gold Counter
+## 4. HUD — Gold Counter
 
 | ID | Steps | Expected Result | Evidence |
 |----|-------|------------------|----------|
@@ -80,7 +52,7 @@ Shop, the game icon, and the Game End screen.
 
 ---
 
-## 7. Arrow Wheel
+## 5. Arrow Wheel
 
 | ID | Steps | Expected Result | Evidence |
 |----|-------|------------------|----------|
@@ -93,7 +65,7 @@ Shop, the game icon, and the Game End screen.
 
 ---
 
-## 8. Item Dictionary
+## 6. Item Dictionary
 
 | ID | Steps | Expected Result | Evidence |
 |----|-------|------------------|----------|
@@ -107,7 +79,7 @@ Shop, the game icon, and the Game End screen.
 
 ---
 
-## 9. Shop
+## 7. Shop
 
 | ID | Steps | Expected Result | Evidence |
 |----|-------|------------------|----------|
@@ -122,7 +94,7 @@ Shop, the game icon, and the Game End screen.
 
 ---
 
-## 10. Game Icon
+## 8. Game Icon
 
 | ID | Steps | Expected Result | Evidence |
 |----|-------|------------------|----------|
