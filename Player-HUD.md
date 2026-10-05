@@ -189,11 +189,119 @@ These UI values are separate from player health and i-frame configuration in [Pl
 
 ## Game Currency
 
+The player's gold is shown in the HUD directly below the hearts, as a number followed by a gold coin icon (`images/items/gold_coin.png`, drawn 40x40px). It is built by `PlayerStatsDisplay` in the same root `Table` as the health row.
+
+- Gold is stored on `InventoryComponent` (`getGold()`, `hasGold(int)`, `addGold(int)`). `addGold` clamps the result to `[0, Integer.MAX_VALUE]`, so gold can never go negative.
+- The player starts with the `gold` value from `configs/player.json` (currently 50), passed to `new InventoryComponent(stats.gold)` in `PlayerFactory`.
+- `PlayerStatsDisplay` listens for the `goldChanged` event on the player and rewrites the label text, so the counter updates the moment gold is picked up or spent. The label is only created if the player has an `InventoryComponent`.
+- Gold is earned by pressing `F` near a gold pickup (`PlayerInteractionComponent.pickupGold`), which adds the pickup's amount and fires `goldPickedUp`. It is spent in the [shop](#player-shop).
+
 ## Arrow ScrollWheel
+
+Holding `Tab` while a bow is equipped opens a radial wheel in the centre of the screen for choosing the arrow type; releasing `Tab` confirms the choice. The state and input logic are covered in [Arrow Selection Wheel](Arrow-Selection-Wheel); this section covers how it is drawn.
+
+`ArrowWheelDisplay` is a `UIComponent` on the player entity that only draws while `ArrowWheelComponent.isOpen()` is true:
+
+- It is drawn with a `ShapeRenderer` in raw screen pixels, so the wedges line up with the pointer offsets the input component reports (rather than going through the stage's viewport).
+- One wedge per type in `ArrowType.getWheelTypes()` (standard, fire, ice), laid out clockwise from the top to match `ArrowType.forDirection`, so the wedge under the mouse is the one that gets selected.
+- Each wedge is tinted with the arrow type's colour. The highlighted wedge is brighter (alpha 0.95 vs 0.55) and drawn slightly larger (+6px radius). A type the player has no arrows for is drawn grey and cannot be selected.
+- Labels show the type name and remaining ammo (e.g. `Fire x5`), read live from `InventoryComponent`.
+- The centre deadzone (`ArrowType.DEADZONE_RADIUS`, 40px) is punched out and shows the currently selected type; pointing inside it selects nothing.
+
+| Constant | Value | Purpose |
+| --- | --- | --- |
+| `OUTER_RADIUS` | 140px | Outer edge of the wedges |
+| `WEDGE_GAP_DEGREES` | 3 | Gap between neighbouring wedges |
+| `IDLE_ALPHA` / `HIGHLIGHT_ALPHA` | 0.55 / 0.95 | Wedge opacity normally / when highlighted |
 
 ## Item Dictionary
 
+Pressing `I` toggles the item dictionary, a full-screen overlay listing every `ItemType`. The data and discovery rules are covered in [Item Dictionary](Item-Dictionary); this section covers the UI.
+
+`ItemDictionaryDisplay` has two pages, switched by a `DictionaryPage` enum:
+
+- **Grid page** - a title and a 5-column grid of 110x110px slots, one per `ItemType`. Discovered items show their icon; undiscovered items show a `?` placeholder and cannot be clicked.
+- **Details page** - opened by clicking a discovered slot. Shows the item's icon, name and description, plus only the stats that apply to it (damage, range, cooldown, heal amount, burn damage/time, slow speed/time, speed boost, duration, poison damage/duration). A `< Back` label returns to the grid.
+
+An item is discovered the first time the player picks it up (`ItemDictionaryComponent` listens for `itemPickedUp`). Unlocking fires `itemDictionaryChanged`, which makes the display refresh. Opening the backpack (`backpackOpened`) hides the dictionary so the two overlays do not stack, and closing it fires `dictionaryClosed`.
+
 ## Player Shop
+
+The shop is a centred overlay opened by pressing `F` next to a shopkeeper NPC; pressing `F` again, or the **Close** button, closes it. Opening it pauses the game (`EntityService.setPaused(true)`) and closing it resumes, and `KeyboardPlayerInputComponent` ignores gameplay keys other than `F` while it is open.
+
+```mermaid
+classDiagram
+    class UIComponent {
+        <<abstract>>
+    }
+
+    class ShopDisplay {
+        -Table listingsTable
+        -Label goldLabel
+        -Label statusLabel
+        -boolean open
+        +open()
+        +close()
+        +isOpen() boolean
+    }
+
+    class ShopComponent {
+        +buy(ShopListing) PurchaseResult
+        +canBuy(ShopListing) boolean
+        +canAfford(ShopListing) boolean
+        +canStore(ShopListing) boolean
+    }
+
+    class ShopCatalog {
+        +getListings() List~ShopListing~
+        +getListing(ItemType) ShopListing
+    }
+
+    class ShopListing {
+        -ItemType itemType
+        -int price
+        -int quantity
+    }
+
+    UIComponent <|-- ShopDisplay
+    ShopDisplay --> ShopComponent : buy / canBuy
+    ShopDisplay --> ShopCatalog : reads listings
+    ShopComponent --> ShopCatalog : validates against
+    ShopCatalog o-- ShopListing
+    ShopComponent ..> ShopDisplay : "itemPurchased" / "purchaseFailed"
+```
+
+### `ShopDisplay`
+
+Builds a panel with the title, the player's gold (`Gold: N`), one row per catalog listing, a status line and a Close button. Each row shows the item icon, name, quantity per purchase (`x5`), price (`10g`) and a **Buy** button. The Buy button is disabled whenever `ShopComponent.canBuy` is false (not enough gold, or no room in the inventory).
+
+The display does not rebuild on every event. `goldChanged`, `inventoryChanged`, `itemPurchased` and `purchaseFailed` set a `dirty` flag, and the next `draw()` refreshes the gold label and rows once. This is done in `draw()` because render callbacks still run while gameplay is paused.
+
+### `ShopComponent`
+
+Owns the purchase rules. `buy` returns a `PurchaseResult` of `SUCCESS`, `INSUFFICIENT_GOLD`, `INVENTORY_FULL`, `ALREADY_OWNED` or `INVALID`. It re-looks-up the listing in `ShopCatalog` and ignores any price supplied by the caller. Gold is only deducted after the item has been added to the inventory, so a failed purchase never costs gold. Success fires `itemPurchased`; failure fires `purchaseFailed` with a message that the display shows in the status line.
+
+### `ShopCatalog`
+
+The single place prices and quantities are defined:
+
+| Item | Quantity | Price |
+| --- | --- | --- |
+| Standard arrow | 5 | 10g |
+| Fire arrow | 5 | 15g |
+| Ice arrow | 5 | 15g |
+| Health potion | 1 | 8g |
+| Speed potion | 1 | 12g |
+| Poison potion | 1 | 12g |
+
+These are placeholder prices (the player starts with 50 gold) and can be retuned in `ShopCatalog` without touching the UI.
+
+## Game Icon
+
+The game window is titled **Odysseus** and uses a custom icon, set in `DesktopLauncher`:
+
+- `Lwjgl3ApplicationConfiguration.setWindowIcon` is given three sizes (`desktop_icon_256.png`, `_64.png`, `_32.png` in `assets/images/ui/`) so the OS can pick the best fit for the title bar, taskbar and alt-tab.
+- GLFW ignores window icons on macOS, so `MacDockIcon.set("images/ui/desktop_icon_256.png")` sets the Dock icon through Cocoa once the game has started (called from `create()` after `super.create()`).
 
 ## Relevant Development Links
 
