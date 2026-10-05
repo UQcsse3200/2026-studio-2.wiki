@@ -45,7 +45,7 @@ Shop, the game icon, and the Game End screen.
 
 | ID | Steps | Expected Result | Evidence |
 |----|-------|------------------|----------|
-| GC-1 | Start a new game and look below the hearts. | A gold amount (default **50**) is shown followed by a gold coin icon, left-aligned under the health bar. Nothing overlaps the hearts. |  |
+| GC-1 | Start a new game and look below the hearts. | A gold amount (default **50**) is shown followed by a gold coin icon, left-aligned under the health bar. Nothing overlaps the hearts. | <img src="images/hud-gold-counter.png" width="300"> |
 | GC-2 | Stand next to a gold pickup and press **F**. | The pickup disappears and the counter increases by the pickup's amount immediately. |  |
 | GC-3 | Buy something from the shop (see SH-4). | The counter decreases by the item's price immediately, both in the HUD and in the shop's `Gold:` label. |  |
 | GC-4 | Spend all gold, then try to buy again. | Counter stays at **0** and never shows a negative number. |  |
@@ -69,10 +69,10 @@ Shop, the game icon, and the Game End screen.
 
 | ID | Steps | Expected Result | Evidence |
 |----|-------|------------------|----------|
-| ID-1 | Press **I**. | The dictionary overlay opens with the title **ITEM DICTIONARY** and a 5-column grid of square slots. |  |
-| ID-2 | Look at slots for items you have never picked up. | They show a **?** placeholder, and clicking them does nothing. |  |
-| ID-3 | Pick up an item for the first time, then open the dictionary. | That item's slot now shows its icon. Picking up a second copy changes nothing. |  |
-| ID-4 | Click a discovered item. | A details page shows the icon, name, description and only the stats relevant to that item (e.g. damage/range/cooldown for weapons, heal amount for the health potion). |  |
+| ID-1 | Press **I**. | The dictionary overlay opens with the title **ITEM DICTIONARY** and a 5-column grid of square slots. | <img src="images/item-dictionary-grid.png" width="300"> |
+| ID-2 | Look at slots for items you have never picked up. | They show a **?** placeholder, and clicking them does nothing. | <img src="images/item-dictionary-grid.png" width="300"> |
+| ID-3 | Pick up an item for the first time, then open the dictionary. | That item's slot now shows its icon. Picking up a second copy changes nothing. | <img src="images/item-dictionary-grid.png" width="300"> |
+| ID-4 | Click a discovered item. | A details page shows the icon, name, description and only the stats relevant to that item (e.g. damage/range/cooldown for weapons, heal amount for the health potion). | <img src="images/item-dictionary-details.png" width="300"> |
 | ID-5 | Click **< Back** on the details page. | Returns to the grid page. |  |
 | ID-6 | Open the dictionary, then press **B**. | The backpack opens and the dictionary closes — the two overlays never show at once. |  |
 | ID-7 | Open the dictionary on the details page, close it with **I**, then reopen it. | It opens on the **grid** page, not the details page. |  |
@@ -83,8 +83,8 @@ Shop, the game icon, and the Game End screen.
 
 | ID | Steps | Expected Result | Evidence |
 |----|-------|------------------|----------|
-| SH-1 | Walk up to a shopkeeper NPC and press **F**. | The shop overlay opens and the game pauses (enemies and player stop). It shows the title **Shop**, `Gold: N`, six rows (standard/fire/ice arrows, health/speed/poison potions), a status line and a **Close** button. |  |
-| SH-2 | Read each row. | Each shows the item icon, name, quantity (`x5` for arrows, `x1` for potions), price (`10g`, `15g`, `15g`, `8g`, `12g`, `12g`) and a **Buy** button. |  |
+| SH-1 | Walk up to a shopkeeper NPC and press **F**. | The shop overlay opens and the game pauses (enemies and player stop). It shows the title **Shop**, `Gold: N`, one row per listing (standard/fire/ice arrows, health/speed/poison potions, and the weapons), a status line and a **Close** button. | <img src="images/shop-overlay.png" width="300"> |
+| SH-2 | Read each row. | Each shows the item icon, name, quantity (`x5` for arrows, `x1` for potions), price (`10g`, `15g`, `15g`, `8g`, `12g`, `12g`, plus Great Sword `25g` and Spear `20g` in the current build) and a **Buy** button. | <img src="images/shop-overlay.png" width="300"> |
 | SH-3 | With less gold than an item costs, look at its row. | That item's **Buy** button is disabled; affordable items stay enabled. |  |
 | SH-4 | Click **Buy** on an affordable item. | The status line reads `Purchased <item>.`, the `Gold:` label drops by the price, the item appears in the hotbar/backpack, and buttons you can no longer afford become disabled. |  |
 | SH-5 | Fill the inventory with different items, then check an item you don't already own. | Its **Buy** button is disabled (no room). An item you already own can still be bought as long as there is a stack to add to. |  |
@@ -101,6 +101,18 @@ Shop, the game icon, and the Game End screen.
 | GI-1 | Launch the game on Windows or Linux and look at the title bar and taskbar. | The window title is **Odysseus** and the custom game icon is shown (not the default libGDX icon). |  |
 | GI-2 | Alt-tab (Windows) or use the window switcher. | The custom icon is crisp at this size too (the 32px/64px/256px variants are chosen by the OS). |  |
 | GI-3 | Launch the game on macOS and look at the Dock. | The Dock shows the custom game icon once the game has started. GLFW ignores window icons on macOS, so the title bar will not show one. |  |
+
+---
+
+## Additional screenshots
+
+Reference screenshots of the current build for areas without an Evidence column.
+
+| Area | Screenshot |
+|------|------------|
+| HUD — Health Bar (full health) | <img src="images/hud-health-bar.png" width="400"> |
+| HUD — Inventory Bar with 5 standard arrows selected | <img src="images/hud-hotbar.png" width="600"> |
+| Backpack with Item Details panel | <img src="images/backpack-item-details.png" width="600"> |
 
 ---
 

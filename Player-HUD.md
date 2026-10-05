@@ -185,6 +185,8 @@ The player's gold is shown in the HUD directly below the hearts, as a number fol
 - `PlayerStatsDisplay` listens for the `goldChanged` event on the player and rewrites the label text, so the counter updates the moment gold is picked up or spent. The label is only created if the player has an `InventoryComponent`.
 - Gold is earned by pressing `F` near a gold pickup (`PlayerInteractionComponent.pickupGold`), which adds the pickup's amount and fires `goldPickedUp`. It is spent in the [shop](#player-shop).
 
+![Gold counter and health bar in the HUD](images/hud-gold-counter.png)
+
 ## Arrow ScrollWheel
 
 Holding `Tab` while a bow is equipped opens a radial wheel in the centre of the screen for choosing the arrow type; releasing `Tab` confirms the choice. The state and input logic are covered in [Arrow Selection Wheel](Arrow-Selection-Wheel); this section covers how it is drawn.
@@ -213,6 +215,10 @@ Pressing `I` toggles the item dictionary, a full-screen overlay listing every `I
 - **Details page** - opened by clicking a discovered slot. Shows the item's icon, name and description, plus only the stats that apply to it (damage, range, cooldown, heal amount, burn damage/time, slow speed/time, speed boost, duration, poison damage/duration). A `< Back` label returns to the grid.
 
 An item is discovered the first time the player picks it up (`ItemDictionaryComponent` listens for `itemPickedUp`). Unlocking fires `itemDictionaryChanged`, which makes the display refresh. Opening the backpack (`backpackOpened`) hides the dictionary so the two overlays do not stack, and closing it fires `dictionaryClosed`.
+
+![Item dictionary grid](images/item-dictionary-grid.png)
+
+![Item dictionary details page](images/item-dictionary-details.png)
 
 ## Player Shop
 
@@ -260,6 +266,8 @@ classDiagram
     ShopComponent ..> ShopDisplay : "itemPurchased" / "purchaseFailed"
 ```
 
+![Shop overlay](images/shop-overlay.png)
+
 ### `ShopDisplay`
 
 Builds a panel with the title, the player's gold (`Gold: N`), one row per catalog listing, a status line and a Close button. Each row shows the item icon, name, quantity per purchase (`x5`), price (`10g`) and a **Buy** button. The Buy button is disabled whenever `ShopComponent.canBuy` is false (not enough gold, or no room in the inventory).
@@ -282,6 +290,8 @@ The single place prices and quantities are defined:
 | Health potion | 1 | 8g |
 | Speed potion | 1 | 12g |
 | Poison potion | 1 | 12g |
+| Great Sword | 1 | 25g |
+| Spear | 1 | 20g |
 
 These are placeholder prices (the player starts with 50 gold) and can be retuned in `ShopCatalog` without touching the UI.
 
