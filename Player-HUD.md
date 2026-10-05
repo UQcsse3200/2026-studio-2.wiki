@@ -6,7 +6,7 @@ The **Player HUD** handles all components and features visually displayed on the
 ## Player's Health
 The Player HUD displays the player's health as a row of heart icons in the top-left corner of the screen, and the player's hotbar as a row of item slots along the bottom edge. Hearts disappear (with a flicker animation) as the player takes damage, and the row grows automatically if the player's maximum health increases (e.g. an earned extra life); the hotbar redraws itself whenever the inventory or selection changes.
 
-## Architecture
+### Architecture
 
 ```mermaid
 classDiagram
@@ -175,17 +175,6 @@ Unlike the heart row, the hotbar is rebuilt rather than incrementally updated �
 | `ICON_SIZE` | 56px | Size of the item icon drawn inside a slot |
 
 These UI values are separate from player health and i-frame configuration in [Player Health and Damage](Player-Health-and-Damage).
-
-## Testing
-
-`CombatStatsComponentTest` covers:
-
-- `getMaxHealth()` reflects the value passed to the constructor and doesn't change when `setHealth()` is called.
-- `addMaxHealth()` increases `maxHealth` and heals by the same amount; non-positive amounts are ignored.
-
-`PlayerStatsDisplay` requires manual visual checks rather than being covered by automated UI tests: start a game, take enough damage to cross a two-HP heart boundary, check the flicker, then check row growth after `addMaxHealth`. These steps were not independently performed for this documentation update.
-
-`InventoryBarDisplay` also has no dedicated test class and needs the same kind of manual check: pick up, drop and select items, and confirm the hotbar redraws, the selected-slot border moves, and the bar hides while the backpack is open. The underlying data it reads is covered by `InventoryComponentTest` — see [Player Inventory § Testing](Player-inventory#testing). These steps were likewise not independently performed for this documentation update.
 
 ## Game Currency
 
