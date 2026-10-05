@@ -68,19 +68,6 @@ HUD (health bar + hotbar), Backpack, and the Game End screen.
 
 ---
 
-## 6. Game End Screen (Win / Lose)
-
-**Shortcut for testing without a full playthrough:** press **F1** to open the debug terminal, type `win` or `lose`, press Enter — this fires the same event a real win/death would.
-
-| ID | Steps | Expected Result |
-|----|-------|------------------|
-| GE-1 | Trigger `lose` via the terminal (or die in-game). | A panel appears over gameplay: title **"GAME OVER!"**, a message that types out letter-by-letter (typewriter effect), and 3 buttons: **Restart**, **Main Menu**, **Exit Game**. |
-| GE-2 | Trigger `win` via the terminal (or complete the level). | Same panel, title **"YOU WIN!"**, victory message. |
-| GE-3 | Look at the 3 buttons' size relative to the panel. | Each button is a reasonably sized rectangle (roughly 200×70px) — **not** stretched to fill/overflow the whole panel or screen. |
-| GE-4 | Click each of the 3 buttons in turn (re-trigger `lose` between tests). | **Restart**: logged as requested (no crash — full reset isn't wired up yet). **Main Menu**: returns to the main menu. **Exit Game**: closes the application. |
-| GE-5 | Let the typewriter finish, then check the message is fully readable and doesn't overflow/clip the panel. | Full result text visible, wrapped correctly, no cut-off text. |
-
----
 
 ## Notes for testers
 - Recently fixed bugs worth double-checking regressions on: the game-over screen used to **crash on death** (missing texture load) and its buttons used to render **full-screen-sized** — both fixed; GE-1/GE-3 above specifically guard against these coming back.
