@@ -31,7 +31,7 @@ For longer tests, requiring more skill due to the difficulty, cheats can be togg
 |L2-5| After completing the spiky ball section, stand on the crumbling platform | Platform should crumble after a short time |
 |L2-6| Jump up through the ledge at the entrance of the enemy arena | The collision should be disabled, allowing the player to pass through the ledge |
 |L2-7| Press S whilst standing on the ledge | The player should be able to fall back through the ledge |
-|L2-8| **This test plan will be expanded in the future with the proper addition of the enemy arena spawner** | **TBD**
+|L2-8| Upon entering the arena, after a delay, enemies should begin to spawn. After defeating a certain amount they should stop spawning | Once enemies stop spawning, two platforms should appear above the arena to facilitate exiting the arena
 |L2-9| Shoot the hidden button on the left hand side of the exit of the enemy arena (see level design sketch for location if unsure) | Shooting this button should trigger two platforms above and the top moving platform on the right of the level should begin moving |
 |L2-10| Ensure the secret reward at the top of the map can be reached | The platform next to the button should be reachable. If a future sprint, the appropriate reward will be placed up there and should trigger |
 |L2-11| Ensure the puzzle at the end of the level is doable and the state machine of the buttons/traps functions as expected | The result of this depends on which button you shoot. Ensure it aligns with expected results seen [here](https://github.com/UQcsse3200/2026-studio-2/wiki/Game-Levels#puzzle-solution) |
