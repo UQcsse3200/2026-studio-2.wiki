@@ -71,6 +71,11 @@
   * [Game Area](Game-Areas)
 </details>
 
+<details>
+  <summary>Enemies</summary>
+  * [Edge Detector]
+</details>
+
 
 [Terrain](Terrain)
 
