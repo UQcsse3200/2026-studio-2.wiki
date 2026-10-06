@@ -42,5 +42,14 @@ game.restorePlayerState(Entity player)
 ```
 This updates specific necessary components to the saved values.
 
+Restoring the player state can be called in any level to check for a saved player, as if there is no stored PlayerSnapshot then the function does nothing.
+
 
 ## Testing Plan
+Currently no tests are available for this system.
+
+Manual testing needs to be employed:
+- Pickup items, take damage and collect gold.
+- Change to the CyclopsMinigame (`cyclopsMinigame load` - in terminal)
+- Complete minigame (or switch back to Level Screens)
+- See if the items, health, and gold are the same as in the previous level
