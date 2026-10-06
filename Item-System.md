@@ -17,8 +17,6 @@ This keeps inventory, item UI, item spawning, and item-use logic consistent by a
 - `FIRE_ARROW`
 - `ICE_ARROW`
 - `HEALTH_POTION`
-- `Sword`
-- `Spear`
 - `SpeedPotion`
 - `PoisonPotion`
 
@@ -64,14 +62,6 @@ A component attached to item entities in the world. It stores the `Item` that th
 
 Standard, rope, fire, and ice arrows are distinguished by their `ItemType`.
 
-#### `Weapons`
-
-`Weapons` is the abstract base class for melee weapons. It retrieves weapon damage and range from `ItemType`.
-
-Current melee weapons are:
-
-- `Sword`
-- `Spear`
 
 #### `Consumable`
 
@@ -81,16 +71,16 @@ Current consumables are:
 
 - `HealthPotion` — restores player health.
 - `SpeedPotion` — temporarily increases player movement speed.
-- `PoisonPotion` — temporarily applies poison damage to eligible player attacks.
+- `PoisonPotion` — throws a poison flask that applies 3 damage per second for 3 seconds on impact.
 
 #### `UML Diagram`
-![ItemSys](https://github.com/user-attachments/assets/cc546d3f-f3a6-4ede-b44a-395128b1ac3b)
+![ItemSys](https://github.com/user-attachments/assets/c033ff9b-2bf1-4a6a-aaa8-1c1391a0864b)
 
 ---
 
 ## Item Usage
 
-Items are used through `ItemUseComponent`. Player input triggers the `"attack"` event, and `ItemUseComponent` uses the currently selected inventory item.
+Items are used through `ItemUseComponent`, which responds to `"attack"`, `"useItem"`, `"shoot"`, and `"stopShoot"` events based on the currently selected inventory item.
 
 | **Selected Item** | **Behaviour** |
 |---|---|
@@ -99,10 +89,8 @@ Items are used through `ItemUseComponent`. Player input triggers the `"attack"` 
 | `ICE_ARROW` | Removes one Ice Arrow, triggers the primary bow attack, and applies slow on a successful hit. |
 | `ROPE_ARROW` | Does not reduce quantity and triggers `"grappleFire"`. |
 | `HEALTH_POTION` | Removes one potion and restores player health. |
-| `Sword` | Triggers `"meleeAttack"` using the sword damage and range. |
-| `Spear` | Triggers `"meleeAttack"` using the spear damage and range. |
 | `SpeedPotion` | Removes one potion and triggers a temporary speed boost. |
-| `PoisonPotion` | Removes one potion and triggers a temporary poison buff. |
+| `PoisonPotion` | Removes one potion and throws a poison projectile in the aim direction. It applies 3 poison damage per second for 3 seconds on impact, then expires on impact or at its maximum range. |
 
 
 ---
@@ -117,7 +105,7 @@ Items are used through `ItemUseComponent`. Player input triggers the `"attack"` 
 | `Item.addQuantity(amount)` | Adds to an existing item stack. |
 | `Item.removeQuantity(amount)` | Removes quantity when an item is consumed or fired. |
 | `ItemType.getDamage()` | Returns an item's base damage. |
-| `ItemType.getRange()` | Returns a weapon or arrow range. |
+| `ItemType.getRange()` | Returns an item's configured range value. |
 | `ItemType.getCooldown()` | Returns an item's cooldown value. |
 | `ItemType.getProjectileTexturePath()` | Returns the fired projectile texture for an arrow type. |
 | `ItemType.isArrow()` | Checks whether an item is arrow ammunition. |
@@ -129,9 +117,9 @@ Items are used through `ItemUseComponent`. Player input triggers the `"attack"` 
 ### Example Usage
 
 ```java
-StandardArr arrow = new StandardArr(5);
+Arrow arrow = new Arrow(ItemType.STANDARD_ARROW, 5);
 
-if (arrow.useArr()) {
+if (arrow.removeQuantity(1)) {
   int damage = arrow.getDamage();
   float range = arrow.getRange();
 }
@@ -154,7 +142,8 @@ Item tests cover the main behaviours of the system, including:
 - Separate handling of standard arrows and rope arrows
 - Rope arrow cooldown without ammo consumption
 - Health Potion restores health and cannot be used when the player is already at full health.
-- Speed Potion and Poison Potion cannot be used again while its buff is active, but can be used after expiry.
+- Speed Potion activation and prevention of overlapping speed boosts.
+- Poison Potion projectile creation, collision behaviour, poison-effect application, and expiry.
 - Item-use success and failure events
 
 These tests ensure that items keep their expected attributes and that `ItemUseComponent` correctly handles arrows, rope arrows, and consumables.
