@@ -76,6 +76,7 @@
 * [Edge Detector](https://github.com/UQcsse3200/2026-studio-2/wiki/Edge%E2%80%90Detector)
 </details>
 
+* [Edge Detector](https://github.com/UQcsse3200/2026-studio-2/wiki/Edge%E2%80%90Detector)
 
 [Terrain](Terrain)
 
