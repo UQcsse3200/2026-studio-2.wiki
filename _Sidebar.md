@@ -73,7 +73,7 @@
 
 <details>
   <summary>Enemies</summary>
-  * [Edge Detector]
+  * [Edge Detector](Edge-Detector)
 </details>
 
 
