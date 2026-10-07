@@ -127,6 +127,8 @@ Component tests verify selected transitions and rendering behaviour rather than 
 
 ## Contribution Attribution
 
+The instrument sprite sheet [`player_instrument.png`](https://github.com/UQcsse3200/2026-studio-2/blob/1b87ee025acf7cacdfb5471091373ef584127579/source/core/assets/images/player/player_instrument.png) was generated using **GPT Image 2**, as confirmed by Team 5 for the Sprint 3 AI declaration. It is used by the instrument draw/hold animations introduced in [PR #229](https://github.com/UQcsse3200/2026-studio-2/pull/229).
+
 Tristan Sheedy (`TristanUniCoding`) developed/refined the base player sprites, movement/death animation integration and newer charged-bow sequence. Josiah Enns (`Jjmenns`) contributed hurt and earlier bow animation work, then melee/dash/air-dash assets and anchor integration. PR #84 remains credited as historical work, not silently presented as PR #145's API.
 
 Darcy Franklin implemented the movement/grapple systems that supply related gameplay behaviour. The earlier blanket attribution of the original player sprite/controller work to Darcy is corrected here to reflect commit authorship. Shared renderer and cross-team contributions retain their repository history.
