@@ -15,6 +15,3 @@
 | Cave rock formation 3 | images/minigames/Cyclops/cave_formation_3.png | AI generated via Claude | Aryan Bhatia (AryanBhatia006) |
 | Timing bar frame | images/minigames/Cyclops/timing_bar_frame.png | AI generated via Claude, in the HUD's style | Aryan Bhatia (AryanBhatia006) |
 | Player hurt sounds | sounds/hurt_player_1.wav – hurt_player_4.wav | Added in #184 | Soumya Aggarwal (sooumayayaa) |
-
-  
- Add Sprint 3 cyclops assets, restore Sprint 1 table
