@@ -22,9 +22,12 @@ Variables:
 - *Vector2 offset*: the positional offset of the layer relative to the position of the base background
 - *Vector2 velocity*: the velocity of the layer independent to player movement
 - *Vector2 position*: a position that is incremented relative to velocity, moving layers faster with higher velocities. Initially the start position of the layer.
-- *boolean repeat*: a boolean value which determines whether a layer should be horizontally repeated once travelling off screen or not
+- *RepeatMode repeat*: a RepeatMode value defined in *GameArea* which determines whether a layer should be repeated once travelling off the screen and what type of repeat mode it should use if so
 - *float distance*: a float representing the 'distance' this layer is from the frame. It affects vertical movement of the layer following player movement. a distance of 1 will cause the background to not move vertically at all with player movement, and 0 to directly follow player vertical movement.
 - *float transparency*: the transparency of the layer, also used to control the sense of how far away this layer visually appears.
+- *boolean flash*: a boolean value to determine if this layer should only be visible during a lightning flash.
+- *int rotation*: an integer from 0 to 360 determining how much the asset should rotate.
+- *int lightningOrder*: an integer determining which order this layer should flash in, should only be used if *flash* is set to True, otherwise this value should be -1.
 
 ### Methods ###
 - *parallaxLayer(texture, parallaxFactor, width, height, offset, velocity, repeat, distance, transparency)*: initiates a parallax layer
