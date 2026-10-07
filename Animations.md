@@ -90,7 +90,7 @@ The current implementation uses **`chargeStart` and `chargeRelease`**, not the f
 
 Clip timing is registered in `PlayerFactory`. Frame duration is not total clip length; total length also depends on the number of atlas frames.
 
-Sprint 3 slows player animation playback and coordinates the instrument audio start with its draw animation. When changing instrument timing, keep the controller’s audio-start timing consistent with the registered draw frame duration. Melee presentation also follows the timing constants in `MeleeComponent`.
+Sprint 3 retunes melee playback and slows the instrument draw/hold clips, keeping the instrument audio start aligned with its draw animation. The merged implementation retains the previous idle, walk, sprint, hurt, death, sleep, dash and bow timings; it does not apply a blanket slowdown to all player animations. When changing instrument timing, keep the controller’s audio-start timing consistent with the registered draw frame duration. Melee presentation also follows the timing constants in `MeleeComponent`.
 
 These are presentation values, not damage or invulnerability timings.
 
