@@ -2,11 +2,11 @@
 
 ## Introduction
 
-The Player Attack System provides mouse-aimed bow and melee combat while separating input, inventory use, weapon coordination and weapon-specific behaviour.
+The Player Attack System provides mouse-aimed bow attacks and facing-based melee combat while separating input, inventory use, weapon coordination and weapon-specific behaviour.
 
 The original Sprint 1 bow used unlimited ammunition. Main now integrates inventory-selected standard, fire and cold arrows, while rope arrows route to the grapple system without being consumed.
 
-Reviewed **15 September 2026** against main [`4941dba`](https://github.com/UQcsse3200/2026-studio-2/commit/4941dba0d34ee05956853892d6db4384d39e6d35), which merged [PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145). The player mechanics described below are merged unless explicitly labelled as branch-specific.
+This page documents the Sprint 3 implementation in [PR #196](https://github.com/UQcsse3200/2026-studio-2/pull/196), [PR #211](https://github.com/UQcsse3200/2026-studio-2/pull/211) and [PR #229](https://github.com/UQcsse3200/2026-studio-2/pull/229). Earlier revision-specific test results are retained as historical evidence.
 
 ## Controls
 
@@ -14,32 +14,53 @@ Reviewed **15 September 2026** against main [`4941dba`](https://github.com/UQcss
 | ----------- | ------------------------------------- |
 | `E`         | Use the selected item; fire a combat arrow immediately |
 | Release `E` | Allows another arrow to be fired      |
-| Left click | Attempt melee toward the mouse cursor |
+| Left click | Melee attack in the player’s facing direction |
 | Right click | Charge selected combat arrow on press; fire on release |
 | 1–9 or comma/period | Select an inventory slot / previous or next item |
 
 Only one arrow is fired per key press, preventing repeated attacks while the key is held.
 
-Slots are not fixed arrow-type bindings. Rope arrows remain immediate on right-click; hold it to stay grappled. Potions use E and are ignored by right-click shooting. See [Player Grappling](Player-Grappling) and [Player inventory](Player-inventory). The inventory page also describes newer inventory-branch work; its grid/API details should not be assumed to be merged into this player revision.
+Slots are not fixed arrow-type bindings. Rope arrows charge on right-click and fire on release; attachment persists after release. Potions use E and are ignored by right-click shooting. See [Player Grappling](Player-Grappling) and [Player inventory](Player-inventory).
 
-The [Arrow Selection Wheel](Arrow-Selection-Wheel) documents separate inventory-branch work: PR #101 merged into `feat/advanced-inventory-system`, whose PR #144 remains open at this snapshot. Its Tab control and selection API are not part of this main revision. Likewise, selected Sword/Spear item attacks from that branch should not be confused with the merged left-click `MeleeComponent` path.
+Inventory selection is documented in [Player inventory](Player-inventory) and [Arrow Selection Wheel](Arrow-Selection-Wheel). The facing-based melee path is independent of selected Sword/Spear item attacks from earlier inventory revisions.
 
 ## Architecture
 
+The primary-weapon interface separates weapon coordination from weapon-specific behaviour.
+
 ```mermaid
-flowchart LR
-    Input[Keyboard Input] --> ItemUse[ItemUseComponent]
-    ItemUse -->|primaryAttack direction| Coordinator[WeaponComponent]
-    Coordinator --> Behaviour[PrimaryWeapon / AttackBehaviour]
-    Behaviour --> Bow[BowComponent]
-    Bow --> Factory[ProjectileFactory]
-    Factory --> Arrow[ArrowProjectileComponent]
-    Arrow -->|takeDamage event| NPC[Enemy CombatStatsComponent]
+classDiagram
+    class AttackBehaviour {
+        <<interface>>
+        attack(Vector2 direction)
+    }
+    class PrimaryWeapon {
+        <<interface>>
+        isReady() boolean
+        getCooldownRemaining() float
+    }
+    class WeaponComponent {
+        setPrimaryWeapon(PrimaryWeapon weapon)
+        attackPrimary(Vector2 direction)
+    }
+    class BowComponent
+    class ProjectileFactory
+    class ArrowProjectileComponent
+
+    AttackBehaviour <|-- PrimaryWeapon
+    PrimaryWeapon <|.. BowComponent
+    WeaponComponent --> PrimaryWeapon : delegates when ready
+    BowComponent ..> ProjectileFactory : creates projectiles
+    ProjectileFactory ..> ArrowProjectileComponent : attaches behaviour
 ```
+
+A new primary weapon implements `PrimaryWeapon` and is selected using `WeaponComponent.setPrimaryWeapon(...)`. Its readiness check must account for states that reject attacks, including charging and cooldown.
+
+Inventory-backed attacks should retain the item-use validation path so rejected requests do not spend ammunition. Melee uses a separate event-driven component rather than the bow’s primary-weapon coordinator.
 
 ### `KeyboardPlayerInputComponent`
 
-Converts mouse coordinates into a world-space direction using the active camera. E calls `ItemUseComponent.useSelectedItem()` once per press; mouse buttons emit aimed `melee` or `shoot` events. Missing camera prevents aimed clicks; generic item use has a rightward fallback aim.
+Converts mouse coordinates into a world-space direction using the active camera. E calls `ItemUseComponent.useSelectedItem()` once per press; right-click routes aimed shooting, while left-click emits `meleeStart` without an aiming payload. Missing camera prevents aimed shooting; generic item use has a rightward fallback aim.
 
 The input component does not know which weapon is equipped.
 
@@ -65,7 +86,7 @@ public interface AttackBehaviour {
 }
 ```
 
-Bow and melee implement `PrimaryWeapon`. The current player factory equips bow in the coordinator and attaches melee separately to its `melee` event; there is no implemented weapon-switching UI implied by this interface.
+Bow implements `PrimaryWeapon`. Melee is a separate component listening for `meleeStart`; the primary-weapon interface does not imply an implemented weapon-switching UI.
 
 ### `BowComponent`
 
@@ -85,21 +106,52 @@ Constructs standard, fire, cold and grapple projectile entities with their physi
 
 ## Projectile Lifecycle
 
-`ArrowProjectileComponent` controls arrow movement and collision behaviour.
+`ProjectileFactory` constructs the projectile entity and its components. `ArrowProjectileComponent` manages movement, collision handling and expiry; grapple-specific contact is handled by `GrappleArrowComponent`.
 
-1. The arrow receives its initial velocity.
-2. Combat arrows use gravity scale 0.4; grapple arrows fly with zero gravity.
-3. Continuous collision detection reduces tunnelling; player collisions are filtered out.
-4. On a damageable NPC collision, the arrow triggers `takeDamage`. Non-combat NPC-layer triggers are passed through.
-5. Ordinary arrows become spent on a damageable hit or terrain collision after clearing a 0.5-unit spawn margin. Grapple attachment is handled separately.
-6. The arrow is safely removed through `EntityService.scheduleRemoval()`.
-7. Arrows are also removed after exceeding their maximum range.
+Collision exclusions apply to both existing fixtures and the collider’s fixture definition. Player-collision filtering therefore remains correct regardless of whether the projectile or hitbox component initialises first.
 
-Enemy death and removal are handled separately from the attack system. The current attack implementation applies damage but does not directly own the enemy lifecycle.
+Grapple arrows follow an arc and use the shared bow charge curve. Arrow sprites align with their flight direction. Rope attachment and path management remain the responsibility of the grapple components.
+
+Enemy death and removal remain outside the projectile component. Projectile cleanup uses the entity service’s deferred removal path.
 
 ## Melee Attack
 
-`MeleeComponent` already exists on main. It raycasts one world unit toward the cursor against NPC fixtures and uses the player's combat stats to apply a hit. The configured player base attack is 2. Its 0.3-second cooldown begins on an accepted attempt even when the ray misses. Terrain is not in the raycast filter, creating a source-identified through-wall concern; this has not been manually reproduced here.
+Left click emits `meleeStart` without an aiming payload. `MeleeComponent` captures the player’s facing direction when it accepts the request. Requests are rejected when the player is dead, already swinging or cooling down.
+
+An accepted swing emits `meleeSwing(int facing)`, where facing is `1` or `-1`. At the hit point in the swing, nine rays sample a 110° arc extending 1.5 world units from the player’s centre. Each ray is shortened at the nearest solid obstruction before checking enemy fixtures.
+
+Targets are deduplicated across rays. Each eligible enemy therefore receives at most one hit per swing. Damage uses the attacker’s `CombatStatsComponent`, and `meleeHit(Entity target)` identifies each damaged target.
+
+```mermaid
+sequenceDiagram
+    participant Input as Keyboard input
+    participant Melee as MeleeComponent
+    participant Actions as PlayerActions
+    participant View as Animation / renderer
+    participant Physics as PhysicsEngine
+    participant Enemy as Enemy combat stats
+
+    Input->>Melee: meleeStart()
+    alt Dead, swinging or cooling down
+        Note over Melee: Reject request
+    else Accepted
+        Melee->>Actions: getFacingDirection()
+        Melee-->>View: meleeSwing(facing)
+        Note over Melee: Wait until hit delay
+        loop Each ray
+            Melee->>Physics: Find solid obstruction
+            Melee->>Physics: Find NPCs before obstruction
+        end
+        Note over Melee: Deduplicate targets
+        loop Each eligible target
+            Melee->>Enemy: hit(attacker)
+            Melee-->>View: meleeHit(target)
+        end
+        Note over Melee: Finish swing, then cooldown
+    end
+```
+
+The sequence separates attack acceptance, damage timing and presentation. Changing the visible arc alone does not change the damage area.
 
 ## Charged Bow and Ammunition Handling
 
@@ -126,29 +178,16 @@ All use `PLAYER_PROJECTILE`. Range is measured from the live shooter position, w
 
 ## Testing
 
-Automated tests cover:
+| Scenario | Expected result |
+| --- | --- |
+| Several melee rays intersect one enemy | One hit per swing |
+| Enemy stands behind a solid wall | No melee damage through the wall |
+| Attack requested during a swing or cooldown | No additional swing starts |
+| Arrow and hitbox initialise in either order | Collision exclusions remain applied |
+| Item use rejected because the weapon is unavailable | Ammunition is preserved |
+| Bow charge begins during another animation | The charge is preserved through the transition |
 
-- Mouse-to-world attack aiming.
-- One attack per `E` press.
-- Missing-camera handling.
-- Delegation to the active `AttackBehaviour`.
-- Switching attack behaviours.
-- Bow projectile spawning and direction normalisation.
-- Attack sound and animation events.
-- Projectile velocity, gravity, and continuous collision.
-- NPC damage through the `takeDamage` event.
-- One-hit behaviour.
-- Ground and obstacle collision.
-- Maximum-range expiry.
-- Safe deferred entity removal.
-
-Relevant test classes:
-
-- `KeyboardPlayerInputComponentTest`
-- `WeaponComponentTest`
-- `BowComponentTest`
-- `ArrowProjectileComponentTest`
-- `EntityServiceTest`
+Relevant tests include `MeleeComponentTest`, `MeleeRenderComponentTest`, `BowLifecycleTest`, `ArrowProjectileLifecycleTest`, `ItemUseFailureTest` and `PlayerAnimationControllerTest`.
 
 ### Mockito Combat Regression Coverage — PR #145
 
@@ -169,14 +208,11 @@ Recorded Java 21 verification at `c900c8d`: **503 tests, zero failures/errors/sk
 
 Run from `source` with Java 21. Dhiren reported ammunition/counts, inventory, movement, airborne grapple, collisions/damage, skeleton death, potions and pause/death working on the earlier `70545fc` branch. That is user-reported evidence, not a visual test of the integrated charged bow or new climbing. For the merged player mechanics, manually check quick/long charge, slot changes and last-arrow release, E/right-click cooldown, rope wrapping/climbing and death cancellation. Exact aiming matrices, i-frame timing and animation overlaps remain unverified.
 
-The latest test-only additions are [movement regressions (`fee4e84`)](https://github.com/UQcsse3200/2026-studio-2/commit/fee4e84) and [ledge-drop integration (`c900c8d`)](https://github.com/UQcsse3200/2026-studio-2/commit/c900c8d). Their 19 tests complement combat coverage; see [Player Movement](Player-Movement#testing) for scope.
+The PR #145 test-only additions were [movement regressions (`fee4e84`)](https://github.com/UQcsse3200/2026-studio-2/commit/fee4e84) and [ledge-drop integration (`c900c8d`)](https://github.com/UQcsse3200/2026-studio-2/commit/c900c8d). Their 19 tests complement combat coverage; see [Player Movement](Player-Movement#testing) for scope.
 
 ## Known Limitations
 
-- Fire/cold arrows emit effect requests, but no `applyFire`/`burn`/`applyCold`/`slow` receivers were found in reviewed main Java source. Direct damage works separately; ongoing burning/slowing is not established.
-- The arrow uses a programmatically rendered shaft rather than final artwork.
-- Enemy death/removal is outside the current attack component.
-- PR #145 contains actual attack sprite integration, but its priority/overlap limitations remain documented on [Animations](Animations).
+Enemy death and removal are owned by the enemy system rather than the attack component. Rendering and component tests do not establish every animation overlap or visual alignment; see [Animations](Animations#known-limitations).
 
 ## Relevant Development Links
 
@@ -186,7 +222,13 @@ The latest test-only additions are [movement regressions (`fee4e84`)](https://gi
 - [Attack abstraction refactor](https://github.com/UQcsse3200/2026-studio-2/commit/7b4c741a9389bac113c568a3aba3b661490754ba)
 - [Projectile/weapon update PR #126](https://github.com/UQcsse3200/2026-studio-2/pull/126)
 - [Merged bow/mechanics/fixes PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145)
-- [Reviewed weapon implementation](https://github.com/UQcsse3200/2026-studio-2/tree/4941dba0d34ee05956853892d6db4384d39e6d35/source/core/src/main/com/csse3200/game/components/item/weapons)
+- [Sprint 2 weapon implementation](https://github.com/UQcsse3200/2026-studio-2/tree/4941dba0d34ee05956853892d6db4384d39e6d35/source/core/src/main/com/csse3200/game/components/item/weapons)
+
+| PR | Work |
+| --- | --- |
+| [#196](https://github.com/UQcsse3200/2026-studio-2/pull/196) | Regression coverage, collision fixes, maintainability and Sonar coverage reporting |
+| [#211](https://github.com/UQcsse3200/2026-studio-2/pull/211) | Charged grapple, rope physics, flight wrapping and corner climbing |
+| [#229](https://github.com/UQcsse3200/2026-studio-2/pull/229) | Movement, melee and animation overhaul |
 
 ## Contribution Attribution
 

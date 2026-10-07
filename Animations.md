@@ -4,7 +4,7 @@
 
 The Player Animation System selects sprite clips in response to movement, combat and input events. `PlayerAnimationController` drives `AnimationRenderComponent`; combat damage stays in the combat components. Death-animation completion also signals the screen to finish the player-loss transition.
 
-This existing wiki page previously described the separate [PR #84](https://github.com/UQcsse3200/2026-studio-2/pull/84) animation design. This description follows main `4941dba`, including merged [PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145), reviewed **15 September 2026**. The older alternative API is retained only as historical context.
+This page describes the Sprint 3 player animation implementation in [PR #229](https://github.com/UQcsse3200/2026-studio-2/pull/229), together with the regression coverage in [PR #196](https://github.com/UQcsse3200/2026-studio-2/pull/196) and bow-charge fixes in [PR #211](https://github.com/UQcsse3200/2026-studio-2/pull/211).
 
 ## Architecture
 
@@ -20,7 +20,7 @@ flowchart LR
 
 ### `PlayerAnimationController`
 
-Main registers idle, walk and sprint loops; jump, hurt and death one-shots; and a sleep loop. Horizontal movement flips the sprite. The controller resolves ordinary locomotion using:
+The factory registers idle, walk and sprint loops; takeoff, fall and landing clips; hurt and death clips; and a sleep loop. Horizontal movement flips the sprite. The controller resolves ordinary locomotion using:
 
 ```java
 String desired = moving ? (sprinting ? "sprint" : "walk") : "idle";
@@ -36,11 +36,27 @@ Shared pixel scaling, UV-based flipping and per-animation anchors are merged. Th
 
 ## Animation Lifecycle
 
+Jump presentation follows the physics state supplied by `PlayerActions`.
+
+| Gameplay transition | Clip | Behaviour |
+| --- | --- | --- |
+| Accepted ground jump | `jump_takeoff` | Play takeoff and hold the ascent pose |
+| Descent begins | `jump_fall` | Loop while falling |
+| Landing | `jump_land` | Play landing recovery |
+
+Walking off a ledge enters falling without takeoff. After an airborne hurt or dash animation, the controller returns to the appropriate airborne presentation rather than always returning to idle.
+
+Q requests the instrument animation. An accepted request plays `instrument_draw`, followed by `instrument_hold`. Instrument audio starts in step with the draw animation and pauses gameplay music. Another action or pausing puts the instrument away and coordinates audio cleanup.
+
+`GrappleHoldRenderComponent` draws the hanging pose along the rope while attached. Hurt feedback can still appear while swinging.
+
+Bow charges started during other animations are preserved so the draw, hold and release sequence can continue correctly.
+
 ### Animation Priority
 
-Death starts the one-shot death clip and suppresses normal movement/hurt handling. Its completion emits `deathAnimationFinished` once, allowing the main/tutorial screen to schedule removal and display the loss screen.
+Death starts the death clip and suppresses normal action presentation. Completion emits `deathAnimationFinished`, allowing the screen to complete the player-loss transition.
 
-The controller guards a clean active bow sequence against subsequent jump, dash, hurt and melee animation requests. This is animation priority, not damage immunity or an action lock. It is not a complete mutually exclusive state machine: movement handlers lack a hurt guard, beginning a charge does not clear every pre-existing flag, and `sleep()` lacks dead/bow guards. Those source-level limitations remain unresolved.
+Airborne recovery follows the movement state after hurt or dash. Bow charging retains its state across other animations. Instrument presentation is interrupted by other actions or pausing. Animation selection does not itself grant damage immunity or determine whether an attack hits.
 
 ### Bow Draw / Hold / Release
 
@@ -58,11 +74,14 @@ The current implementation uses **`chargeStart` and `chargeRelease`**, not the f
 | --- | --- | --- |
 | `walk` / `walkStop` | Keyboard input | Locomotion state/facing |
 | `sprint` / `sprintStop` | Keyboard input | Sprint state |
-| `jumpStart` | PlayerActions | Jump clip |
+| `jumpStart` | PlayerActions | Takeoff and ascent pose |
+| `fallStart` | PlayerActions | Looping fall |
+| `landed` | PlayerActions | Landing recovery |
+| `instrumentStart` | Keyboard input | Instrument draw and hold |
 | `hurt` | Accepted combat damage | Hurt clip, subject to priority guards |
 | `death` | Health reaches zero | Death clip |
 | `deathAnimationFinished` | Animation controller | Screen handles player removal/loss |
-| `melee` | Left-click input | Melee clip, independent of whether damage ray hits |
+| `meleeSwing` | MeleeComponent | Accepted swing animation, with facing direction |
 | `dashStart` / `airDashStart` | PlayerActions | Both currently select `air_dash` |
 | `chargeStart` / `chargeRelease` | ItemUseComponent | Bow draw/hold/shoot |
 | `sprintEnd` | PlayerActions | End sprint animation state after grace period |
@@ -71,45 +90,26 @@ The current implementation uses **`chargeStart` and `chargeRelease`**, not the f
 
 Clip timing is registered in `PlayerFactory`. Frame duration is not total clip length; total length also depends on the number of atlas frames.
 
-| Clip | Seconds per frame | Playback | Revision |
-| --- | --- | --- | --- |
-| idle | 0.2 | Loop | Main |
-| walk | 0.1 | Loop | Main |
-| sprint | 0.125 | Loop | Main |
-| jump | 0.075 | One-shot | Main |
-| hurt | 0.04 | One-shot | Main |
-| death | 0.1458 | One-shot | Main |
-| sleep | 0.1458 | Loop | Main |
-| melee | 0.03 | One-shot | Main |
-| dash / air_dash | 0.025 | One-shot | Main |
-| bow_draw | 0.08 | One-shot | Main |
-| bow_hold | 0.1 | Loop | Main |
-| bow_shoot | 0.05 | One-shot | Main |
+Sprint 3 slows player animation playback and coordinates the instrument audio start with its draw animation. When changing instrument timing, keep the controller’s audio-start timing consistent with the registered draw frame duration. Melee presentation also follows the timing constants in `MeleeComponent`.
 
-These are presentation values, not damage, attack-cooldown or invulnerability timings.
+These are presentation values, not damage or invulnerability timings.
 
 ## Testing
 
-Dedicated animation tests now exist; the old statement that the controller has no tests is obsolete.
+`PlayerAnimationControllerTest` and `PlayerAtlasTest` cover animation states and required atlas regions. `GrappleHoldRenderComponentTest` checks hanging-pose rendering.
 
-- `PlayerAnimationControllerTest`: selected locomotion/death transitions, one-time death completion, and draw/hold/shoot, quick release, tested bow priorities and death override.
-- `PlayerAtlasTest`: active tests for named atlas regions, including bow additions; not comprehensive melee/dash asset assertions.
-- `AnimationRenderComponentTest`: scaling, flipping and looping-completion behaviour.
-- `PlayerCombatIntegrationTest`: bow charging and death cancellation in the real inventory/weapon flow with Mockito dependencies, not visual playback.
-
-These animation tests were included in the **503-test pass at `c900c8d`**. That result predates additional cutscene changes present in merged main; it is not a fresh main-wide count. No independent visual playtest was performed for this wiki update. Manually check bow quick/long hold, last-arrow release, facing/anchor alignment, hurt/movement overlaps, ground/air dash visuals and death completion. See [Player Attack System](Player-Attack-System#testing) for revision-bound verification evidence.
+| Manual check | Expected result |
+| --- | --- |
+| Jump, fall and land | Consistent sprite alignment throughout the sequence |
+| Take damage or air-dash while falling | Falling presentation resumes afterwards |
+| Start and interrupt the instrument | Audio starts with the draw and stops on interruption |
+| Pause during instrument playback | Instrument stops without incorrectly resuming gameplay music |
+| Attach and release the grapple | Hanging pose follows the rope and clears on release |
+| Begin charging during another animation | Charge state is retained |
 
 ## Known Limitations
 
-- Both dash event handlers currently play `air_dash`, despite registering a separate `dash` clip.
-- Movement can interrupt hurt feedback; pre-existing state flags can alter bow completion order.
-- `sleep()` can replace a bow/death clip if triggered.
-- Animation completion depends on clip time, not landing detection or i-frame duration.
-- Tests verify selected transitions/render calls, not every frame's visual alignment or gameplay overlap.
-
-### Reviewer-Reported Behaviour
-
-[Jared's PR #145 review](https://github.com/UQcsse3200/2026-studio-2/pull/145#pullrequestreview-5209886231) reports walking animation sometimes staying on or off after a dash. His reproduction is to jump off a spike and hold Shift until landing. This is reviewer-reported, not independently reproduced in this documentation update; the new movement tests do not verify visual animation recovery. Suggestions about separating sprint/dash controls and reducing jump delay are game-feel feedback, not confirmed animation defects.
+Component tests verify selected transitions and rendering behaviour rather than every visual combination. Sprite alignment, interruption timing and readability during overlapping actions require gameplay checks.
 
 ## Relevant Development Links
 
@@ -117,10 +117,18 @@ These animation tests were included in the **503-test pass at `c900c8d`**. That 
 - [Merged animation update PR #134](https://github.com/UQcsse3200/2026-studio-2/pull/134)
 - [Historical alternative animation work PR #84](https://github.com/UQcsse3200/2026-studio-2/pull/84)
 - [Merged combined mechanics PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145)
-- [Reviewed controller source](https://github.com/UQcsse3200/2026-studio-2/blob/4941dba0d34ee05956853892d6db4384d39e6d35/source/core/src/main/com/csse3200/game/components/player/PlayerAnimationController.java)
+- [Sprint 2 controller source](https://github.com/UQcsse3200/2026-studio-2/blob/4941dba0d34ee05956853892d6db4384d39e6d35/source/core/src/main/com/csse3200/game/components/player/PlayerAnimationController.java)
+
+| PR | Work |
+| --- | --- |
+| [#196](https://github.com/UQcsse3200/2026-studio-2/pull/196) | Regression coverage, collision fixes, maintainability and Sonar coverage reporting |
+| [#211](https://github.com/UQcsse3200/2026-studio-2/pull/211) | Charged grapple, rope physics, flight wrapping and corner climbing |
+| [#229](https://github.com/UQcsse3200/2026-studio-2/pull/229) | Movement, melee and animation overhaul |
 
 ## Contribution Attribution
 
 Tristan Sheedy (`TristanUniCoding`) developed/refined the base player sprites, movement/death animation integration and newer charged-bow sequence. Josiah Enns (`Jjmenns`) contributed hurt and earlier bow animation work, then melee/dash/air-dash assets and anchor integration. PR #84 remains credited as historical work, not silently presented as PR #145's API.
 
 Darcy Franklin implemented the movement/grapple systems that supply related gameplay behaviour. The earlier blanket attribution of the original player sprite/controller work to Darcy is corrected here to reflect commit authorship. Shared renderer and cross-team contributions retain their repository history.
+
+Sprint 3 adds Tristan Sheedy and Josiah Enns’s movement, melee and presentation overhaul, Rohan Shirkhedkar’s bow-charge transition fix, and Dhiren Malik’s animation-transition regression coverage.

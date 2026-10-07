@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Reviewed **15 September 2026** against main [`4941dba`](https://github.com/UQcsse3200/2026-studio-2/commit/4941dba0d34ee05956853892d6db4384d39e6d35), which merged [PR #145](https://github.com/UQcsse3200/2026-studio-2/pull/145). The player mechanics described below are merged unless explicitly labelled as branch-specific.
+This page documents the Sprint 3 implementation in [PR #196](https://github.com/UQcsse3200/2026-studio-2/pull/196), [PR #211](https://github.com/UQcsse3200/2026-studio-2/pull/211) and [PR #229](https://github.com/UQcsse3200/2026-studio-2/pull/229). Earlier revision-specific test results are retained as historical evidence.
 
 The Player Movement System handles walking, sprinting, jumping and ground detection for a side-on platformer. Movement is impulse-driven through Box2D rather than setting position directly, so the player accelerates, carries momentum, and interacts properly with gravity and collisions.
 
@@ -24,7 +24,7 @@ The merged input dispatches both grapple descent and ledge drop on S, retaining 
 flowchart LR
     Input["KeyboardPlayerInputComponent"] -->|walk / sprint / jump| Actions["PlayerActions"]
     Actions -->|impulses and dash velocity| Body["PhysicsComponent / Box2D"]
-    Actions -->|ground raycast| Terrain["SOLID terrain"]
+    Actions -->|ground raycast| Terrain["STANDABLE terrain / character bodies"]
     Actions -->|grappleSwing| Grapple["GrappleComponent"]
     Actions -->|jumpStart / dash events| Animation["PlayerAnimationController"]
 ```
@@ -75,24 +75,17 @@ Outside dash recovery, ground control is full; dash recovery uses 0.2. In the ai
 
 ### Jumping
 
-The merged ground-jump path uses `JUMP_FORCE = 22`, applies an immediate upward impulse of 22, emits `jumpStart`, and queues another 22 after 90 ms. This describes the source behaviour, not a verified single-impulse design or an independently reproduced defect. An ordinary airborne jump is rejected. Space while grappled releases with an upward impulse of `22 × 0.7 = 15.4`.
+An accepted ground jump emits `jumpStart` and queues one upward impulse after the takeoff wind-up. Repeated requests during the wind-up do not restart it. `JUMP_FORCE` is 41; the earlier duplicate immediate impulse has been removed.
 
-`isGrounded` is cleared immediately so a single press can't be double-counted before the next physics step updates the raycast.
+`PlayerActions` determines airborne transitions from groundedness and vertical velocity. It emits `fallStart` when descent begins and `landed` when the player returns to the ground. Walking off ledges and dropping through platforms therefore enter falling without requiring a jump request.
 
-Jumping while attached to a grapple releases the rope instead, adding a smaller upward kick on top of the existing swing velocity.
+A grapple jump cancels any queued ground impulse before releasing the rope and applying its upward boost. This prevents a delayed ground impulse from firing on top of the rope jump.
 
 ### Ground Detection
 
-A short ray is cast downward from the player's feet each frame:
+The feet raycast uses `PhysicsLayer.STANDABLE`, combining solid terrain with physical character bodies. Enemy bodies can support the player, while their separate NPC damage sensors do not count as ground.
 
-```java
-Vector2 position = entity.getCenterPosition();
-float halfHeight = entity.getScale().y / 2f;
-Vector2 rayStart = position.cpy().sub(0, halfHeight);
-Vector2 rayEnd = rayStart.cpy().sub(0, 0.15f);
-```
-
-Two details matter here. The ray starts at the feet rather than the centre, otherwise it never leaves the player's own collider and always reports false. And it filters on `PhysicsLayer.SOLID`, so the player can jump off any solid terrain rather than only the ground layer.
+New enemy integrations should preserve the distinction between physical support and damage detection. Treating a damage sensor as ground could allow jumping merely by overlapping an enemy.
 
 ### Pausing
 
@@ -108,7 +101,7 @@ Dash attempts reject active dash, cooldown, pause, grapple attachment and an alr
 
 S emits `updateLedgeDrop(true)`. `PlayerActions` sets `droppingFromLedge` and wakes the physics body. `PhysicsContactListener.preSolve()` disables a ledge contact while the flag is active; the matching `endContact()` clears it so subsequent ledges can catch the player. Releasing S does not itself clear the drop flag. Ordinary solid platforms are unaffected by the ledge-drop path.
 
-The level team's `RespawnComponent` emits `respawnAtCheckpoint` below y = -10. `GameArea.respawn()` moves the existing player to the last active checkpoint in configuration order, or to the configured spawn if none is active. This is repositioning, not creation of a fresh player or a guarantee that grapple/attack state is reset.
+The level team's `RespawnComponent` emits `respawnAtCheckpoint` below y = -10. `GameArea.respawn()` moves the existing player to the last active checkpoint in configuration order, or to the configured spawn if none is active. This repositions the existing player; the grapple lifecycle now clears the charge, flying arrow and rope on respawn.
 
 W/S rope climbing, terrain wrapping and persistent bends are also merged. See [Player Grappling](Player-Grappling) for limits and implementation.
 
@@ -125,36 +118,37 @@ W/S rope climbing, terrain wrapping and persistent bends are also merged. See [P
 | `updateLedgeDrop` | S input | `PlayerActions` / contact listener |
 | `respawnAtCheckpoint` | `RespawnComponent` | Active game area |
 
+| Event | Payload | Source | Purpose |
+| --- | --- | --- | --- |
+| `jumpStart` | None | `PlayerActions` | Accepted ground-jump takeoff; animation and jump sound |
+| `fallStart` | None | `PlayerActions` | Begin falling presentation |
+| `landed` | None | `PlayerActions` | Begin landing recovery |
+
+Animation and sound should follow accepted gameplay events. Listening to the raw jump request would also respond to rejected mid-air attempts.
+
 ## Tuning
 
 | Constant | Value | Purpose |
 |---|---|---|
 | `MAX_SPEED` | 5 | Target walking velocity in metres per second |
 | `SPRINT_MULTIPLIER` | 1.75 | Speed multiplier while sprinting |
-| `JUMP_FORCE` | 22 | Immediate ground impulse plus queued impulse after 90 ms; see Jumping |
+| `JUMP_FORCE` | 41 | Single ground-jump impulse after takeoff wind-up |
 | `AIR_CONTROL` | 0.1 | Fraction of steering available mid air |
 | `ROPE_JUMP_MULTIPLIER` | 0.7 | Scales the jump when leaving a grapple |
 
 ## Testing
 
-Automated tests cover:
+After changing jump timing or ground detection, verify:
 
-- Walk events firing with the correct direction for A, D and the arrow keys
-- Walk stopping when keys are released
-- Jump firing on Space
-- Sprint and sprint stop firing on Shift press and release
+| Action | Expected result |
+| --- | --- |
+| Jump from rest | One upward launch followed by landing recovery |
+| Walk off a ledge | Falling begins without takeoff animation |
+| Repeatedly press Space in mid-air | No additional ground jump or rejected-jump sound |
+| Land on an enemy | Landing is recognised and another jump is available |
+| Jump from a grapple during ground-jump wind-up | No second delayed ground impulse |
 
-Relevant test classes: `KeyboardPlayerInputComponentTest`, `PlayerActionsTest`, `PlayerMovementRegressionTest` and `PlayerLedgeDropIntegrationTest`.
-
-The 12 tests in `PlayerMovementRegressionTest` use real player actions and Box2D bodies, Mockito-controlled time/ground raycasts, and mocked grapple/input boundaries. They cover dash facing, expiry and gravity restoration, hurt interruption, cooldown rejection, one air dash per airborne period, landing reset, pause/resume dash gating, grapple dash blocking and jump/mouse release, plus sprint-release grace and re-press behaviour.
-
-The seven tests in `PlayerLedgeDropIntegrationTest` run real keyboard input and actions with real fixtures and mocked contacts. They cover waking a sleeping player, both fixture orders, completing a drop after key release, restoring collision for the next ledge, ignoring unrelated contact endings and preserving ordinary solid collision.
-
-Temporary mutations confirmed that the new tests detect broken gravity restoration and a drop flag that fails to reset; production code was restored unchanged. These are test-only additions, not gameplay fixes.
-
-Recorded Java 21 verification at `c900c8d`: **503 tests, zero failures/errors/skips**, with successful `formatCheck` and `javadoc` checks. This includes the grapple wrapping/climbing tests and 19 new movement/ledge tests. The count belongs to that tested submission revision, not to every later main revision; merged main `4941dba` also contains cutscene changes absent from that run. Javadoc has existing documentation warnings.
-
-Ground-jump impulse count, full dash-recovery feel and focus-loss behaviour are not established by these tests. Earlier user-reported movement/sprint/jump success on `70545fc` predates the new mechanics; the new automated results are not a visual playtest.
+`PlayerActionsTest`, `PlayerMovementRegressionTest` and the animation tests cover the associated state transitions. `PlayerInputStateTest` covers input handling; `PlayerLedgeDropIntegrationTest` covers the ledge-drop integration. See [Player — Testing](Player#testing) for test commands and revision-specific results.
 
 ## Known Limitations
 
@@ -169,10 +163,16 @@ Walking is horizontal. Ladders and crouching are not implemented in the reviewed
 ## Relevant Development Links
 
 - [Player Movement #27](https://github.com/UQcsse3200/2026-studio-2/issues/27)
-- [Merged movement source](https://github.com/UQcsse3200/2026-studio-2/blob/4941dba0d34ee05956853892d6db4384d39e6d35/source/core/src/main/com/csse3200/game/components/player/PlayerActions.java)
+- [Sprint 2 movement source](https://github.com/UQcsse3200/2026-studio-2/blob/4941dba0d34ee05956853892d6db4384d39e6d35/source/core/src/main/com/csse3200/game/components/player/PlayerActions.java)
 
 - [Movement regression tests — fee4e84](https://github.com/UQcsse3200/2026-studio-2/commit/fee4e84)
 - [Ledge regression tests — c900c8d](https://github.com/UQcsse3200/2026-studio-2/commit/c900c8d)
+
+| PR | Work |
+| --- | --- |
+| [#196](https://github.com/UQcsse3200/2026-studio-2/pull/196) | Regression coverage, collision fixes, maintainability and Sonar coverage reporting |
+| [#211](https://github.com/UQcsse3200/2026-studio-2/pull/211) | Charged grapple, rope physics, flight wrapping and corner climbing |
+| [#229](https://github.com/UQcsse3200/2026-studio-2/pull/229) | Movement, melee and animation overhaul |
 
 ## Contribution Attribution
 
