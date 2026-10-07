@@ -34,7 +34,10 @@ Sets the health of each currently registered enemy to 0.
 ### spinTheWheel
 Opens Spin the Wheel by triggering `"spinTheWheel"`.
 
-
-
-
+### cyclopsMinigame
+Controls the cyclops minigame. Usage: `cyclopsMinigame <command>`
+- `load` - saves the player, plays the pre-cyclops cutscene and loads the minigame
+- `start` / `stop` / `restart` - starts, stops or restarts the minigame
+- `success` / `failure` - forces a timing hit or miss
+- `show` / `hide` - shows or hides the timing bar
 
