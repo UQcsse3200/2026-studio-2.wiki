@@ -139,3 +139,6 @@ displayMode.brightness = 0.7f;
 - Ambient light: Lower values create more dramatic shadows.
 - Blur: Enabled by default (3 passes) for smooth shadow edges.
 - Contact filter: Lights are filtered to avoid casting shadows through ground layers.
+
+## Class Diagram
+<img width="800" height="1300" alt="LightingEngine Class Diagram" src="https://github.com/user-attachments/assets/74237968-5778-4f46-ae91-96e19467a76e" />
