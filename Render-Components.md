@@ -34,8 +34,8 @@ Variables:
 - *backgroundRenderComponent(camera, backgroundPos, worldBounds)*: *camera* is the cameraComponent used in the gameArea, *backgroundPos* is the position of the base background, *worldBounds* are the worldBounds of the level.
 - *addLayer(texture, parallaxFactor, width, height, offset, velocity, repeat, distance, transparency)*: all parameters same as above except *texture* is passed as a String not a Texture
 - *getLayerCount()*: returns the number of layers this component currently has.
-
-- *getPosUpdate(ParallaxLayer layer)*: updates the position of the layer based on velocity of the layer
+- *scaleEntity(Vector2 factor, Vector2 worldBounds, boolean up, String level)*: Scales background layers up or down for a specific level to display a level map.
+- *getPosUpdate(ParallaxLayer layer)*: updates the position of the layer based on velocity of the layer, and applies lightning layer visibility
 - *getPosition(ParallaxLayer layer, Vector3 cameraPos, Vector2 position)*: returns the position for a single layer based off its parameters and current position.
 - *draw(SpriteBatch batch)*: draws each layer with computed layer positions
 
