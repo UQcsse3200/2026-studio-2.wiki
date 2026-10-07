@@ -65,6 +65,7 @@
   * [Minigames](Minigames)
   * [Spin-the-wheel](spin-the-wheel)
   * [Cyclops Timing Minigame](Cyclops-Timing-Minigame)
+  * [Blackjack Minigame](Blackjack)
 </details>
 
 
