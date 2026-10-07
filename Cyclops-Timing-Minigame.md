@@ -53,7 +53,7 @@ game.setScreen(GdxGame.ScreenType.CYCLOPS_MINIGAME);
 
 Alternatively,
 
-The cyclops minigame can be loaded and switched to by triggering the `load` command from the CyclopsMinigameEventHandler, which is retrieved via `ServiceLocator.getCyclopsMinigameEventHandler()`. Then `trigger("load")`. This saves the current player (see the PlayerSnapshot Saving System page) and plays the pre-cyclops cutscene (`cutscene2`) before switching to the minigame screen.
+The cyclops minigame can be loaded and switched to by triggering the `load` command from the CyclopsMinigameEventHandler, which is retrieved via `ServiceLocator.getCyclopsMinigameEventHandler()`. Then `trigger("load")`. This saves the current player (see the [PlayerSnapshot Saving System](PlayerSnapshot--Saving-System) page) and plays the pre-cyclops cutscene (`cutscene2`) before switching to the minigame screen.
 
 ### Debug Terminal Commands
 Open the terminal with F1 and run `cyclopsMinigame <command>`:
