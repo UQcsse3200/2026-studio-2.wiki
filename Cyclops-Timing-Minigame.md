@@ -264,16 +264,29 @@ classDiagram
     }
 ```
 
-#### CyclopsFloorRenderComponent / CyclopsCameraFollowComponent / CyclopsIntro
+#### CyclopsFloorRenderComponent
+Draws the cave floor strip repeated across the room, with a dark fill below it.
 ```mermaid
 classDiagram
     class CyclopsFloorRenderComponent {
         +getLayer() int
     }
+```
+
+#### CyclopsCameraFollowComponent
+Moves the camera to follow the player horizontally, keeping the view inside the room.
+```mermaid
+classDiagram
     class CyclopsCameraFollowComponent {
         +CyclopsCameraFollowComponent(Entity, Camera, float, float) CyclopsCameraFollowComponent
         +update() void
     }
+```
+
+#### CyclopsIntro
+Owns the intro text box and decides when the minigame should start.
+```mermaid
+classDiagram
     class CyclopsIntro {
         ~CyclopsIntro(TextBoxComponent) CyclopsIntro
         ~isShowing() boolean
@@ -281,7 +294,6 @@ classDiagram
         ~takeStartDue() boolean
     }
 ```
-
 # Testing
 The cyclops minigame is covered by unit tests in `source/core/src/test`:
 
