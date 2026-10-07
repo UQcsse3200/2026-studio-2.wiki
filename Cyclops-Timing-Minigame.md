@@ -1,78 +1,4 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body><h1>Introduction</h1>
-<p><strong>Cyclops Timing Minigame</strong> is a minigame where the player attempts to move between rock formations (safe locations) in the cyclops' cave to hide from a cyclops enemy. Before moving to the next rock, the player attempts a timing minigame: a marker sweeps across a bar, and the player needs to stop the marker in the target zone (gold area).</p>
-<p>Missing the timing costs the player a heart. Losing all 5 hearts ends the minigame with a game-over menu. Reaching the end of the cave wins the minigame and moves the player on to the next cutscene and Level 2.</p>
-<h2>Key Components</h2>
-<p>These are the key components necessary for the cyclops timing minigame to run as a self sustaining minigame:</p>
-<ul>
-<li>
-<p>TimingBarLogic: The logic that moves a marker back and forward along a bar</p>
-</li>
-<li>
-<p>TimingBarDisplay: The display element that shows the timing bar</p>
-</li>
-<li>
-<p>CyclopsMinigameLogic: Game logic for minigame. Handles showing and running timing bar minigame, moving the player to the next location, and the loss / retreat / death states</p>
-</li>
-<li>
-<p>CyclopsMinigameArea: Game area to load the map components (cave floor, player, rock formations) and loads and starts the minigame.</p>
-</li>
-<li>
-<p>BlankTransitionScreenCover: A transition screen element for hiding the current screen while transitioning actions take place.</p>
-</li>
-<li>
-<p>CyclopsHurtSoundComponent: Plays a hurt voice each time the player loses a heart. The voice gets more intense as hearts run out, and a heavier version plays on death.</p>
-</li>
-<li>
-<p>CyclopsFloorRenderComponent: Draws the cave floor strip repeated across the room, with a dark fill below it.</p>
-</li>
-<li>
-<p>CyclopsCameraFollowComponent: Moves the camera to follow the player horizontally, keeping the view inside the room.</p>
-</li>
-<li>
-<p>CyclopsIntro: Owns the intro text box and decides when the minigame should start. The intro is skipped when restarting from the game-over menu.</p>
-</li>
-</ul>
-<h1>Gameplay Loop</h1>
-<ol>
-<li>The intro text box explains the minigame. Left-click (or TAB) advances it, and the minigame starts when it closes.</li>
-<li>The timing bar appears. The player left-clicks to stop the marker.</li>
-<li><strong>Hit:</strong> the player runs to the next rock formation.</li>
-<li><strong>Miss:</strong> the player is caught in the gap, loses 1 heart (2 HP) and plays a hurt sound, then runs back to the last rock and retries.</li>
-<li><strong>Death:</strong> at 0 hearts, a heavier death sound plays and the GAME OVER menu appears with <strong>Restart</strong>, <strong>Main Menu</strong> and <strong>Exit Game</strong>. Restart reloads the minigame and skips the intro.</li>
-<li><strong>Win:</strong> after the last rock, the player reaches the end of the cave. The game plays the post-cyclops cutscene, then loads Level 2.</li>
-</ol>
-<h3>Difficulty</h3>
-<p>The target zone shrinks as the player progresses, going linearly from 20% of the bar at the first rock to 10% at the last. With 6 rocks, that is 20% → 18% → 16% → 14% → 12% → 10%. The zone flashes white when it shrinks, so the player notices the change.</p>
-<h3>Room Layout</h3>
-<ul>
-<li>6 rock formations, spaced evenly across an 80-tile-wide room. The 3 formation sprites cycle across the 6 positions, and each is scaled to be about 1.7x the player's height.</li>
-<li>The player is 1.5x bigger in the minigame only (<code>PlayerFactory</code> is unchanged).</li>
-<li>The cave floor sits 20% up the screen, and the camera follows the player along the room.</li>
-</ul>
-<h1>Usage</h1>
-<h3>Loading the Cyclops Minigame</h3>
-<p>Loading the cyclops minigame involves switching to the minigame screen.</p>
-<pre><code class="language-Java">game.setScreen(GdxGame.ScreenType.CYCLOPS_MINIGAME);
-/* Where game :  GdxGame */
-</code></pre>
-<p>Alternatively,</p>
-<p>The cyclops minigame can be loaded and switched to by triggering the <code>load</code> command from the CyclopsMinigameEventHandler, which is retrieved via <code>ServiceLocator.getCyclopsMinigameEventHandler()</code>. Then <code>trigger("load")</code>. This saves the current player (see <a href="https://claude.ai/chat/PlayerSnapshot--Saving-System">PlayerSnapshot Saving System</a>) and plays the pre-cyclops cutscene (<code>cutscene2</code>) before switching to the minigame screen.</p>
-<h3>Debug Terminal Commands</h3>
-<p>Open the terminal with F1 and run <code>cyclopsMinigame &lt;command&gt;</code>:</p>
-
-Command | What it does
--- | --
-load | Saves the player, plays the pre-cyclops cutscene and loads the minigame
-start / stop / restart | Starts, stops or restarts the minigame
-success / failure | Forces a timing hit or miss
-show / hide | Shows or hides the timing bar
-
-
-<p>Manual testing: run the game, open the terminal with F1 and run <code>cyclopsMinigame load</code>. Miss a few times to check the hurt sounds and run-back, lose all hearts to check the game-over menu and Restart, and win through all 6 rocks to check the cutscene and Level 2 transition.</p></body></html><!--EndFragment-->
-</body>
-</html># Introduction
+# Introduction
 **Cyclops Timing Minigame** is a minigame where the player attempts to move between rock formations (safe locations) in the cyclops' cave to hide from a cyclops enemy. Before moving to the next rock, the player attempts a timing minigame: a marker sweeps across a bar, and the player needs to stop the marker in the target zone (gold area).
 
 Missing the timing costs the player a heart. Losing all 5 hearts ends the minigame with a game-over menu. Reaching the end of the cave wins the minigame and moves the player on to the next cutscene and Level 2.
@@ -127,7 +53,7 @@ game.setScreen(GdxGame.ScreenType.CYCLOPS_MINIGAME);
 
 Alternatively,
 
-The cyclops minigame can be loaded and switched to by triggering the `load` command from the CyclopsMinigameEventHandler, which is retrieved via `ServiceLocator.getCyclopsMinigameEventHandler()`. Then `trigger("load")`. This saves the current player (see [[PlayerSnapshot Saving System](https://claude.ai/chat/PlayerSnapshot--Saving-System)](PlayerSnapshot--Saving-System)) and plays the pre-cyclops cutscene (`cutscene2`) before switching to the minigame screen.
+The cyclops minigame can be loaded and switched to by triggering the `load` command from the CyclopsMinigameEventHandler, which is retrieved via `ServiceLocator.getCyclopsMinigameEventHandler()`. Then `trigger("load")`. This saves the current player (see the PlayerSnapshot Saving System page) and plays the pre-cyclops cutscene (`cutscene2`) before switching to the minigame screen.
 
 ### Debug Terminal Commands
 Open the terminal with F1 and run `cyclopsMinigame <command>`:
