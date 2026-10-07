@@ -1,4 +1,4 @@
-# Tutorial
+# Level 1
 
 ## Level Design
 
@@ -10,7 +10,7 @@ The level design for the tutorial seeks to incorporate all basic aspects of the 
 
 <img width="1367" height="750" alt="Part 2 - Tutorial Level" src="https://github.com/user-attachments/assets/22c8bc4c-e289-4b2c-bc29-08fab2f4de1d" />
 
-*Second half of tutorial level**
+*Second half of tutorial level*
 
 ### Intended Completion
 
@@ -18,7 +18,7 @@ As can be seen, there is an intended completion path set through the arrows *(ye
 
 **Please note: For sprint 1 there are some issues with moving platforms and jumping/movement, and as such, more grapple surfaces have been added to aid in completion with the level.**
 
-# Level 1
+# Level 2
 
 ## Level Design
 
@@ -39,3 +39,21 @@ To solve the puzzle you must shoot the buttons in the correct order as seen in t
 ### Intended Completion
 
 There is an intended completion path set through the arrows *(yellow = jump, green = grapple, orange = dash)* that represent how the player is intended to jump/grapple to solve the level.
+
+# Level 3
+
+## Level Design
+
+The level design for this level sees a vertical level with a rising water hazard representing the major new gameplay mechanic introduced in this level. Players must determine the optimal path for their skill level and progress through the level against the time constraint of rising water. Currently, the water does no damage and merely resets the player to their last checkpoint as feedback on difficulty will be garnered during studio standups to determine if it could be expanded to deal damage too. Included in this level are also slippery platforms, that reinforce the weather/water themes of this level. They have a slide effect that can cause players to slide off them (if they're not careful) and can only be grappled to for a certain amount of time. Furthermore, positive feedback from the enemy arena of level 2 was the catalyst for the design of this level breaking up the parkour and combat sections. This allows the player to focus on only navigation or combat to reduce complexity of the level at the request of the studio teams. 
+
+### Labels
+
+Each platform/floor is labelled in order to assist with development and quickly figuring out which PlatformConfig corresponds to a platform in the layout design
+
+**Note: The images have been included in a top to bottom order. The level starts in the third image below and players progress up through the images. Each image refers to a section for development and test plan purposes**
+
+<img width="868" height="1231" alt="image" src="https://github.com/user-attachments/assets/449bb2e1-b47c-46ad-a28d-397347edace8" />
+
+<img width="871" height="1231" alt="image" src="https://github.com/user-attachments/assets/9c5d21ea-6ec6-427b-99a2-368b272f08f5" />
+
+<img width="870" height="1232" alt="image" src="https://github.com/user-attachments/assets/66916ea5-608a-490a-bfc8-3eb5689af381" />
