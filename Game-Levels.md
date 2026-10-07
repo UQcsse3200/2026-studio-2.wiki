@@ -57,3 +57,7 @@ Each platform/floor is labelled in order to assist with development and quickly 
 <img width="871" height="1231" alt="image" src="https://github.com/user-attachments/assets/9c5d21ea-6ec6-427b-99a2-368b272f08f5" />
 
 <img width="870" height="1232" alt="image" src="https://github.com/user-attachments/assets/66916ea5-608a-490a-bfc8-3eb5689af381" />
+
+### Intended Completion
+
+Due to each section having multiple solution paths, the intended completion arrows were omitted from this level design. Addition of the M button in game, alongside these sketches should be sufficient aids in solving the path to take. If any section's intended path cannot be deduced, please press BACKSPACE to trigger cheats and use WASD to fly around as you see fit.
