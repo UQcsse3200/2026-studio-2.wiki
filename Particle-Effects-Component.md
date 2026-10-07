@@ -308,3 +308,13 @@ If the entity has a `BurnStatsComponent`, `SlowStatsComponent`, or `PoisonStatsC
 ## Class Diagram
 <img width="600" height="1500" alt="ParticleEffectsRenderingComponent Class Diagram" src="https://github.com/user-attachments/assets/01b9f027-c4dc-4614-94c3-cebeb146469a" />
 
+## Uml Diagram
+### Dispose
+<img width="792" height="502" alt="Screenshot 2026-10-07 124023" src="https://github.com/user-attachments/assets/8b4aec30-a4f8-4627-b762-7433a3fc3db1" />
+
+## Create
+<img width="700" height="935" alt="sequence_diagram" src="https://github.com/user-attachments/assets/4a4784a7-8103-431c-a60b-f2ece56e927e" />
+
+## Draw
+
+<img width="281" height="559" alt="Screenshot 2026-10-07 142250" src="https://github.com/user-attachments/assets/f9ce3578-bb9d-4490-8a2b-e8aec61b7231" />
