@@ -7,7 +7,7 @@ Base rendering component for rendering an entity
 - *getLightning()*: gets current lightning timing.
 - *getBackgroundLight()*: gets current bcakground darkness level.
 - *toggleWeather()*: toggles weather, which will affect whether or not entities change their brightness when rendering.
-- *getWeather()*: gets current weatehr status, true or false.
+- *getWeather()*: gets current weather status, true or false.
 - *updateDarkness(float deltaTime)*: Computes the current darkness level after a call to update.
 - *updateBackgroundLight(float deltaTime)*: Computes current background darkness level after a call to update.
 
