@@ -1,4 +1,16 @@
 ## Components
+
+### RenderComponent
+Base rendering component for rendering an entity
+
+*getDarkness()*: gets current darkness level.
+*getLightning()*: gets current lightning timing.
+*getBackgroundLight()*: gets current bcakground darkness level.
+*toggleWeather()*: toggles weather, which will affect whether or not entities change their brightness when rendering.
+*getWeather()*: gets current weatehr status, true or false.
+*updateDarkness(float deltaTime)*: Computes the current darkness level after a call to update.
+*updateBackgroundLight(float deltaTime)*: Computes current background darkness level after a call to update.
+
 ### DynamicTextureRenderComponent
 Works the same as the general TextureRenderComponent, however has 3 new methods:
 
