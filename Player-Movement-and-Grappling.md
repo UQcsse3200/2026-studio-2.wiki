@@ -1,6 +1,6 @@
 # Grapple System
 
-This existing combined-page URL is retained for older links. Its grapple details are kept consistent with [Player Grappling](Player-Grappling); walking, jumping and dash details are on [Player Movement](Player-Movement).
+> **Superseded.** This page records the Sprint 2 implementation and is kept only so older links still work. That version had right click held to stay attached, a rigid-rod rope and arrows that flew straight. The grapple now charges and arcs like the bow and uses a slack rope, so for current behaviour see [Player Grappling](Player-Grappling). Walking, jumping and dash details are on [Player Movement](Player-Movement).
 
 ## Introduction
 

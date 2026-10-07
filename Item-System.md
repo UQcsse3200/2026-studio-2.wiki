@@ -87,7 +87,7 @@ Items are used through `ItemUseComponent`, which responds to `"attack"`, `"useIt
 | `STANDARD_ARROW` | Removes one standard arrow and triggers the primary bow attack. |
 | `FIRE_ARROW` | Removes one Fire Arrow, triggers the primary bow attack, and applies burn on a successful hit. |
 | `ICE_ARROW` | Removes one Ice Arrow, triggers the primary bow attack, and applies slow on a successful hit. |
-| `ROPE_ARROW` | Does not reduce quantity and triggers `"grappleFire"`. |
+| `ROPE_ARROW` | Does not reduce quantity. Holding the shoot button starts a charge with `"grappleDrawStart"` and releasing it fires with `"grappleDrawRelease"`; the use/attack key fires immediately with `"grappleFire"`. See [Player Grappling](Player-Grappling). |
 | `HEALTH_POTION` | Removes one potion and restores player health. |
 | `SpeedPotion` | Removes one potion and triggers a temporary speed boost. |
 | `PoisonPotion` | Removes one potion and throws a poison projectile in the aim direction. It applies 3 poison damage per second for 3 seconds on impact, then expires on impact or at its maximum range. |
