@@ -47,6 +47,16 @@ A platform that has an initial activation state and updates it's visibility/phys
 - ids (String[]): all IDs the platform should be triggered by
 - initialState (boolean): whether the platform should start on in the level
 
+### Slippery Platform
+
+#### Overview
+A platform that causes the player to slide when stopping movement on the platform and has a max grapple time until the grapple is forced to break
+
+#### Config
+*Extends platform, so includes all configuration available on platform [here](https://github.com/UQcsse3200/2026-studio-2/wiki/Map-Elements#config).*
+- maxGrappleTime: a float representing how many seconds before the grapple should break
+- slipperiness: a float representing the traction that should be applied when decelerating on a slippery platform
+
 ### Ledge
 #### Overview
 A platform type that allows for the player to move up through it and then stand on it as normal. Furthermore, at the player's discretion, they are able to press 'S' whilst standing on a ledge to fall back through it. 
@@ -146,6 +156,14 @@ Handles activation from trigger buttons based on any id's the entity is configur
 #### Methods
 - *handleActivation(boolean)* receives a new state and applies it by enabling/disabling the platform collider and texture
 
+### SlipperyPlatformComponent
+
+Handles incrementing how long the player has been grappled to an entity with this component. Also required in PlayerActions.java to test whether the slipperiness deceleration traction should be applied.
+
+#### Methods
+- *setGrappled(boolean)* receives a new state and applies it by starting to increment how long the player has been grappled. Useful for the edge case where a player may disconnect manually before the max grapple time is reached.
+- *(Override)update()* increments current grapple time and emits a signal that the time has been exceeded. If the player is no longer grapple, this resets the state for future grapples.
+
 ### LedgeComponent
 
 Nothing specified in this component, only used to differentiate ledges from other platforms in the physics collision preSolve() handling.
@@ -239,7 +257,17 @@ Allows for an entity to spawn children of it's own by providing a number of impo
 A component that can be added to the player. This component inherits from Component, and acts as a position tracker for the player entity to which it is attached. Currently, it triggers a respawn event and reduces the health of the player if the y position of the player reaches -10 or less.
 
 #### Methods
-- *update()* checks the entity position and triggers respawn and updates health if requirement is satisfied
+- *(Overide)update()* checks the entity position and triggers respawn and updates health if requirement is satisfied
+
+### RisingWaterComponent
+
+Manages the rising water hazard for level 3 by visually growing the size of the water and moving the hitbox as required. 
+
+#### Methods
+- *setCurrentHeight(float)* sets the current height and queues it to be reflected visually/hitbox-wise in update()
+- *(Overide)update()* handles syncing up the visuals of the water and the hitbox always being placed at the top of the water
+- *captureValues(int)* triggered when a checkpoint is activated on level 3 and determines the safest place to save the water level for (either the current level or within a safe distance from the checkpoint depending on player skill)
+- *toggleActivation(boolean)* sets the speed to 0 or resumes it's previous speed
 
 # Level Configuration
 
