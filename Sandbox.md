@@ -1,198 +1,220 @@
+# Sandbox
+
 ## Overview
 
-The **Sandbox** is a dedicated developer testing environment designed to support the development, integration, and verification of the game's inventory and item systems.
+The **Sandbox** is a dedicated developer testing environment for the game's Item / Inventory system and closely related integrations.
 
-During development, testing individual items directly in the normal game can be inefficient because developers may need to repeatedly progress through gameplay, locate specific items, or recreate particular conditions before they can test a feature.
+It provides quick access to items, a shopkeeper, grapple platforms, and selectable enemies, allowing developers to reproduce test conditions without progressing through normal gameplay.
 
-The sandbox addresses this problem by providing a controlled map where developers can quickly access the existing item types and verify their behaviour without depending on normal game progression.
+During Sprint 3, its role expanded to support regression testing of inventory UI, item effects, resource handling, and entity cleanup.
 
-It is primarily intended as a **development and integration testing tool**, rather than a normal gameplay level.
-<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/d01397d1-68a6-4529-bb41-a279cd727e34" />
----
+> **Version scope:** This document describes the implementation inspected on `feat/advanced-inventory-system` at commit `2196c82d`. Confirm the branch being tested before applying these instructions to `main`.
 
 ## Purpose
 
-The sandbox provide a central environment for rapidly testing inventory-related features.
+The sandbox provides a central environment to:
 
-Its main objectives are to:
-
-* Provide quick access to existing item types.
-* Allow newly implemented items to be tested.
-* Make visual and behavioural defects easier to identify.
-* Support integration testing between the inventory system and features developed by other teams.
-* Provide a reusable environment that can be extended when new items or related systems are introduced.
-
-This is particularly useful during sprint development, where multiple developers may introduce new items or modify existing inventory behaviour simultaneously.
-
----
+- Obtain implemented items quickly.
+- Test inventory selection, item use, and UI updates.
+- Observe health and movement changes.
+- Test shop interactions and purchases.
+- Reproduce projectile, status-effect, and enemy interactions.
+- Verify fixes and investigate cross-team integration issues.
 
 ## Accessing the Sandbox
 
-The sandbox can be accessed directly from the game's **Main Menu** using the dedicated **Sandbox** button.
+1. Launch the game from the branch being tested.
+2. Select **Sandbox** from the **Main Menu**.
+3. Use the sandbox's exit control to return to the main menu.
 
-Selecting this button loads the sandbox environment instead of starting the normal game.
-
-The direct entry point allows developers and reviewers to test inventory functionality without progressing through the standard gameplay flow.
-
----
+The sandbox uses its own screen and service setup while reusing the project's player, inventory, item, physics, and UI systems.
 
 ## Sandbox Layout
 
-The sandbox uses a deliberately simple layout so that developers can focus on testing items rather than navigating a normal game level.
-
 The environment contains:
 
-* A player spawn location.
-* A simple game platform used as the testing surface.
-* One instance or stack of every existing `ItemType`.
-* Items positioned in a predictable order for easier identification and testing.
+- A desert background and a continuous ground platform.
+- A player spawn location.
+- A shopkeeper near the player's starting position.
+- Three raised grapple platforms.
+- A row of labelled item pickups.
+- A clickable enemy-spawner NPC to the left of the player.
+- Player health, gold, and sandbox-enabled health and speed text.
 
-Items are arranged from **left to right in ascending `ItemType.getId()` order**.
-<img width="1280" height="800" alt="image" src="https://github.com/user-attachments/assets/51f5160c-291f-4dfb-8235-cbcddde4268f" />
-This deterministic layout makes the sandbox easier to maintain and allows developers to locate specific items consistently between test sessions.
+Items appear from **left to right in ascending `ItemType.getId()` order**. Each world pickup is created with a quantity of **99**; inventory capacity and stacking rules still govern pickup behaviour.
 
----
+### Available Items
+
+| ID | Item | Main testing purpose |
+|---|---|---|
+| 1 | Standard Arrow | Ammunition, selection, and projectile interactions |
+| 2 | Rope Arrow | Grapple connection and release |
+| 3 | Health Potion | Healing and health UI updates |
+| 4 | Fire Arrow | Projectile damage and burning effects |
+| 5 | Ice Arrow | Projectile damage and slowing effects |
+| 8 | Speed Potion | Temporary movement changes |
+| 9 | Poison Potion | Thrown-flask interactions and poison effects |
+
+The item row is generated from `ItemType.values()`, rather than a separate hard-coded catalogue. New types also require compatible factory implementations and available resources.
+
+Sword and spear are not part of the inspected item catalogue.
+
+### Screenshots
+
+The following screenshots are retained from the earlier Wiki version as historical references. They should be replaced with current captures showing the shopkeeper, grapple platforms, enemy-spawner panel, and status text.
+
+**Earlier sandbox overview**
+
+<img width="1280" height="800" alt="Earlier sandbox overview; may not show current Sprint 3 features" src="https://github.com/user-attachments/assets/d01397d1-68a6-4529-bb41-a279cd727e34" />
+
+**Earlier item layout**
+
+<img width="1280" height="800" alt="Earlier sandbox item layout; may not show the current item catalogue" src="https://github.com/user-attachments/assets/51f5160c-291f-4dfb-8235-cbcddde4268f" />
 
 ## Item Testing
 
-The sandbox is intended to provide a fast workflow for testing item implementations.
+1. Enter the sandbox and locate the labelled item.
+2. Pick it up and check its icon, quantity, and inventory position.
+3. Select and use it through the current gameplay controls.
+4. Observe its effect, ammunition or quantity changes, and UI updates.
+5. Repeat the interaction to check for stale selection, duplicated UI, or inconsistent behaviour.
+6. Record the branch, item, steps, expected result, and actual result when reporting a defect.
 
-A typical testing process is:
+Use the raised platforms for rope-arrow testing and spawned enemies for projectile and status-effect testing.
 
-1. Launch the game.
-2. Select **Sandbox** from the main menu.
-3. Locate the required item in the sandbox.
-4. Pick up or interact with the item.
-5. Test its inventory behaviour and associated functionality.
-6. Observe whether its visual representation and gameplay behaviour match the expected implementation.
-7. Report or fix any defects discovered during testing.
+The health text displays current and maximum health. The speed text displays the **absolute horizontal physics velocity**, rounded to two decimal places; it does not display total movement speed.
 
-For newly implemented items, the sandbox can also be used as an integration checkpoint before the feature is merged into the main branch.
+## Shop Testing
 
----
+The sandbox includes a shopkeeper for repeatable purchase testing.
 
-## Testing Use Cases
+Player gold is set to **999,999**. When it changes, the sandbox schedules restoration through an application callback. This is a developer convenience and does not represent normal-game economy behaviour.
 
-The sandbox can support several common development scenarios.
+Suggested checks:
 
-### Item Behaviour Testing
+1. Open the shop through its normal interaction.
+2. Purchase an available item.
+3. Check that the inventory receives the correct item and quantity.
+4. Check that shop and inventory UI update consistently.
+5. Confirm that sandbox gold is restored after the callback.
+6. Repeat purchases and inspect capacity or stacking behaviour.
 
-Items with gameplay effects can be tested without first obtaining them through normal gameplay.
+Use separate automated or normal-game tests for insufficient funds, realistic prices, and gold boundary conditions.
 
-Examples include:
+## Enemy and Status-Effect Testing
 
-* Weapons.
-* Consumable items.
-* Special arrows.
-* Health or movement-related items.
-* Other inventory-driven gameplay effects.
+Click the enemy-spawner NPC to open its selection panel.
 
-### Integration Testing
+1. Choose **Skeleton Warrior** or **Skeleton Archer**.
+2. Leave **Active** checked for the active enemy variant, or uncheck it for the passive variant.
+3. Select **Spawn**.
+4. Test the required item or projectile interaction.
+5. Spawn another enemy when a fresh target is needed.
 
-The sandbox can also support features that interact with the inventory system.
+Only one spawner-managed enemy is retained at a time. Generating another removes the previous one.
 
-For example, other teams may need to verify:
+Opening the panel releases held gameplay input and pauses entity updates. Closing it restores the previous pause state.
 
-* Player animations associated with items.
-* UI behaviour.
-* Item images and icons.
-* Inventory interactions.
-* Gameplay mechanics that consume or modify items.
+The two modes allow comparison of item interactions against a passive target and an active enemy. They do not guarantee that every combat interaction is correct.
 
-This makes the sandbox useful for cross-team integration work in addition to inventory development.
+## Sprint 3 Regression Checklist
 
----
+The sandbox supports manual checks related to the Sprint 3 refinement work.
+
+| Area | Suggested check |
+|---|---|
+| Inventory selection | Move between occupied and empty slots; inspect highlighting and selected-item state |
+| UI refresh | Pick up, use, and purchase items repeatedly; check for duplicated or stale UI |
+| Rope arrow | Connect to platforms, release, and repeat; check rope and player state |
+| Consumables | Check healing, temporary speed changes, poison interactions, and quantity updates |
+| Arrows | Check selection, ammunition changes, and fire or ice effects |
+| Enemy replacement | Switch enemy types and modes; check that the previous enemy is removed |
+| Shop | Repeat purchases; inspect inventory updates and sandbox gold restoration |
+| Screen lifecycle | Exit and re-enter; inspect missing textures, duplicate UI, and leftover entities |
+
+**Area transitions require additional testing in normal gameplay.** Re-entering the sandbox starts a new screen and does not establish that the player's inventory or world items behave correctly across normal level transitions.
+
+## Automated Tests and Resource Lifecycle
+
+Manual observation is complemented by automated tests in the repository:
+
+- `SandboxGameAreaTest`: required platform and player-HUD texture preloads.
+- `SandboxLifecycleTest`: item ordering, loaded icons and physics bodies, active/passive enemy replacement, deferred gold restoration, and area cleanup.
+- `SandboxGameScreenTest`: screen creation, rendering invocation, exit navigation, and disposal of screen services.
+- `PlayerStatsDisplayTest`: focused coverage for the shared player-stat display.
+
+The area loads required textures, atlases, and sounds before spawning its content. Its disposal method unloads area-owned resources. Screen disposal clears registered entities and services and disposes rendering, resource, and physics infrastructure.
+
+Area-level disposal and full-screen disposal have different responsibilities: shared area cleanup preserves the player for transitions, while leaving the sandbox screen disposes the screen's registered entities.
+
+These test descriptions identify existing coverage. They are not a statement that the tests passed during this documentation update.
 
 ## Cross-Team Usage
 
-Although the sandbox was initially developed for the inventory system, it can also serve as a shared testing environment when another team's feature directly interacts with inventory functionality.
+Player, UI, combat, and economy developers can use the sandbox when their work interacts with Item / Inventory.
 
-For example, developers from the Player or UI teams may use the sandbox to verify how their features behave with particular items without reproducing the required game state manually.
+A useful bug report should include:
 
-When an integration issue is discovered, the sandbox provides a reproducible environment that both teams can use when investigating the problem.
+- Branch or commit.
+- Item and enemy type, where relevant.
+- Active/passive setting.
+- Reproduction steps.
+- Expected and actual behaviour.
+- Screenshot or application log where useful.
 
-This helps reduce ambiguity when reporting bugs because developers can reproduce the issue from the same starting environment.
-
----
+This gives teams a shared starting point for reproducing integration failures.
 
 ## Scope
 
-The sandbox is intentionally kept small and focused.
+The sandbox is focused on **inventory items and the systems needed to test them**.
 
-Its purpose is to provide a predictable environment for testing inventory items and closely related integrations. It is **not intended to reproduce the complete game environment**.
+Shopkeepers, selectable enemies, grapple platforms, and player-stat text are included because they support those tests.
 
-The current sandbox therefore does not require unrelated gameplay systems such as:
-
-* Enemies.
-* NPCs.
-* Trees.
-* Additional hazards.
-* Normal level progression.
-* Unrelated testing zones.
-* Additional player-stat interfaces.
-
-Keeping the environment minimal reduces dependencies on other systems and makes inventory-related defects easier to isolate.
-
----
+It is not intended to reproduce full level progression, every enemy type, complete economy balancing, unrelated hazards, or narrative sequences. Additions should have a clear testing or debugging purpose.
 
 ## Design Considerations
 
 ### Deterministic Item Placement
 
-Items are positioned according to their `ItemType` ID rather than being manually arranged in an arbitrary order.
+Numeric IDs determine item order, making the layout predictable as the catalogue changes.
 
-This provides a predictable layout and reduces maintenance complexity as the inventory system evolves.
+### Reuse of Gameplay Systems
 
-### Isolation from Normal Gameplay
+Using existing factories and components helps expose integration problems that isolated item tests may miss.
 
-The sandbox is accessed independently from normal gameplay.
+### Resource Ownership and Cleanup
 
-This separation prevents testing-specific content from interfering with the standard player experience while still allowing developers to use the same underlying gameplay systems.
+Resource loading and disposal must remain consistent with the current asset paths and lifecycle rules. Updates should be checked for missing assets, stale entities, duplicate UI, and incorrect texture ownership.
 
 ### Maintainability
 
-The sandbox is designed as reusable development infrastructure rather than a one-off testing level.
-
-As additional `ItemType` implementations are introduced, the sandbox should continue to provide developers with a central location for verifying them.
-
----
+Keep item generation connected to the current catalogue and update documentation when controls, supported items, or test facilities change.
 
 ## Development Workflow
 
-The sandbox can be incorporated into the inventory development workflow as follows:
+**Implementation → Automated Checks → Sandbox Testing → Bug Investigation / Collaboration → Regression Checks → Review → Integration**
 
-**Implementation → Sandbox Testing → Bug Identification → Fix / Collaboration → Review → Integration**
-
-When a developer implements or modifies an inventory-related feature, the sandbox provides an immediate environment for manual verification.
-
-If the testing process exposes an issue originating from another system, the relevant team can be contacted and the sandbox can be used as the shared reproduction environment.
-
-This workflow supports both feature development and cross-team debugging.
-
----
+Use automated tests for deterministic logic and the sandbox for rendering, input, physics, and multi-system observations. Include normal-game testing when a change involves level progression or transitions.
 
 ## Limitations
 
-The sandbox is primarily intended for **manual developer testing**.
-
-It does not replace automated unit or integration tests. Automated tests should still be used where behaviour can be reliably verified programmatically.
-
-The sandbox is particularly valuable for behaviour that benefits from direct observation, including:
-
-* Visual item placement.
-* Player-item interaction.
-* Inventory UI behaviour.
-* Gameplay effects.
-* Cross-system interactions.
-
-Therefore, the sandbox should be considered complementary to the project's automated testing infrastructure.
-
----
+- The sandbox provides test conditions; it does not prove that item effects or integrations work correctly.
+- Rendering and layout still need direct in-game observation.
+- High, replenished gold is unsuitable for normal economy validation.
+- Only the two listed enemy types are available through the spawner.
+- Sandbox exit/re-entry does not replace normal level-transition tests.
+- Features and assets may differ between the feature branch and `main`.
 
 ## Future Development
 
-The sandbox can be extended as the game's inventory system evolves.
+Extend the sandbox only where a new item or integration requires a repeatable test condition. Keep this page's item list, screenshots, controls, and version scope aligned with the implementation.
 
-Potential extensions include supporting newly introduced item categories or additional integration-testing requirements. However, additional functionality should only be introduced when it directly contributes to testing or debugging.
+## Related Evidence
 
-Maintaining a focused scope is important so that the sandbox remains simple, predictable, and useful for developers.
+- [Sandbox implementation — PR #99](https://github.com/UQcsse3200/2026-studio-2/pull/99)
+- [Sprint 3 refinement and testing — Task #187](https://github.com/UQcsse3200/2026-studio-2/issues/187)
+- [Item / Inventory refinement — PR #189](https://github.com/UQcsse3200/2026-studio-2/pull/189)
+- [Asset and code refinement — PR #193](https://github.com/UQcsse3200/2026-studio-2/pull/193)
+
+These links document development evidence. Check each PR's status before describing its changes as integrated into `main`.
+
