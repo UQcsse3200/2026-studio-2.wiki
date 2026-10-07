@@ -61,7 +61,7 @@ Note: Completion of these level 3 tests should result in a boss spawning. Howeve
 ## Level 3 weather effects
 | ID | Steps | Expected Result |
 |----|-------|-----------------|
-|L3-1| Spawn into level 3 | The scene should be day time and full brightness, like level 1 and 2, it should be lightly raining |
+|L3-1| Spawn into level 3 | The scene should be day time and full brightness, like level 1 and 2. It should be lightly raining |
 |L3-2| Wait 5 seconds | A lightning strike should flash in the background, very slightly flashing level entities |
-|L3-3| Wait an extra 20 seconds | The scene should now be getting darker, with entities and background appearing darker |
-|L3-4| Continue waiting | The background will progressively get dark until it is essentially pitch black, while entities will remain at a brightness level that is still visible to players, although dark. Lightning strikes should flash entities to a brightness equal to their original brightness, and the background should flash at a low brightness lower than entities  |
+|L3-3| Wait an extra 20 seconds | The scene should now be getting darker, with entities and background appearing darker. Intermittent lightning strikes should occur. |
+|L3-4| Continue waiting | The background should progressively get dark until it is essentially pitch black, while entities will remain at a brightness level that is still visible to players, although dark. Lightning strikes should flash entities to a brightness equal to their original brightness, and the background should flash at a brightness lower than entities  |
