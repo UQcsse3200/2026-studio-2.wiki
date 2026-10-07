@@ -6,7 +6,6 @@ This component is useful for:
 - Burning effects
 - Slow/ice effects
 - Poisoned effects
-- Optional entity point-light tinting
 
 It sits above the base entity rendering by slightly increasing its draw order, ensuring the effect appears visually on top of the entity.
 
@@ -37,6 +36,7 @@ This class depends on:
 - `BurnStatsComponent`
 - `SlowStatsComponent`
 - `PoisonStatsComponent`
+- 'Lighting Engine'
 
 ---
 
@@ -273,10 +273,6 @@ public void dispose() {
 }
 ```
 
----
-
-## Notes and Considerations
-
 ### Multiple effects
 If an entity is simultaneously burning, slowed, and poisoned, all three effects render together. This may create a visually dense or layered effect.
 
@@ -308,3 +304,7 @@ entity.addComponent(new ParticleEffectsRenderingComponent());
 If the entity has a `BurnStatsComponent`, `SlowStatsComponent`, or `PoisonStatsComponent`, the renderer will automatically display matching particle effects when those status flags become active.
 
 ---
+
+## Class Diagram
+<img width="600" height="1500" alt="ParticleEffectsRenderingComponent Class Diagram" src="https://github.com/user-attachments/assets/01b9f027-c4dc-4614-94c3-cebeb146469a" />
+
