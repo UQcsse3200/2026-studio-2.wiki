@@ -331,15 +331,15 @@ Represents the different tile types available to the `TerrainFactory` when gener
 
 # Game Areas
 
-## TutorialGameArea
+## Level1GameArea
 
 ### Overview
 
-GameArea used for the tutorial level. Loads all required assets, creates the terrain and spawns all entities specified by `LevelTutorialConfig`.
+GameArea used for level 1. Loads all required assets, creates the terrain and spawns all entities specified by `Level1Config`.
 
 Also handles spawning the player, background, camera, UI and level events.
 
-`LevelTutorialConfig -> TutorialGameArea -> Spawn Entities -> Run Level`
+`Level1Config -> Level1GameArea -> Spawn Entities -> Run Level`
 
 ## Level2GameArea
 
@@ -350,3 +350,13 @@ GameArea used for Level 2. Loads all required assets, creates the terrain and sp
 Also handles spawning the player, background, camera, UI and level events.
 
 `Level 2 Config -> Level2GameArea -> Spawn Entities -> Run Level`
+
+## Level3GameArea
+
+### Overview
+
+GameArea used for Level 3. Loads all required assets, creates the terrain and spawns all entities specified by the Level 3 configuration.
+
+Also handles spawning the player, background, camera, UI and level events.
+
+`Level 3 Config -> Level3GameArea -> Spawn Entities -> Run Level`
