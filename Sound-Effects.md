@@ -172,7 +172,3 @@ See [Sound Effects Test Plan]
 | `hurt_player_1-4.wav` | [Character damage and other physical exertion](https://freesound.org/people/randbsoundbites/sounds/797850/) (Freesound), cut into 4 clips | randbsoundbites | CC0 |
 | `itemSwitch.wav` | [Switch Flip #1](https://freesound.org/people/IanStarGem/sounds/278205/) (Freesound), trimmed to 0.15s | IanStarGem | CC0 |
 | `rope_swing.wav` | [hamp rope creaks](https://freesound.org/people/6polnic/sounds/231438/) (Freesound), 1.5s cut | 6polnic | CC0 |
-| `Drink_01.wav`, `Drink_02.wav` | Source unknown, to be replaced with a CC0 sound in Sprint 4 | - | - |
-| `itempickup02.wav` | Source unknown, to be replaced with a CC0 sound in Sprint 4 | - | - |
-| `Button_Sound_02.wav` | Source unknown, to be replaced with a CC0 sound in Sprint 4 | - | - |
-| `itempick.wav`, `jump.ogg` | Source unknown (added Sprint 2), to be replaced with a CC0 sound in Sprint 4 | - | - |
