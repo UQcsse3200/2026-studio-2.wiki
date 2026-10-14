@@ -12,7 +12,7 @@ These are the key components necessary for the cyclops timing minigame to run as
 
 - CyclopsMinigameLogic: Game logic for minigame. Handles showing and running timing bar minigame, moving the player to the next location, and the loss / retreat / death states
 
-- CyclopsMinigameArea: Game area to load the map components (cave floor, player, rock formations) and loads and starts the minigame.
+- CyclopsMinigameArea: Game area to load the map components (cave background, cave floor, player, rock formations, the cyclops on his rock) and loads and starts the minigame.
 
 - BlankTransitionScreenCover: A transition screen element for hiding the current screen while transitioning actions take place.
 
@@ -20,16 +20,20 @@ These are the key components necessary for the cyclops timing minigame to run as
 
 - CyclopsFloorRenderComponent: Draws the cave floor strip repeated across the room, with a dark fill below it.
 
-- CyclopsCameraFollowComponent: Moves the camera to follow the player horizontally, keeping the view inside the room.
+- CyclopsCameraFollowComponent: Moves the camera to follow the player horizontally, keeping the view inside the room. Shakes the camera briefly each time the cyclops lands.
 
 - CyclopsIntro: Owns the intro text box and decides when the minigame should start. The intro is skipped when restarting from the game-over menu.
+
+- CyclopsAnimationController: Plays the cyclops's animations. He sleeps on a rock in the middle of the cave. When the player is caught he jumps down next to them and swings his club, then jumps home and falls asleep again once the player is back at a rock.
+
+- CyclopsSoundComponent: Plays the cyclops's sounds: snoring while asleep, a roar when he wakes, a thud when he lands and a crack when his club hits.
 
 # Gameplay Loop
 
 1. The intro text box explains the minigame. Left-click (or TAB) advances it, and the minigame starts when it closes.
 2. The timing bar appears. The player left-clicks to stop the marker.
 3. **Hit:** the player runs to the next rock formation.
-4. **Miss:** the player is caught in the gap, loses 1 heart (2 HP) and plays a hurt sound, then runs back to the last rock and retries.
+4. **Miss:** the player is caught in the gap. The cyclops wakes with a roar, jumps down next to the player and swings his club. When the club lands, the player loses 1 heart (2 HP) and plays a hurt sound, then runs back to the last rock and retries. The cyclops jumps back to his rock and goes back to sleep.
 5. **Death:** at 0 hearts, a heavier death sound plays and the GAME OVER menu appears with **Restart**, **Main Menu** and **Exit Game**. Restart reloads the minigame and skips the intro.
 6. **Win:** after the last rock, the player reaches the end of the cave. The game plays the post-cyclops cutscene, then loads Level 2.
 
@@ -40,6 +44,8 @@ The target zone shrinks as the player progresses, going linearly from 20% of the
 - 6 rock formations, spaced evenly across an 80-tile-wide room. The 3 formation sprites cycle across the 6 positions, and each is scaled to be about 1.7x the player's height.
 - The player is 1.5x bigger in the minigame only (`PlayerFactory` is unchanged).
 - The cave floor sits 20% up the screen, and the camera follows the player along the room.
+- A cave background sits behind the room and scrolls slower than the camera (parallax).
+- The cyclops sleeps standing on a rock platform in the middle of the room, drawn behind the rock formations and the player.
 
 # Usage
 
@@ -114,6 +120,18 @@ The terrain component is necessary as the cyclops minigame logic handles moving 
 | DEATH | Player has 0 hearts; the game-over menu is shown |
 | WIN | Player reached the end of the cave |
 
+### Cyclops States
+`CyclopsAnimationController` runs its own state machine, driven by the `cyclopsWake` and `cyclopsSleep` events:
+
+| State | Animation | What happens |
+|---|---|---|
+| ASLEEP | `sleep` | Snoring on his rock |
+| CHARGING | `charge_start` | Winds up, facing the player |
+| JUMPING | `jump` | Jumps in an arc to land next to the player. The camera shakes on landing |
+| ATTACKING | `attack` | Swings his club. On frame 8 the club lands and triggers `cyclopsHit` |
+| AWAKE | `idle` | Stands awake while the player runs back |
+| RETURNING | `jump` | Jumps back to his rock, then goes back to ASLEEP |
+
 
 # CyclopsMinigameEventHandler
 The CyclopsMinigameEventHandler is designed to handle the loading of the cyclops minigame from anywhere in the LibGDX game, as well as handle any dev commands implemented into the minigame logic.
@@ -125,8 +143,9 @@ The CyclopsMinigameEventHandler is designed to handle the loading of the cyclops
 | `success`, `failure` | Debug commands | Force a timing hit or miss |
 | `win` | `CyclopsMinigameLogic` | Player reached the end; the screen loads the next cutscene and Level 2 |
 | `died` | `CyclopsMinigameLogic` | Player lost all hearts; the screen shows the game-over menu |
-| `cyclopsWake` | `CyclopsMinigameLogic` | The player was caught after a miss (the cyclops wakes up). For cyclops / background art to react to |
-| `cyclopsSleep` | `CyclopsMinigameLogic` | The player is safely back at a rock after retreating, or the minigame restarted (the cyclops goes back to sleep). For cyclops / background art to react to |
+| `cyclopsWake` | `CyclopsMinigameLogic` | The player was caught after a miss. The cyclops wakes up and attacks |
+| `cyclopsSleep` | `CyclopsMinigameLogic` | The player is safely back at a rock after retreating, or the minigame restarted. The cyclops jumps home and goes back to sleep |
+| `cyclopsHit` | `CyclopsAnimationController` | The cyclops's club landed on the caught player. `CyclopsMinigameLogic` takes the heart and moves to LOSS or DEATH |
 
 Example of hooking cyclops art up to the cyclops waking up:
 
@@ -143,6 +162,8 @@ Game Area:
 - "images/minigames/Cyclops/cave_formation_1.png"
 - "images/minigames/Cyclops/cave_formation_2.png"
 - "images/minigames/Cyclops/cave_formation_3.png"
+- "images/minigames/Cyclops/cave_background.png"
+- "images/minigames/Cyclops/cave_rock_platform.png"
 
 Timing Bar:
 - "images/minigames/Cyclops/timing_bar_frame.png"
@@ -157,6 +178,13 @@ Hurt Sounds (from the sound effects work in #184):
 - "sounds/hurt_player_2.wav"
 - "sounds/hurt_player_3.wav"
 - "sounds/hurt_player_4.wav"
+
+Cyclops:
+- "images/minigames/Cyclops/cyclops.atlas" (animations: `sleep`, `idle`, `charge_start`, `jump`, `attack`)
+- "sounds/minigames/cyclops/snore.wav"
+- "sounds/minigames/cyclops/roar.wav"
+- "sounds/minigames/cyclops/landing.wav"
+- "sounds/minigames/cyclops/club-hit.wav"
 
 All minigame sounds follow the volume slider in settings through `GameVolume`.
 
@@ -224,8 +252,10 @@ classDiagram
         ~int MISS_DAMAGE
         ~float START_SCORING_PERCENT
         ~float END_SCORING_PERCENT
+        ~float CAUGHT_TIMEOUT
         +String CYCLOPS_WAKE_EVENT
         +String CYCLOPS_SLEEP_EVENT
+        +String CYCLOPS_HIT_EVENT
         %% Methods %%
         +CyclopsMinigameLogic(TimingBarLogic, TimingBarDisplay, TerrainComponent, Entity) CyclopsMinigameLogic
         +setWinLocation(GridPoint2) void
@@ -236,6 +266,7 @@ classDiagram
         ~scoringPercentForRock(int, int) float
         ~timingSuccess() void
         ~timingFailure() void
+        ~takeCyclopsHit() void
         +startMinigame() void
         +stopMinigame() void
         +restartMinigame() void
@@ -274,12 +305,15 @@ classDiagram
 ```
 
 #### CyclopsCameraFollowComponent
-Moves the camera to follow the player horizontally, keeping the view inside the room.
+Moves the camera to follow the player horizontally, keeping the view inside the room. Shakes the camera when the cyclops lands.
 ```mermaid
 classDiagram
     class CyclopsCameraFollowComponent {
+        ~float SHAKE_DURATION
+        ~float SHAKE_STRENGTH
         +CyclopsCameraFollowComponent(Entity, Camera, float, float) CyclopsCameraFollowComponent
         +update() void
+        +shake() void
     }
 ```
 
@@ -292,6 +326,45 @@ classDiagram
         ~isShowing() boolean
         ~advance() void
         ~takeStartDue() boolean
+    }
+```
+
+#### CyclopsAnimationController
+Plays the cyclops's animations and moves him when the player is caught.
+```mermaid
+classDiagram
+    class CyclopsAnimationController {
+        +float ATTACK_FRAME_TIME
+        +String LANDED_EVENT
+        ~int IMPACT_FRAME
+        ~float CLUB_REACH
+        ~float JUMP_DURATION
+        ~float JUMP_HEIGHT
+        ~String WOKE_UP_EVENT
+        ~String CLUB_LANDED_EVENT
+        ~String FELL_ASLEEP_EVENT
+        +CyclopsAnimationController(Entity, float) CyclopsAnimationController
+        +create() void
+        +update() void
+        ~getState() State
+    }
+```
+
+#### CyclopsSoundComponent
+Plays the cyclops's snoring, roar, landing and club sounds.
+```mermaid
+classDiagram
+    class CyclopsSoundComponent {
+        +String SNORE_PATH
+        +String ROAR_PATH
+        +String LANDING_PATH
+        +String CLUB_HIT_PATH
+        ~float SNORE_VOLUME
+        ~float ROAR_VOLUME
+        ~float LANDING_VOLUME
+        ~float CLUB_HIT_VOLUME
+        +create() void
+        +dispose() void
     }
 ```
 # Testing
@@ -310,5 +383,9 @@ The cyclops minigame is covered by unit tests in `source/core/src/test`:
 | CyclopsMinigameAreaTest | Area setup |
 | CyclopsMinigameCommandTest | Terminal command |
 | CyclopsMinigameDisplayTest | Minigame display |
+| CyclopsMinigameLogicTest | Loss / retreat, damage on the cyclops's hit, death, difficulty, wake / sleep events |
+| CyclopsCameraFollowComponentTest | Follows the player, stays in the room, shakes on landing |
+| CyclopsAnimationControllerTest | Sleep, jump, attack and return |
+| CyclopsSoundComponentTest | Snore, roar, landing and club sounds |
 
 Manual testing: run the game, open the terminal with F1 and run `cyclopsMinigame load`. Miss a few times to check the hurt sounds and run-back, lose all hearts to check the game-over menu and Restart, and win through all 6 rocks to check the cutscene and Level 2 transition.
