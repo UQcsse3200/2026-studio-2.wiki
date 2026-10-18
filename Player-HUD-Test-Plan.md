@@ -3,6 +3,8 @@ Manual/visual test cases for UI work that JUnit can't meaningfully assert on
 HUD (health bar, hotbar, gold counter), Backpack, Arrow Wheel, Item Dictionary,
 Shop, the game icon, and the Game End screen.
 
+Component pages: [Health](Player-HUD-Health), [Hotbar](Player-HUD-Hotbar), [Arrow Wheel](Player-HUD-Arrow-Wheel), [Item Dictionary](Player-HUD-Item-Dictionary), [Shop](Player-HUD-Shop); overview: [Player HUD](Player-HUD).
+
 **Setup:** run `./gradlew desktop:run` from `source/`.
 
 ---
@@ -56,8 +58,8 @@ Shop, the game icon, and the Game End screen.
 
 | ID | Steps | Expected Result | Evidence |
 |----|-------|------------------|----------|
-| AW-1 | With a bow equipped, hold **Tab**. | The arrow wheel appears with three icon tiles: standard arrow on top, ice arrow bottom-left, fire arrow bottom-right. Each tile is a rounded dark-teal box like a hotbar slot. | <a href="#arrow-wheel"><img src="images/arrow-wheel.png" width="250"></a> |
-| AW-2 | Keep holding **Tab** and move the mouse around the wheel. | The tile under the pointer gets a brown border; the other tiles keep the normal dark border. |  |
+| AW-1 | With a bow equipped, hold **Tab**. | The arrow wheel appears centred on screen as a pie of three slices: standard arrow on top, fire arrow bottom-right, ice arrow bottom-left, with the equipped arrow in the centre disc. | <a href="#arrow-wheel"><img src="images/arrow-wheel.png" width="250"></a> |
+| AW-2 | Keep holding **Tab** and move the mouse around the wheel. | The slice under the pointer lights up gold and the label under the wheel names it; the other slices stay dark teal. |  |
 | AW-3 | Highlight a tile and release **Tab**. | The wheel closes, the inventory selection moves to that arrow type, and the bow fires it. Reopening the wheel shows that tile highlighted. |  |
 | AW-4 | Use up all arrows of one type (or start without any), then open the wheel. | Releasing **Tab** over that tile does not change the selected arrow. |  |
 | AW-5 | Release **Tab** without pointing at any tile. | The wheel closes and the selected arrow type is unchanged. |  |
@@ -84,7 +86,7 @@ Shop, the game icon, and the Game End screen.
 | ID | Steps | Expected Result | Evidence |
 |----|-------|------------------|----------|
 | SH-1 | Walk up to a shopkeeper NPC and press **F**. | The shop overlay opens and the game pauses (enemies and player stop). It shows the title **Shop**, `Gold: N`, one row per listing (standard/fire/ice arrows, health/speed/poison potions, and the weapons), a status line and a **Close** button. | <a href="#shop-overlay"><img src="images/shop-overlay.png" width="300"></a> |
-| SH-2 | Read each row. | Each shows the item icon, name, quantity (`x5` for arrows, `x1` for potions), price (`10g`, `15g`, `15g`, `8g`, `12g`, `12g`, plus Great Sword `25g` and Spear `20g` in the current build) and a **Buy** button. | <a href="#shop-overlay"><img src="images/shop-overlay.png" width="300"></a> |
+| SH-2 | Read each row. | Each shows the item icon, name, quantity (`x5` for arrows, `x1` for potions), price (`10g`, `15g`, `15g`, `8g`, `12g`, `12g`) and a **Buy** button. | <a href="#shop-overlay"><img src="images/shop-overlay.png" width="300"></a> |
 | SH-3 | With less gold than an item costs, look at its row. | That item's **Buy** button is disabled; affordable items stay enabled. |  |
 | SH-4 | Click **Buy** on an affordable item. | The status line reads `Purchased <item>.`, the `Gold:` label drops by the price, the item appears in the hotbar/backpack, and buttons you can no longer afford become disabled. |  |
 | SH-5 | Fill the inventory with different items, then check an item you don't already own. | Its **Buy** button is disabled (no room). An item you already own can still be bought as long as there is a stack to add to. |  |
