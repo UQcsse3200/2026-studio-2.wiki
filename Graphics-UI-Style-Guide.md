@@ -24,11 +24,12 @@ All background containers and text boxes should be constructed using the standar
 
 
 ## 3. Typography & Font Rules
-To maintain crisp visual alignment in pixel art rendering, the UI uses **Pixeloid Sans**. Ensure text is rendered without anti-aliasing artifacts and scaled in integer multiples.
-- **Primary Font:** [Pixeloid Sans (dafont.com)](https://www.dafont.com/pixeloid-sans.font)
+To maintain crisp visual alignment in pixel art rendering, the UI uses **Alagard**. Ensure text is rendered without anti-aliasing artifacts and scaled in integer multiples.
+- **Primary Font:** 
+<img width="526" height="124" alt="preview" src="https://github.com/user-attachments/assets/af1a8a3c-292c-407f-bf8b-02367dddecfc" />
+
 - **Font Scaling & Usage:** Use uppercase pixel fonts for button labels and section titles; use regular pixel sans for descriptive text.
-<img width="506" height="63" alt="PixeloidSans" src="https://github.com/user-attachments/assets/31f0a6b0-6f57-421a-99cb-ca4dcb068ec3" />
-<img width="505" height="79" alt="PixeloidSans-Bold" src="https://github.com/user-attachments/assets/fedba8e7-5d30-4e52-ace8-4baa0273a18f" />
+
 
 ## 4. Buttons & Interactive Elements
 Buttons follow a carved wooden plank design with light sand/stone top borders and dark grounding outlines. All interactive buttons should provide distinct visual feedback for hover and pressed states.
