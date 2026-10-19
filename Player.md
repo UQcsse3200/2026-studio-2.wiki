@@ -6,15 +6,21 @@ Team 5 develops the player’s movement, grapple, combat, health and sprite-anim
 
 ### Reviewed Implementation Status
 
-Sprint 3 develops the player’s combat, movement, grappling and animation systems through [PR #196](https://github.com/UQcsse3200/2026-studio-2/pull/196), [PR #211](https://github.com/UQcsse3200/2026-studio-2/pull/211) and [PR #229](https://github.com/UQcsse3200/2026-studio-2/pull/229).
+Reviewed against merged `main` revision [`0d53c1fa`](https://github.com/UQcsse3200/2026-studio-2/commit/0d53c1faa19950fd67c67912264fb5aa304607c3), 19 October 2026.
 
-| Area | Implementation |
+Sprint 4 focuses on polishing the existing player systems. [PR #247](https://github.com/UQcsse3200/2026-studio-2/pull/247) and [PR #281](https://github.com/UQcsse3200/2026-studio-2/pull/281) integrate the player fixes, additional regression tests and shared quality improvements tracked in [issue #252](https://github.com/UQcsse3200/2026-studio-2/issues/252).
+
+| Area | Sprint 4 improvements |
 | --- | --- |
-| Movement | Walking, sprinting, dash, ledge dropping, single-impulse jumping and ground detection that supports standing on enemies |
-| Grapple | Charged firing, trajectory preview, slack rope, wrapping during flight, corner climbing and respawn cleanup |
-| Combat | Inventory-selected bow attacks and facing-based melee with wall obstruction and one hit per enemy per swing |
-| Animation | Takeoff, falling and landing states; instrument animation and audio; rope-aligned hanging pose |
-| Reliability | Expanded regression coverage, creation-order-independent arrow collision filtering and player/combat maintainability improvements |
+| Movement | Correct handling of equivalent held keys; movement-state cleanup during death and revival |
+| Combat | Charge cancellation during interruptions, melee reset and precise delayed-attack timing |
+| Grapple | Anchor validation, failed-hook retraction and charge/projectile/rope cleanup |
+| Animation | Action-priority handling, interruption recovery and revival reset |
+| Audio | Jump sounds follow accepted jumps; rejected attempts remain silent |
+| Arrow selection | Safe ammunition-depletion fallback without recursive inventory-selection events |
+| Integration | Compatibility with checkpoint restart, inventory selection, shops and screen transitions |
+
+Sprint 3 implementation history remains documented through [PR #196](https://github.com/UQcsse3200/2026-studio-2/pull/196), [PR #211](https://github.com/UQcsse3200/2026-studio-2/pull/211) and [PR #229](https://github.com/UQcsse3200/2026-studio-2/pull/229).
 
 ## Controls
 
@@ -50,14 +56,50 @@ Grapple attachment persists after right click is released. Another action or pau
 Extensions should preserve these boundaries. For example, melee presentation follows an accepted swing rather than a raw click, because a request can be rejected during cooldown.
 
 ```mermaid
-flowchart TD
-    Factory["PlayerFactory"] --> Input["Keyboard input"]
-    Factory --> Actions["PlayerActions / physics"]
-    Factory --> Combat["Item use / weapons / projectiles"]
-    Factory --> Grapple["Grapple components"]
-    Factory --> Health["CombatStatsComponent"]
-    Factory --> Visuals["Animation and HUD components"]
+classDiagram
+    class PlayerFactory
+    class KeyboardPlayerInputComponent
+    class PlayerActions
+    class ItemUseComponent
+    class InventoryComponent
+    class WeaponComponent
+    class BowComponent
+    class MeleeComponent
+    class GrappleComponent
+    class CombatStatsComponent
+    class PlayerAnimationController
+    class PlayerSoundComponent
+
+    PlayerFactory ..> PlayerActions : assembles
+    PlayerFactory ..> CombatStatsComponent : configures
+    PlayerFactory ..> PlayerAnimationController : assembles
+    PlayerFactory ..> PlayerSoundComponent : assembles
+    KeyboardPlayerInputComponent ..> PlayerActions : movement requests
+    KeyboardPlayerInputComponent ..> ItemUseComponent : item-use requests
+    KeyboardPlayerInputComponent ..> MeleeComponent : attack requests
+    ItemUseComponent ..> InventoryComponent : selection and ammunition
+    ItemUseComponent ..> WeaponComponent : weapon use
+    ItemUseComponent ..> GrappleComponent : grapple requests
+    WeaponComponent ..> BowComponent : coordinates bow
+    PlayerActions ..> GrappleComponent : attached movement
+    PlayerActions ..> PlayerAnimationController : movement events
+    PlayerActions ..> PlayerSoundComponent : accepted-jump event
+    CombatStatsComponent ..> PlayerAnimationController : hurt and death events
+    CombatStatsComponent ..> PlayerSoundComponent : damage feedback
 ```
+
+The diagram shows selected dependencies. Event-based connections do not imply direct method calls.
+
+### Integration
+
+| Component boundary | Integration requirement |
+| --- | --- |
+| Input and movement | Derive movement from all held physical keys. Release held gameplay input when menus or shops interrupt control. |
+| Gameplay and audio | Use accepted-action events when feedback depends on an action succeeding. Jump audio listens to `jumpAccepted`. |
+| Inventory and weapons | Keep the selected inventory slot as the source of item selection. The arrow wheel selects a slot rather than firing the weapon directly. |
+| Player and checkpoints | The active game area controls relocation. Player components clear their transient action state through lifecycle events. |
+| Player and screens | Use `PlayerSnapshot` when a screen transition creates a replacement player. |
+| Combat and presentation | Health, hurt and death events drive feedback. Animation selection does not determine damage immunity or whether an attack hits. |
 
 ### Subsystem Documentation
 
@@ -69,7 +111,11 @@ flowchart TD
 - [Player HUD](Player-HUD) and [HUD Test Plan](Player-HUD-Test-Plan): collaborating UI system.
 - [Player inventory](Player-inventory) and [Item System](Item-System): collaborating item/inventory documentation, including branch-specific work.
 
-The older [Player Movement and Grappling](Player-Movement-and-Grappling) page records the previous implementation. Use [Player Grappling](Player-Grappling) for the Sprint 3 behaviour.
+- [Arrow Selection Wheel](Arrow-Selection-Wheel): arrow selection, availability and inventory synchronization.
+- [Player Snapshot System](PlayerSnapshot--Saving-System): transferring player state between screens.
+- [Sound Effects](Sound-Effects): event-driven audio and shared volume handling.
+
+The older [Player Movement and Grappling](Player-Movement-and-Grappling) page records the previous implementation. Use [Player Grappling](Player-Grappling) for the current behaviour.
 
 ## Player System Lifecycle
 
@@ -82,18 +128,76 @@ Subsystem-specific timing and tuning values are documented on the linked feature
 
 ## Testing
 
-PR #196 expanded regression coverage across input, movement, combat, projectiles, grappling, animation, player assembly and rendering. Verification at [`41b257f`](https://github.com/UQcsse3200/2026-studio-2/commit/41b257fd82296f7da1c4f83a1ea0ebbffc18f68d) passed **731 project tests** and `formatCheck`.
+Verification at `0d53c1fa` passed **1,815 project tests**, with no failures, errors or skipped tests.
 
-PR #211 reports **941 passing tests**, while #229 reports **950 passing tests** alongside manual gameplay checks. These totals describe separate tested revisions and must not be added together or presented as a test result for their final integration.
+| Player-feature coverage | Covered / total | Percentage |
+| --- | ---: | ---: |
+| Lines | 2,965 / 3,019 | 98.21% |
+| Branch outcomes | 1,446 / 1,502 | 96.27% |
+| Combined line and branch counters | 4,411 / 4,521 | 97.57% |
+
+These figures aggregate 40 player-feature source files using the local JaCoCo report. Ownership follows feature responsibilities; shared infrastructure and collaborating inventory/map components are counted separately.
+
+PR #281 reported **100% coverage on new code**, zero new issues and zero duplication on new code. This describes the PR's changes, not total player-system coverage.
 
 Run from `source` using Java 21:
 
 ```bash
-./gradlew test
+./gradlew test jacocoTestReport
 ./gradlew formatCheck
 ```
 
-Subsystem pages describe focused checks. Automated rendering tests verify state and drawing behaviour; manual checks establish visual alignment, animation timing and gameplay feel.
+Manual testing was reported for the player-fix work. Final integrated gameplay checks should record the tested revision, scenario, result and any resulting change. Automated coverage does not establish animation alignment, responsiveness or behaviour across every terrain layout.
+
+### Gameplay Regression Scenarios
+
+| Scenario | Expected result |
+| --- | --- |
+| Hold A and Left Arrow, then release either key | Movement continues while the remaining equivalent key is held. |
+| Attempt accepted and rejected jumps | Accepted jumps play one jump sound; rejected attempts remain silent. |
+| Interrupt movement or charging with a menu/shop | Held gameplay input is released and no obsolete charge fires on return. |
+| Use the final arrow, then deliberately select a potion or rope | Depletion fallback is safe and preserves deliberate non-arrow selection. |
+| Fire valid, too-close and low grapple shots | Valid anchors attach; rejected hooks retract without stale rope state. |
+| Die during dash, melee, bow charge or grapple activity | Restart has no stale action, charge or presentation state. |
+| Restart from a checkpoint with maximum health 10 | Checkpoint progress remains and health becomes 8. |
+| Transition between a level and minigame | Health, gold and inventory restore as intended. |
+| Collect gold near a shop or while paused | Automatic collection obeys shop and pause restrictions. |
+| Use bow, melee, dash and hurt animations while grappling | Active action feedback remains visible and recovers to the correct movement pose. |
+
+### Historical Verification
+
+PR #196 expanded regression coverage across input, movement, combat, projectiles, grappling, animation, player assembly and rendering. Verification at [`41b257f`](https://github.com/UQcsse3200/2026-studio-2/commit/41b257fd82296f7da1c4f83a1ea0ebbffc18f68d) passed **731 project tests** and `formatCheck`.
+
+PR #211 reports **941 passing tests**, while #229 reports **950 passing tests** alongside manual gameplay checks. These totals describe separate tested revisions and must not be added together or presented as a test result for their final integration.
+
+## Design Changes
+
+| Problem | Change | Reason |
+| --- | --- | --- |
+| Rejected jumps could play audio | Added accepted-jump feedback | Sound now represents a jump that gameplay accepted. |
+| Releasing one movement alias could stop another held alias | Track physical keys before calculating direction | Equivalent controls remain consistent when used together. |
+| Arrow fallback could recursively change inventory selection | Separate selection synchronization from depletion fallback | Avoid re-entering selection callbacks and preserve deliberate potion/rope selections. |
+| Interrupted actions could retain stale state | Reset action state during cancellation, death and revival | Prevent old movement, charges or animation state carrying into the next attempt. |
+| Numeric conversions produced conflicting findings | Use appropriate calculation and timing types | Preserve precision without redundant casts. |
+
+## Cross-Team Quality Improvements
+
+The numeric-conversion cleanup addressed 72 findings across the project: 70 `int`-to-`float` conversions and two `long`-to-`float` conversions.
+
+| Feature area | Findings addressed |
+| --- | ---: |
+| Team 1 — Enemy | 2 |
+| Team 2 — Item/Inventory | 0 |
+| Team 3 — UI | 24 |
+| Team 4 — Map | 41 |
+| Team 5 — Player | 4 |
+| Team 6 — Minigame | 0 |
+| Shared rendering | 1 |
+| **Total** | **72** |
+
+This groups affected components by feature responsibility. It does not assign authorship of the original warnings. Player HUD code also overlaps with the UI team.
+
+PR #281 additionally integrates Josiah's shared quality improvements. Existing component and cross-team authorship remains credited.
 
 ## Known Limitations
 
@@ -110,7 +214,7 @@ Automated checks do not establish every visual or gameplay combination. See [Ani
 | [#131](https://github.com/UQcsse3200/2026-studio-2/pull/131) | Test fixes | Merged |
 | [#134](https://github.com/UQcsse3200/2026-studio-2/pull/134) | Animation update | Merged |
 | [#145](https://github.com/UQcsse3200/2026-studio-2/pull/145) | Combined advanced mechanics and fixes | Merged |
-| [#84](https://github.com/UQcsse3200/2026-studio-2/pull/84) | Earlier alternative ranged/animation branch | Open; not the reference implementation here |
+| [#84](https://github.com/UQcsse3200/2026-studio-2/pull/84) | Earlier alternative ranged/animation branch | Closed without merge; historical alternative implementation |
 
 The original ranged PR [#46](https://github.com/UQcsse3200/2026-studio-2/pull/46) was superseded by #57. [Player Features #7](https://github.com/UQcsse3200/2026-studio-2/issues/7) and subsystem issues track plans; source and merged PRs establish implementation status.
 
@@ -120,9 +224,18 @@ The original ranged PR [#46](https://github.com/UQcsse3200/2026-studio-2/pull/46
 | [#211](https://github.com/UQcsse3200/2026-studio-2/pull/211) | Charged grapple, rope physics, flight wrapping and corner climbing |
 | [#229](https://github.com/UQcsse3200/2026-studio-2/pull/229) | Movement, melee and animation overhaul |
 
+| PR | Sprint 4 work | Status at review |
+| --- | --- | --- |
+| [#247](https://github.com/UQcsse3200/2026-studio-2/pull/247) | Player bug fixes and regression coverage | Merged |
+| [#281](https://github.com/UQcsse3200/2026-studio-2/pull/281) | Player/minigame fixes, coverage and shared quality improvements | Merged |
+
+[Issue #252](https://github.com/UQcsse3200/2026-studio-2/issues/252) records the player fixes and subsequent quality work.
+
 ## Contribution Attribution
 
-The team comprises Dhiren Malik (`deerainn`), Darcy Franklin (`DarcyMF`), Rohan Shirkhedkar (`Rohanator2314`), Tristan Sheedy (`TristanUniCoding`), Josiah Enns (`Jjmenns`) and Aryan Bhatia ([`AryanBhatia006`](https://github.com/AryanBhatia006)).
+The Sprint 3 and Sprint 4 team comprises Dhiren Malik (`deerainn`), Darcy Franklin (`DarcyMF`), Rohan Shirkhedkar (`Rohanator2314`), Tristan Sheedy (`TristanUniCoding`) and Josiah Enns (`Jjmenns`).
+
+Aryan Bhatia ([`AryanBhatia006`](https://github.com/AryanBhatia006)) contributed during Sprints 1 and 2 and was not part of Team 5 during Sprints 3 and 4. His earlier contributions remain credited in their historical context.
 
 - Dhiren: initial ranged projectiles/abstraction, player-system integration, ammunition fix, Mockito combat regressions, latest-main conflict integration and 19 movement/ledge regression tests.
 - Darcy: movement/grapple/swing, projectile improvements, weapon-coordinator refactor, melee logic and related tests.

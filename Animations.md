@@ -6,6 +6,8 @@ The Player Animation System selects sprite clips in response to movement, combat
 
 This page describes the Sprint 3 player animation implementation in [PR #229](https://github.com/UQcsse3200/2026-studio-2/pull/229), together with the regression coverage in [PR #196](https://github.com/UQcsse3200/2026-studio-2/pull/196) and bow-charge fixes in [PR #211](https://github.com/UQcsse3200/2026-studio-2/pull/211).
 
+Reviewed against merged `main` revision [`0d53c1fa`](https://github.com/UQcsse3200/2026-studio-2/commit/0d53c1faa19950fd67c67912264fb5aa304607c3), 19 October 2026. Sprint 4 interruption and revival updates build on the Sprint 3 implementation.
+
 ## Architecture
 
 ```mermaid
@@ -54,9 +56,13 @@ Bow charges started during other animations are preserved so the draw, hold and 
 
 ### Animation Priority
 
-Death starts the death clip and suppresses normal action presentation. Completion emits `deathAnimationFinished`, allowing the screen to complete the player-loss transition.
+Death overrides ordinary action presentation. Completion emits `deathAnimationFinished`, allowing the screen to complete the loss transition. Revival clears the previous death and action state.
 
-Airborne recovery follows the movement state after hurt or dash. Bow charging retains its state across other animations. Instrument presentation is interrupted by other actions or pausing. Animation selection does not itself grant damage immunity or determine whether an attack hits.
+The grapple hanging pose must not hide active bow, dash, hurt or melee feedback. After an interruption, the controller returns to the appropriate grounded or airborne presentation. Bow charging retains its state across other animations.
+
+`chargeCancel` clears bow presentation. Instrument interruption coordinates audio cleanup and gameplay-music restoration, respecting the paused state.
+
+Animation state does not determine damage immunity or whether an attack hits.
 
 ### Bow Draw / Hold / Release
 
@@ -80,7 +86,9 @@ The current implementation uses **`chargeStart` and `chargeRelease`**, not the f
 | `instrumentStart` | Keyboard input | Instrument draw and hold |
 | `hurt` | Accepted combat damage | Hurt clip, subject to priority guards |
 | `death` | Health reaches zero | Death clip |
-| `deathAnimationFinished` | Animation controller | Screen handles player removal/loss |
+| `deathAnimationFinished` | Animation controller | Screen handles loss; level screen retains player for checkpoint restart |
+| `revive` | Restart lifecycle | Clear previous death/action presentation |
+| `chargeCancel` | Gameplay interruption | Clear bow presentation |
 | `meleeSwing` | MeleeComponent | Accepted swing animation, with facing direction |
 | `dashStart` / `airDashStart` | PlayerActions | Both currently select `air_dash` |
 | `chargeStart` / `chargeRelease` | ItemUseComponent | Bow draw/hold/shoot |

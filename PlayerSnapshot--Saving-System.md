@@ -1,55 +1,103 @@
 # Player Snapshot System
-The PlayerSnapshot system is a method for saving/storing key player information when switching between game screens. For example, after level 1 the cyclops minigame appears via a cutscene. This minigame and cutscene are separate screens in the game, so all entities (including the player) are discarded in the switching of screens. This system aims to prevent that by saving data like gold, health and items that the player currently has and updating a newly generated player when the next level appear.s
+
+## Introduction
+
+`PlayerSnapshot` preserves health, gold and inventory when a screen transition replaces the player entity. `GdxGame` holds the snapshot and applies it to the replacement player. For example, a level-to-minigame transition can dispose of one player and later create another without losing those values.
+
+This is an in-memory transition mechanism. Persistent save slots and checkpoint progress are handled separately.
 
 ## Architecture
+
 ```mermaid
 classDiagram
-
-  class GdxGame{
-    -PlayerSnapshot playerSnapshot
-    +savePlayerState(Entity player) void
-    +restorePlayerState(Entity player) void
-  }
-
-  class PlayerSnapshot{
-    -int health
-    -int gold
-    -List~InventorySlot~ inventory
-    -PlayerSnapshot(int health, int gold, List~Inventory~ inventory)
-    +static capture(Entity player) PlayerSnapshot$
-    +applyTo(Entity player) void
-  }
+    class GdxGame {
+        -PlayerSnapshot playerSnapshot
+        +savePlayerState(Entity player) void
+        +restorePlayerState(Entity player) void
+    }
+    class PlayerSnapshot {
+        -int health
+        -int gold
+        -List~InventorySlot~ inventory
+        +capture(Entity player)$ PlayerSnapshot
+        +applyTo(Entity player) void
+    }
+    class Entity
+    class CombatStatsComponent {
+        +getHealth() int
+        +setHealth(int health) void
+    }
+    class InventoryComponent {
+        +getGold() int
+        +setGold(int gold) void
+        +getSlots() List~InventorySlot~
+        +setSlots(List~InventorySlot~ slots) void
+    }
+    GdxGame --> PlayerSnapshot : stores
+    PlayerSnapshot ..> Entity : captures and restores
+    PlayerSnapshot ..> CombatStatsComponent : health
+    PlayerSnapshot ..> InventoryComponent : gold and slots
 ```
+
 ## Intended Usage
+
 ### Necessary Entity Components
-The PlayerSnapshot functionality works on any Entity that has the following Components:
 
- - CombatStatsComponent
- - InventoryComponent
+Both the source and destination players require:
 
-With potential for more components to be added.
+- `CombatStatsComponent`
+- `InventoryComponent`
 
 ### Usage
-To save a player's information for use in another game screen:
+
+Before disposing of the outgoing player:
+
 ```java
-game.savePlayer(Entity player)
+game.savePlayerState(player);
 ```
-is the function to call with the given player to save. Keeping it in the GdxGame.java class, which is only disposed of when the entire game is exited.
 
-Then to restore the saved player data on a new player entity you call:
+After creating the destination player and its components:
+
 ```java
-game.restorePlayerState(Entity player)
+game.restorePlayerState(player);
 ```
-This updates specific necessary components to the saved values.
 
-Restoring the player state can be called in any level to check for a saved player, as if there is no stored PlayerSnapshot then the function does nothing.
+If no snapshot exists, restoration leaves the destination player unchanged.
 
+## Screen Transition Lifecycle
 
-## Testing Plan
-Currently no tests are available for this system.
+```mermaid
+sequenceDiagram
+    participant Outgoing as Outgoing screen
+    participant Game as GdxGame
+    participant Snapshot as PlayerSnapshot
+    participant Destination as Destination screen
+    participant Player as Replacement player
+    Outgoing->>Game: savePlayerState(player)
+    Game->>Snapshot: capture(player)
+    Snapshot-->>Game: Saved snapshot
+    Note over Outgoing,Destination: Screen transition
+    Destination->>Player: Create player with required components
+    Destination->>Game: restorePlayerState(player)
+    alt Snapshot exists
+        Game->>Snapshot: applyTo(player)
+        Snapshot->>Player: Restore health, gold and inventory
+    else No snapshot
+        Note over Game,Player: Keep initial player state
+    end
+```
 
-Manual testing needs to be employed:
-- Pickup items, take damage and collect gold.
-- Change to the CyclopsMinigame (`cyclopsMinigame load` - in terminal)
-- Complete minigame (or switch back to Level Screens)
-- See if the items, health, and gold are the same as in the previous level
+## Testing
+
+`PlayerSnapshotTest` contains three regressions covering inventory-copy independence, restored inventory usability and preservation of slot layout, including empty slots.
+
+When adding a field, update capture and restoration together and add a round-trip test. A gameplay transition should also confirm that health, gold and inventory match the expected saved values.
+
+### Manual Transition Check
+
+1. Pick up items, take damage and collect gold; record health, gold and inventory slots.
+2. Enter the Cyclops minigame through a screen transition.
+3. Complete the minigame and return to the level flow.
+4. Compare the restored state with the expected values, accounting for any intended minigame rewards.
+
+See [Player — Testing](Player#testing) for the reviewed revision and project test commands.

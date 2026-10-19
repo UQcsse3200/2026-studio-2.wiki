@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This page documents the Sprint 3 implementation in [PR #196](https://github.com/UQcsse3200/2026-studio-2/pull/196), [PR #211](https://github.com/UQcsse3200/2026-studio-2/pull/211) and [PR #229](https://github.com/UQcsse3200/2026-studio-2/pull/229). Earlier revision-specific test results are retained as historical evidence.
+Reviewed against merged `main` revision [`0d53c1fa`](https://github.com/UQcsse3200/2026-studio-2/commit/0d53c1faa19950fd67c67912264fb5aa304607c3), 19 October 2026. Sprint 3 implementation history and revision-specific test results are retained as historical evidence.
 
 The Grapple System lets the player fire a hook at terrain and swing from it as a pendulum. It reuses the projectile pipeline built for the bow, so the grapple is a physical arrow that travels and lands rather than an instant raycast.
 
@@ -45,7 +45,7 @@ flowchart LR
 
 Pressing right click with a rope arrow selected sends `grappleDrawStart`, and letting go sends `grappleDrawRelease`. These are separate from the bow's `chargeStart` and `chargeRelease` so a rope draw can never fire the bow, or the other way round. `GrappleComponent` answers an accepted draw with `grappleChargeStart` and `grappleChargeFire`, which `PlayerAnimationController` plays as the draw and release animations. A press that is ignored (still on cooldown, or already attached) sends neither, so no animation plays for it.
 
-Launch speed comes from the same `BowCharge` curve as the bow. The multiplier rises in a straight line from 0.3 for a tap to 1.5 after 1.5 seconds held, so with the base speed of 22 the arrow leaves at about 6.6 to 33 units per second. The range stays at 50.
+Launch speed comes from the same `BowCharge` curve as the bow. The multiplier rises in a straight line from 0.3 for a tap to 1.5 after 1.5 seconds held, so with the base speed of 22 the arrow leaves at about 6.6 to 33 units per second. Maximum range is 25 world units, regardless of charge duration.
 
 Like every other arrow, the grapple arrow arcs under gravity (`ARC_GRAVITY_SCALE`, 0.4 of world gravity) instead of flying straight.
 
@@ -55,7 +55,7 @@ While a rope arrow is charging, `GrappleIndicatorRenderComponent` draws a dotted
 
 ### Attachment Point
 
-The arrow turns about its centre as it flies, so its hitbox stays under the drawn sprite. When it hits terrain, `GrappleArrowComponent` anchors the rope to the nearest point on the surface it hit, not to wherever the arrow's centre happened to be, so the rope ends on the wall rather than in the air beside it. A hit within 1.2 units of the player is ignored.
+The arrow turns about its centre as it flies, so its hitbox stays under the drawn sprite. When it hits terrain, `GrappleArrowComponent` anchors the rope to the nearest point on the surface it hit, not to wherever the arrow's centre happened to be, so the rope ends on the wall rather than in the air beside it. A valid anchor must be at least 0.1 world units above the playerâ€™s feet. The arrow centre must also be at least 1.2 world units from the player centre.
 
 ## Grapple Lifecycle
 
@@ -69,6 +69,19 @@ The arrow turns about its centre as it flies, so its hitbox stays under the draw
 8. Respawning clears charging, the flying arrow and the attached rope.
 
 A request rejected by cooldown does not start the draw animation. Attachment persists independently of whether right click remains held.
+
+### Failed-Hook Retraction
+
+Failed hooks hold briefly before retracting towards the player.
+
+| Setting | Value |
+| --- | ---: |
+| Hold before retraction | 0.25 seconds |
+| Retraction speed | 20 world units/second |
+| Arrival distance | 0.5 world units |
+| Maximum retraction duration | 2 seconds |
+
+The arrow is removed on arrival or timeout. Cancellation, death and respawn clean up the corresponding charge, projectile and rope state.
 
 ### Swing Physics
 
@@ -115,7 +128,7 @@ When extending climbing behaviour, preserve the distinction between the playerâ€
 | `ROPE_JUMP_MULTIPLIER` | `PlayerActions` | 0.7 | Upward kick when jumping off |
 | `AIR_CONTROL` | `PlayerActions` | 0.1 | Steering while airborne |
 | `GRAPPLE_ARROW_SPEED` | `ProjectileFactory` | 22 | Base speed before charge scaling |
-| `GRAPPLE_ARROW_RANGE` | `ProjectileFactory` | 50 | Distance from live shooter position |
+| `GRAPPLE_ARROW_RANGE` | `ProjectileFactory` | 25 | Distance from live shooter position |
 | `MIN_SPEED_FACTOR` | `BowCharge` | 0.3 | Speed multiplier for a tap |
 | `MAX_SPEED_FACTOR` | `BowCharge` | 1.5 | Speed multiplier at full charge |
 | `MAX_CHARGE_SECONDS` | `BowCharge` | 1.5 | Hold time for a full charge |
@@ -153,6 +166,12 @@ Relevant classes include `BowChargeTest`, `GrappleComponentFiringTest`, `Grapple
 | Fire past terrain corners | Rope wraps during flight and retains bends on attachment |
 | Climb around a corner | Player progresses around terrain without losing the wrapped path |
 | Respawn while charging, during flight or while attached | No charge, projectile or rope remains active |
+
+### Sprint 4 Regression Checks
+
+`GrappleArrowAnchorIntegrationTest`, `GrappleArrowFloorIntegrationTest`, `GrappleMissReelInIntegrationTest` and `GrappleLifecycleTest` cover attachment, rejected contacts, retraction and lifecycle cleanup.
+
+When changing range or charge behaviour, update the trajectory preview consistently and test both accepted and rejected contacts. Rope wrapping and climbing also require playtesting against unusual corners and platform arrangements.
 
 ## Known Limitations
 

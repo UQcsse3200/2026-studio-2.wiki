@@ -6,7 +6,7 @@ The Player Attack System provides mouse-aimed bow attacks and facing-based melee
 
 The original Sprint 1 bow used unlimited ammunition. Main now integrates inventory-selected standard, fire and cold arrows, while rope arrows route to the grapple system without being consumed.
 
-This page documents the Sprint 3 implementation in [PR #196](https://github.com/UQcsse3200/2026-studio-2/pull/196), [PR #211](https://github.com/UQcsse3200/2026-studio-2/pull/211) and [PR #229](https://github.com/UQcsse3200/2026-studio-2/pull/229). Earlier revision-specific test results are retained as historical evidence.
+Reviewed against merged `main` revision [`0d53c1fa`](https://github.com/UQcsse3200/2026-studio-2/commit/0d53c1faa19950fd67c67912264fb5aa304607c3), 19 October 2026. Sprint 3 implementation history and revision-specific test results are retained as historical evidence.
 
 ## Controls
 
@@ -163,16 +163,24 @@ Repeated charge starts and E during charging cannot spend more ammo or change th
 
 See [Animations](Animations) for the draw/hold/shoot event flow.
 
+## Cancellation and Revival
+
+Gameplay interruptions cancel pending charges and their presentation. Death cancels pending bow activity without refunding ammunition already reserved at charge start.
+
+Melee state resets during death and revival. Regression tests cover cancellation, the final arrow in a stack, selection changes and inventory/weapon integration.
+
+Changes to ammunition timing must be tested through the inventory/item-use path as well as the weapon component.
+
 ## Tuning
 
-Creates player arrows with the following base values:
+Creates player arrows with the following base values. Charge modifies launch speed where applicable; fire and ice status effects are separate from direct-impact damage:
 
 | Arrow | Direct damage | Speed (world units/second) | Maximum range |
 | --- | --- | --- | --- |
 | Standard | 10 | 18 | 50 |
-| Fire | 12 | 18 | 50 |
+| Fire | 5 | 18 | 50 |
 | Cold | 8 | 16 | 50 |
-| Grapple | None | 22 | 50 |
+| Grapple | 0 | 22 | 25 |
 
 All use `PLAYER_PROJECTILE`. Range is measured from the live shooter position, with spawn fallback when no shooter is supplied. Standard/fire/cold ammunition comes from inventory; grapple arrows are not consumed.
 

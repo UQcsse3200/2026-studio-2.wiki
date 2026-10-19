@@ -1,5 +1,7 @@
 # Arrow Selection Wheel Sprint 3
 
+This page records Sprint 3 development. The implementation descriptions and coverage figures below are historical; see [Arrow Selection Wheel](Arrow-Selection-Wheel) for the current centred display, inventory synchronization and extension guidance.
+
 The backend for this feature was built in Sprint 2 and is documented on
 [Arrow Selection Wheel](Arrow-Selection-Wheel). Sprint 3 added the on-screen display, cut the
 wheel down to the three arrow types the player can actually carry, and fixed the wheel going
@@ -88,12 +90,10 @@ This needed no change to `ItemUseComponent`, which is shared across the team.
 | `ArrowTypeTest` | wedge geometry for three types, the centre deadzone, directions between wedge centres |
 | `ArrowWheelDisplayTest` | ammo labels, greyed-out and highlighted wedge colours |
 
-`ArrowWheelComponent` sits at 96.1% line coverage and `ArrowType` at 97.0%, against a project
-average of 58.3%.
+The earlier Sprint 3 report recorded `ArrowWheelComponent` at 96.1% line coverage and `ArrowType` at 97.0%, against a project average of 58.3%. These are historical figures, not current coverage; see [Player — Testing](Player#testing) for the reviewed Sprint 4 result.
 
-## Known gaps
+## Subsequent Updates
 
-- `ArrowWheelDisplay` is a placeholder drawn with `ShapeRenderer`. The UI team is replacing it
-  with a styled version (PR #212).
-- `POISON` and `POTION` remain in `ArrowType` for the thrown poison flask, but neither is a
-  selectable arrow. They should either be documented as such or moved out of the enum.
+The placeholder/pending-PR description has been superseded. [PR #212](https://github.com/UQcsse3200/2026-studio-2/pull/212) has merged; its layout is historical and does not describe the current centred radial display.
+
+`POISON` and `POTION` remain enum values but are not selectable wheel entries. The current API validates membership in the supported wheel-type list.

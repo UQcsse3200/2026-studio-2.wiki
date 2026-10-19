@@ -1,4 +1,4 @@
-Sound effects give feedback for player, enemy, weapon and environment actions. Sounds are played in response to events the game already fires (e.g. `jump`, `hurt`, `chaseStart`), so other teams' logic didn't need to change, only small hooks were added. All game audio also goes through a master volume set in the Settings menu.
+Sound effects give feedback for player, enemy, weapon and environment actions. Sounds are played in response to events the game already fires (e.g. `jumpAccepted`, `hurt`, `chaseStart`), so other teams' logic didn't need to change, only small hooks were added. All game audio also goes through a master volume set in the Settings menu.
 
 ## Key Components
 - `SoundEffects`: Shared list of every gameplay sound (`FILES`), with `load()` / `unload()` to load the whole list and `play(path, volume)` to play a sound safely (does nothing if it isn't loaded).
@@ -10,11 +10,19 @@ Sound effects give feedback for player, enemy, weapon and environment actions. S
 ## Where sounds are loaded
 `SoundEffects.load()` is called by both `LevelsGameScreen` (Levels 1-3) and `SandboxGameArea`, so every sound works in the levels and the sandbox. They are unloaded with `SoundEffects.unload()` when the screen or area is disposed.
 
+## Player Jump Feedback
+
+`PlayerSoundComponent` listens to `jumpAccepted` and plays the jump effect through the shared sound-effects path.
+
+Both accepted ground jumps and grapple jumps produce this event. Rejected attempts do not play a jump sound.
+
+`jumpStart` remains the ground-takeoff animation event. New feedback should use the event that represents the behaviour being presented rather than assuming every input request succeeds.
+
 ## Sound List
 
 | Sound | File | Plays when | Volume | Where |
 |---|---|---|---|---|
-| Jump | `jump.ogg` | `jump` event | 0.5 | `PlayerSoundComponent` |
+| Jump | `jump.ogg` | `jumpAccepted` event | 0.5 | `PlayerSoundComponent` |
 | Player hurt | `hurt_player_1-4.wav` | `hurt` event, one of 4 picked at random | 0.3 / 0.3 / 1.0 / 0.6 | `PlayerSoundComponent` |
 | Item pickup | `itempickup02.wav` | `itemPickedUp` | 0.2 | `PlayerSoundComponent` |
 | Coin pickup | `itempick.wav` | `goldPickedUp` | 0.2 | `PlayerSoundComponent` |

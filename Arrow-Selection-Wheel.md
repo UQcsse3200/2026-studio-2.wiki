@@ -4,7 +4,7 @@
 
 The arrow selection wheel lets the player switch between arrow types without leaving combat. Holding `Tab` opens a radial menu, moving the mouse points at a wedge, and letting go of `Tab` picks it. The wheel then selects the inventory slot holding that arrow, so the bow fires it from then on.
 
-This is the backend half of the feature. It owns the state, input handling and validation, and exposes that through a small API and a set of events. Drawing the wheel is UI work and is not covered here, but the last section explains what the UI needs to hook into.
+This page documents selection state, input handling, validation and the current display integration. The wheel exposes a small API and a set of events for collaborating UI components.
 
 ## Controls
 
@@ -19,11 +19,19 @@ While the wheel is open, attack input is ignored so the player can't fire an arr
 
 ## Architecture
 
-There is one new class, `ArrowWheelComponent`, plus additions to `ArrowType` and `KeyboardPlayerInputComponent`. The input component sends events to the wheel, the wheel works out what was picked and selects the matching inventory slot, and the existing item-use path fires it.
+`ArrowWheelComponent` coordinates with `ArrowType`, `KeyboardPlayerInputComponent` and `ArrowWheelDisplay`. The input component sends events to the wheel, the wheel works out what was picked and selects the matching inventory slot, and the existing item-use path fires it.
 
 ### `ArrowType`
 
-The shared arrow enum in `components.projectile`, used by the bow, projectiles and the wheel. The wheel offers four of its values: `STANDARD`, `FIRE`, `ICE`, `POISON`. `GRAPPLE` is also an `ArrowType` but is fired through the rope arrow item, not the wheel, so it is left off.
+The shared arrow enum in `components.projectile` is used by the bow, projectiles and the wheel. The wheel offers three combat-arrow types:
+
+| Type | Position | Inventory item |
+| --- | --- | --- |
+| Standard | Top | `STANDARD_ARROW` |
+| Fire | 120° clockwise | `FIRE_ARROW` |
+| Ice | 240° clockwise | `ICE_ARROW` |
+
+`GRAPPLE`, `POISON` and `POTION` remain enum values but are not selectable wheel entries. Rope selection remains available through the inventory/hotbar.
 
 The enum also does the direction maths. `forDirection(Vector2 offsetFromCentre)` takes the mouse position relative to the wheel's centre and returns the type whose wedge it lands in:
 
@@ -33,7 +41,7 @@ float clockwiseFromTop = (90f - offsetFromCentre.angleDeg() + 360f) % 360f;
 return WHEEL_TYPES[Math.round(clockwiseFromTop / wedgeDegrees) % WHEEL_TYPES.length];
 ```
 
-Wedges are shared evenly between the entries in `WHEEL_TYPES`, clockwise from the top, so `STANDARD` is up, `FIRE` is right, `ICE` is down and `POISON` is left. Adding a type to the wheel is just adding it to that array; the wedge count follows its length so nothing else changes.
+Wedges are shared evenly between the entries in `WHEEL_TYPES`, clockwise from the top. The display and direction mapping read the same type list. Additional types also require inventory/projectile support, display assets and availability tests.
 
 If the mouse is within `DEADZONE_RADIUS` (40px) of the centre, `forDirection` returns `null`. This stops a tiny mouse twitch from picking a type the player didn't mean to, and gives a way to cancel without selecting.
 
@@ -43,14 +51,16 @@ Sits on the player entity and holds the wheel's state: whether it's open, which 
 
 Arrows are inventory items (`STANDARD_ARROW`, `FIRE_ARROW`, `ICE_ARROW`) with ammo counts, and `ItemUseComponent` already fires whatever is in the selected inventory slot and consumes one. So rather than telling the bow directly, the wheel selects the inventory slot holding the chosen arrow and lets the normal item path do the firing. This keeps one source of truth for which arrow is fired and means ammo is always consumed correctly.
 
-Because of that, a type is only available if the player actually has arrows of that type. `isAvailable()` checks the inventory, so a wedge for arrows the player has run out of is shown locked and can't be picked. `POISON` has no arrow item yet, so it stays locked. If the player has no inventory at all (as in some tests) every type is treated as available.
+Availability requires a supported wheel type as well as the applicable unlock and inventory conditions. `isAvailable()` rejects unsupported types even when no inventory component is present. With an inventory, the player must hold ammunition for the selected type.
 
-It listens for four events:
+It listens for the following events:
 
 - `openArrowWheel` – opens the wheel if a bow is equipped and it isn't already open
 - `closeArrowWheel` – closes the wheel and applies whatever is highlighted
 - `arrowWheelPointerMoved` – updates the highlight from a `Vector2` offset
 - `bowEquipped` – tracks whether the player still has a bow; losing it mid-selection cancels the wheel
+- `inventorySelectionChanged` – synchronizes selection without recursively selecting another slot
+- `inventoryChanged` – applies ammunition-depletion fallback when appropriate
 
 And fires five for anything that wants to react:
 
@@ -63,9 +73,18 @@ The state can also be read directly with `isOpen()`, `getHighlighted()`, `getSel
 
 ### `KeyboardPlayerInputComponent`
 
-`Tab` down triggers `openArrowWheel` and `Tab` up triggers `closeArrowWheel`. While the wheel is open, mouse movement is converted to an offset from the screen centre (with y flipped so up is positive) and sent as `arrowWheelPointerMoved`. The wheel is assumed to be drawn at the centre of the screen.
+`Tab` down triggers `openArrowWheel` and `Tab` up triggers `closeArrowWheel`. While the wheel is open, mouse movement is converted to an offset from the display-supplied centre (with y flipped so up is positive) and sent as `arrowWheelPointerMoved`. The screen centre is used as fallback.
 
 The input component checks `isOpen()` before handling attack input and skips it while the wheel is up.
+
+## Inventory Synchronization
+
+| Event | Responsibility |
+| --- | --- |
+| `inventorySelectionChanged` | Synchronize selection and identify depletion without recursively selecting another slot |
+| `inventoryChanged` | Apply ammunition-depletion fallback when appropriate |
+
+This preserves deliberate selections of potions and rope arrows while avoiding recursive inventory-selection events.
 
 ## Selection Lifecycle
 
@@ -80,6 +99,12 @@ Losing the bow while the wheel is open closes it straight away without selecting
 
 `arrowWheelClosed` always fires before `arrowSelected` or `arrowSelectionRejected`, so the UI can hide the wheel first and then play feedback.
 
+## Drawing the Wheel
+
+`ArrowWheelDisplay` renders a centred radial menu using Scene2D actors and generated textures. It shows three arrow icons, selection highlighting, reduced opacity for unavailable entries, and the selected icon and label in the centre.
+
+The current display does not show per-wedge ammunition counts. Pointer calculations use the display's supplied centre, falling back to the screen centre.
+
 ## Hooking up the UI
 
 The UI needs to:
@@ -88,6 +113,7 @@ The UI needs to:
 2. On each frame while open, read `getHighlighted()`, `getSelected()` and `isAvailable(type)` to draw each wedge. Or listen for `arrowHighlighted` and only redraw when it changes.
 3. Listen for `arrowSelectionRejected` to play a "locked" or "no ammo" effect.
 4. Draw the centre deadzone using `ArrowType.DEADZONE_RADIUS` so what the player sees matches what the code detects.
+5. Supply the display centre through `setScreenCentre(x, yFromTop)` so pointer offsets match the drawn position.
 
 For example:
 
@@ -103,7 +129,7 @@ player.getEvents().addListener("arrowSelectionRejected", (ArrowType type) -> sha
 
 Automated tests cover:
 
-- Direction to type in all four directions, and directions between wedge centres
+- Direction mapping for all three wedges and directions between wedge centres
 - The centre deadzone and a null direction
 - The wheel only opening when a bow is equipped
 - Opening twice being a no-op
@@ -122,18 +148,34 @@ Relevant test classes:
 - `ArrowTypeTest`
 - `ArrowWheelComponentTest`
 - `KeyboardPlayerInputComponentTest`
+- `ArrowWheelDisplayTest`
 
-The wheel has no rendering yet, so there's nothing to verify visually. The state can be checked from the debug terminal or by adding a temporary log to the event listeners.
+Manual checks should verify pointer alignment, availability styling and selection feedback in the current centred display.
 
 ## Known Limitations
 
-Poison arrows come from the `PoisonBuff` (via `PoisonPotion`) rather than from an arrow item. `ArrowType.POISON` has no backing `ItemType`, so the wheel always shows it locked. Once a poison arrow item exists it will work with no changes to the wheel.
+`POISON` is not a selectable wheel entry. Adding a poison arrow requires an inventory item and updates to the shared wheel list, display and tests.
 
 Nothing calls `setAvailable` yet, so the only gating is "do you have the arrows". Progression-based unlocks are future work.
 
 If the same arrow type sits in more than one inventory slot, the wheel picks the first one.
 
-The input component assumes the wheel is drawn at the screen centre. If the UI puts it somewhere else, the offset calculation needs updating.
+The display and input must agree on the wheel centre; layouts should supply it through `setScreenCentre`.
+
+## Extending the Wheel
+
+To add another wheel type:
+
+1. Add inventory and projectile support.
+2. Update the shared wheel-type list.
+3. Supply display assets and availability rules.
+4. Test wedge geometry, selection, cancellation and depletion together.
+
+## Sprint 3 History
+
+The [Sprint 3 page](Arrow-Selection-Wheel--Sprint-3) records the earlier wheel implementation. PR #212 has merged, and its layout is historical. Current display and synchronization behaviour is documented here.
+
+Earlier coverage figures remain historical measurements.
 
 ## Relevant Development Links
 

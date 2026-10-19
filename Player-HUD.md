@@ -36,7 +36,10 @@ The player's gold is shown in the HUD directly below the hearts, as a number fol
 - Gold is stored on `InventoryComponent` (`getGold()`, `hasGold(int)`, `addGold(int)`). `addGold` clamps the result to `[0, Integer.MAX_VALUE]`, so gold can never go negative.
 - The player starts with the `gold` value from `configs/player.json` (currently 50), passed to `new InventoryComponent(stats.gold)` in `PlayerFactory`.
 - `PlayerStatsDisplay` listens for the `goldChanged` event on the player and rewrites the label text, so the counter updates the moment gold is picked up or spent. The label is only created if the player has an `InventoryComponent`.
-- Gold is earned by pressing `F` near a gold pickup (`PlayerInteractionComponent.pickupGold`), which adds the pickup's amount and fires `goldPickedUp`. It is spent in the [shop](Player-HUD-Shop).
+- Gold is collected automatically within 0.75 world units. F remains available for manual interaction within 1.5 units. Collection adds the pickup's amount and fires `goldPickedUp`. Gold is spent in the [shop](Player-HUD-Shop).
+- Automatic collection is disabled while the shop is open or simulation is paused. This applies to gold, not ordinary items or wheel tokens.
+
+Inventory owns the gold balance; HUD components display changes. Existing inventory and UI attribution remains in place.
 
 ![Gold counter and health bar in the HUD](images/hud-gold-counter.png)
 
