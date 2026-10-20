@@ -109,7 +109,7 @@ The lighting system should pass when:
 - performance remains acceptable in active scenes
 
 ## Known risks / what to watch for
-
+-# Most issues have been resolved, these are still here in case something happens
 - `RayHandler` creation without a valid world or camera
 - disposing lights before the screen unloads
 - incorrect contact filter values causing lights to pass through or block unexpectedly
@@ -126,7 +126,3 @@ Before a merge, run:
 - at least one manual gameplay session in a lit area
 - one manual check for screen transitions and disposal
 - one performance check in a scene with multiple active lights
-
-## Final notes
-
-The current implementation is a clean and lightweight Box2D Light wrapper, and the `sprint-4-ui-team-features` PR indicates the lighting system is being treated as a gameplay and visual feature rather than a debug-only component. The current test suite already covers the main service lifecycle and render integration points, but manual lighting checks remain important for visual quality and performance validation.
