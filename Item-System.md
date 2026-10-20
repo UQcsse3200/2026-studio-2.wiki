@@ -49,6 +49,16 @@ Item ID, name, and description are retrieved from `ItemType`. Quantity is change
 
 A component attached to item entities in the world. It stores the `Item` that the player receives when the entity is collected.
 
+#### `GoldPickupComponent`
+
+Marks a world entity as a collectible gold coin. It stores the coin's gold value and tracks whether it has already been collected to prevent duplicate awards before removal.
+
+- Standard coins grant 10 gold; custom amounts are also supported.
+- Gold increases the player's currency without occupying an inventory slot.
+- Automatic collection is handled by `PlayerInteractionComponent`.
+
+See [Player Inventory](Player-Inventory) for automatic pickup behaviour and item pickup, dropping, and deletion controls.
+
 #### `Arrow`
 
 `Arrow` is the inventory item class for stackable arrow ammunition. It retrieves arrow properties from `ItemType`, including:
@@ -89,8 +99,8 @@ Items are used through `ItemUseComponent`, which responds to `"attack"`, `"useIt
 | `ICE_ARROW` | Removes one Ice Arrow, triggers the primary bow attack, and applies slow on a successful hit. |
 | `ROPE_ARROW` | Does not reduce quantity. Holding the shoot button starts a charge with `"grappleDrawStart"` and releasing it fires with `"grappleDrawRelease"`; the use/attack key fires immediately with `"grappleFire"`. See [Player Grappling](Player-Grappling). |
 | `HEALTH_POTION` | Removes one potion and restores player health. |
-| `SpeedPotion` | Removes one potion and triggers a temporary speed boost. |
-| `PoisonPotion` | Removes one potion and throws a poison projectile in the aim direction. It applies 3 poison damage per second for 3 seconds on impact, then expires on impact or at its maximum range. |
+| `SPEED_POTION` | Removes one potion and triggers a temporary speed boost. |
+| `POISON_POTION` | Removes one potion and throws a poison projectile in the aim direction. It applies 3 poison damage per second for 3 seconds on impact, then expires on impact or at its maximum range. |
 
 
 ---
@@ -145,5 +155,7 @@ Item tests cover the main behaviours of the system, including:
 - Speed Potion activation and prevention of overlapping speed boosts.
 - Poison Potion projectile creation, collision behaviour, poison-effect application, and expiry.
 - Item-use success and failure events
+- Gold pickup creation with default and custom currency amounts (`ItemFactoryTest`).
+- Automatic gold collection, pickup-distance boundaries, and duplicate-award prevention (`PlayerInteractionComponentTest`).
 
 These tests ensure that items keep their expected attributes and that `ItemUseComponent` correctly handles arrows, rope arrows, and consumables.
