@@ -78,19 +78,7 @@
   * [Game Area](Game-Areas)
 </details>
 
-<details>
-<summary>Enemies</summary>
-
-- [Enemies Overview](Enemies)
-- [Enemy Factory](Enemy-Factory)
-- [Enemy Behaviour](Enemy-Behaviour)
-- [Enemy Attack Factory](Enemy-Attack-Factory)
-- [Enemy Delayed Attack](Enemy-Delayed-Attack)
-- [Enemy Repositioning](Enemy-Repositioning)
-- [Edge Detector](Edge-Detector)
-
-
-</details>
+[Enemies](Enemies)
 
 <details>
   <summary>Item/Inventory</summary>
