@@ -128,31 +128,6 @@ The lighting system is also part of the game’s atmosphere and readability. The
 
 This is especially relevant for the Sprint 4 UI PR, which mentions lighting improvements for glare, performance, and atmosphere.
 
-## Sprint 4 UI lighting update summary
-
-The most recent PR, `sprint-4-ui-team-features`, states that the lighting work includes:
-
-- updated lighting behaviour
-- enemy projectile lights
-- checkpoint and torch lights
-- particle effect updates
-- dynamic lighting improvements to reduce glare
-- texture and lighting culling for performance
-- global font update related to the UI
-- cleanup of unused lighting-related code
-
-This indicates the lighting system is intended to be both a gameplay feature and a performance-sensitive visual system, rather than simply decorative debug lighting.
-
-## Current implementation notes
-
-This lighting implementation is stable and service-oriented, but there are a few important engineering assumptions:
-
-- Lighting is global per screen, not per entity
-- `RayHandler` must exist before creating lights
-- `dispose()` ordering matters, especially when entities are torn down
-- lights are expected to remain synced to entity movement and center positions
-- global ambient lighting values strongly affect readability and scene mood
-
 ## Planned usage guidance
 
 When adding a new light-emitting object:
