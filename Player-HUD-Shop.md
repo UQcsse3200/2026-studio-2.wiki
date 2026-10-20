@@ -53,7 +53,7 @@ classDiagram
     ShopComponent ..> ShopDisplay : "itemPurchased" / "purchaseFailed"
 ```
 
--- **`ShopDisplay`** builds the panel: the player's gold, one tile per catalog listing, a details panel, a status line and a Close button on one tall plaque. Blackjack is no longer opened from the shop, it's part of the story now (#305).
+- **`ShopDisplay`** builds the panel: the player's gold, one tile per catalog listing, a details panel, a status line and a Close button on one tall plaque. Blackjack is no longer opened from the shop, it's part of the story now (#305).
 
 - **`ShopComponent`** owns the purchase rules. `buy` returns a `PurchaseResult` of `SUCCESS`, `INSUFFICIENT_GOLD`, `INVENTORY_FULL`, `ALREADY_OWNED` or `INVALID`. It re-looks-up the listing in `ShopCatalog` and ignores any price supplied by the caller. Gold is deducted only after the item has been added, so a failed purchase never costs gold.
 - **`ShopCatalog`** is the single place prices and quantities are defined.
