@@ -83,6 +83,13 @@
 * [Edge Detector](https://github.com/UQcsse3200/2026-studio-2/wiki/Edge%E2%80%90Detector)
 </details>
 
+<details>
+  <summary>Item/Inventory</summary>
+
+  * [Item System](Item-System)
+  * [Item Dictionary](Item-Dictionary)
+</details>
+
 [Terrain](Terrain)
 
 [Concurrency & Threading](Concurrency-&-Threading)
