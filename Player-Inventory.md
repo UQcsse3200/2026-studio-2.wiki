@@ -27,6 +27,12 @@ Displays the first row of the inventory as the player's hotbar.
 ### `BackpackDisplay`
 Displays the complete inventory grid and selected item information.
 
+### `PlayerInteractionComponent`
+Handles world-item pickup, automatic gold collection, and dropping or deleting the selected item stack.
+
+### `GoldPickupComponent`
+Stores a world coin's gold value and prevents it from being collected more than once. Gold is managed as currency rather than occupying an inventory slot.
+
 ---
 
 ## Implementation
@@ -114,6 +120,22 @@ int arrows = inventory.getItemCount(ItemType.ARROW);
 
 inventory.removeItem(ItemType.ARROW, 1);
 ```
+### Automatic Gold Collection
+
+Gold coins within **0.75 world units** of the player's centre are collected automatically without pressing `F`. A standard coin grants **10 gold**, while custom coins may grant a different amount.
+
+Collected gold increases the player's currency without occupying an inventory slot. Each coin can only be awarded once. Automatic collection stops while the game is paused or the shop is open.
+
+Ordinary items and wheel tokens still require manual interaction.
+
+### Dropping and Deleting Items
+
+| Key | Action | Result |
+| --- | --- | --- |
+| `R` | Drop the selected stack | Removes the entire stack from the inventory and creates a world item at the player's position, allowing it to be picked up again. |
+| `Delete` (Forward Delete) | Delete the selected stack | Permanently removes the entire stack without creating a world item. |
+
+If an empty slot is selected, neither operation changes the inventory. Successful operations update the inventory display and emit `itemDropped` or `itemDeleted`.
 
 ---
 
@@ -146,6 +168,11 @@ Automated tests cover the inventory, item-use, player-interaction, and ranged-co
 - Rejecting drop or delete operations when no item is selected
 - Switching between owned items
 - Emitting the appropriate success and failure events
+- Automatically collecting all gold within the pickup radius
+- Respecting the automatic pickup distance boundary
+- Preventing duplicate gold awards before deferred removal
+- Suspending automatic collection while paused or shopping
+- Leaving ordinary items and wheel tokens for manual interaction
 
 ### Item Use and Attack Restrictions
 
