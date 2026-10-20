@@ -60,8 +60,8 @@ TBD
 * JUnit Test DelayedAttackTaskTest.java 
 * JUnit Test EnemyDeathComponentTest.java
 * Visual test to ensure that the enemy behaves as written in configs; archer enemy fires projectiles and takes damage when attacked by player
-* JUnit Test `SummonTaskTest.java` — tests Necromancer summoning behaviour and verifies that three consecutive Skeleton Warrior summons do not overlap.
-* Verified using `./gradlew :core:test` and `./gradlew spotlessJavaCheck`.
+* JUnit Test SummonTaskTest.java — tests Necromancer summoning behaviour and verifies that three consecutive Skeleton Warrior summons do not overlap.
+* Verified using ./gradlew :core:test and ./gradlew spotlessJavaCheck.
 
 
 
