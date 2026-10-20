@@ -72,6 +72,8 @@ itemDictionaryChanged
 
 This allows the UI to refresh automatically.
 
+Items purchased from the shop are also discovered automatically. After a successful purchase, the `itemPurchased` event provides the purchased `ItemType`, which `ItemDictionaryComponent` attempts to unlock. Purchasing an already discovered item does not unlock it again.
+
 ## Implementation
 
 ### ItemDictionaryComponent
@@ -128,6 +130,7 @@ itemPickedUp
 itemDictionaryChanged
 dictionaryOpened
 dictionaryClosed
+itemPurchased
 ```
 
 `dictionaryOpened` and `dictionaryClosed` are also used to coordinate the dictionary with other inventory UI elements.
