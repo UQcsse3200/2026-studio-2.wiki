@@ -41,3 +41,9 @@ Controls the cyclops minigame. Usage: `cyclopsMinigame <command>`
 - `success` / `failure` - forces a timing hit or miss
 - `show` / `hide` - shows or hides the timing bar
 
+
+### blackjackMinigame
+Opens the Blackjack minigame. Usage: `blackjackMinigame load`
+- `load` - switches to the standalone Blackjack screen (`MINIGAME_BLACKJACK`), starting a fresh best-of-five match with 100 stand-in gold
+
+Any other argument, or none, is rejected and nothing happens. Available in the levels, the main game and the Cyclops room. See the [Blackjack](Blackjack) page for the match rules.
