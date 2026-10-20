@@ -88,6 +88,7 @@
 
   * [Item System](Item-System)
   * [Item Dictionary](Item-Dictionary)
+  * [Player Inventory](Player-Inventory)
 </details>
 
 [Terrain](Terrain)
