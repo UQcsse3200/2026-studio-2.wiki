@@ -79,8 +79,17 @@
 </details>
 
 <details>
-  <summary>Enemies</summary>
-* [Edge Detector](https://github.com/UQcsse3200/2026-studio-2/wiki/Edge%E2%80%90Detector)
+<summary>Enemies</summary>
+
+- [Enemies Overview](Enemies)
+- [Enemy Factory](Enemy-Factory)
+- [Enemy Behaviour](Enemy-Behaviour)
+- [Enemy Attack Factory](Enemy-Attack-Factory)
+- [Enemy Delayed Attack](Enemy-Delayed-Attack)
+- [Enemy Repositioning](Enemy-Repositioning)
+- [Edge Detector](Edge-Detector)
+
+
 </details>
 
 <details>
