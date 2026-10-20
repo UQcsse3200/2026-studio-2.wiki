@@ -1,6 +1,18 @@
 # Description
 Enemies are hostile NPCs the player will encounter during each level. These enemies will deal damage to the player through either melee or ranged attacks. It uses an EnemyFactory class to create each enemy type, and enemies' stats are modified through the config value.
 
+# Enemy Types
+
+The game contains several enemy types with different combat behaviours and attack patterns.
+
+| Enemy | Description |
+|---|---|
+| Skeleton Warrior | A melee enemy that attacks the player at close range. |
+| Skeleton Archer | A ranged enemy that fires projectiles at the player. |
+| Vulture | An enemy with wandering and repositioning behaviour. |
+| Necromancer | An enemy that performs ranged attacks and summons Skeleton Warriors. |
+| Calypso | A boss enemy with multiple combat phases and attack patterns. |
+
 # Components:
 ## `EnemyFactory.java`
 The main class responsible for creating enemies
@@ -35,6 +47,11 @@ Renders a health bar for a given enemy.
 
 Uses a listener on CombatStatsComponent setHealth() to update a Pixmap / SpriteBatch illustration of a simple thin flat bar filled proportionately to the given health.
 
+## `SummonTask.java`
+Handles the Necromancer's Skeleton Warrior summoning behaviour.
+
+Checks eight surrounding spawn positions and selects the first position that is not occupied by a nearby enemy. If no suitable position is available, the summon is skipped to prevent overlapping enemies.
+
 
 # UML Diagram
 TBD
@@ -43,8 +60,8 @@ TBD
 * JUnit Test DelayedAttackTaskTest.java 
 * JUnit Test EnemyDeathComponentTest.java
 * Visual test to ensure that the enemy behaves as written in configs; archer enemy fires projectiles and takes damage when attacked by player
-
-
+* JUnit Test `SummonTaskTest.java` — tests Necromancer summoning behaviour and verifies that three consecutive Skeleton Warrior summons do not overlap.
+* Verified using `./gradlew :core:test` and `./gradlew spotlessJavaCheck`.
 
 
 
