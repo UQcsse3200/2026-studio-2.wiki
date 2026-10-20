@@ -1,243 +1,189 @@
 ## Introduction
 
-**Blackjack** is a minigame where the player places a bet using their inventory gold, draws
-cards, and tries to finish with a hand value closer to 21 than the dealer without going over.
-It can be played as a standalone screen from the minigame select menu or as an overlay inside
-the main game via the shop.
+**Blackjack** is the minigame where Odysseus plays against the enchantress Circe. It is a **best-of-five match**: each round costs a fixed **1 gold**, and the first side to win **3 rounds** wins the match. Draws don't count towards the score. If the player can no longer afford the next round, they lose the match. After a loss, the match can be restarted with the player's gold refilled to **10**.
+
+In the story, Blackjack takes place after Cutscene 4, and winning leads to Cutscene 5 and then Level 3 (see [#305](https://github.com/UQcsse3200/2026-studio-2/issues/305)). Until that hand-off is wired up, Blackjack opens as a standalone screen from the debug terminal.
 
 ## Key Components
 
-* **Blackjack Logic** — Owns the deck, hands, balance, betting, and round resolution: `Blackjack`.
-* **Card** — A card value made from a suit and rank: `Blackjack.Card`.
-* **Blackjack Config** — Lists the card, button, background, sound, and reward assets: `BlackjackConfig`.
-* **Blackjack Display** — Builds the card table, controls, result popup overlay, deal animations, sound effects, and gold settlement: `BlackjackDisplay`, extends `UIComponent`.
-* **Blackjack Actions** — Returns the player to the minigame select menu: `BlackjackActions`, extends `Component`.
-* **Blackjack Screen** — Loads the standalone minigame assets, plays background music, and builds its UI entity: `BlackjackScreen`, extends `MinigameScreen`.
-* **Blackjack Overlay** — Shows Blackjack over the paused game with music, a blurred backdrop, and overlay input blocking: `BlackjackOverlay`.
-* **Overlay Actions** — Closes the overlay rather than changing screen: `BlackjackOverlayActions`, extends `Component`.
-* **Blurred Backdrop** — Draws the blurred, tinted snapshot behind the overlay: `BlurredBackdropDisplay`, extends `UIComponent`.
-* **Screen Blur** — Captures and downscales the frame the overlay opened on: `ScreenBlur`.
-* **Overlay Input** — Blocks gameplay keys while allowing bet text entry and ESC to close: `MinigameOverlayInputComponent`.
-* **Overlay Manager** — Ensures only one minigame overlay is open at a time: `MinigameOverlayManager`.
-* **Terminal Command** — Launches the standalone Blackjack screen from the debug console: `BlackjackMinigameCommand`.
+* **Blackjack Logic** — Owns the deck, both hands, the gold balance, round resolution and the best-of-five match score: `Blackjack`.
+* **Card** — A card made from a suit and a rank: `Blackjack.Card`.
+* **Round Outcome** — Result of one round: `PLAYER_WIN`, `DEALER_WIN` or `PUSH`: `Blackjack.RoundOutcome`.
+* **Match Result** — State of the match: `IN_PROGRESS`, `PLAYER_WON` or `DEALER_WON`: `Blackjack.MatchResult`.
+* **Blackjack Config** — Lists the card, button, background and sound assets: `BlackjackConfig`.
+* **Blackjack Display** — Builds the card table, deal animations, result pop-up, sounds, gold settlement and the match score: `BlackjackDisplay`, extends `UIComponent`.
+* **Rules Display** — Shows the "i" button and the How to Play panel: `BlackjackRulesDisplay`, extends `UIComponent`.
+* **UI Styles** — Shared wooden image buttons and the parchment pop-up background: `BlackjackUiStyles`.
+* **Blackjack Actions** — Handles Back by switching to `MINIGAME_SELECT` (see the known issue under *Opening Blackjack*): `BlackjackActions`, extends `Component`.
+* **Blackjack Screen** — Loads the assets, plays the music and builds the UI entity: `BlackjackScreen`, extends `MinigameScreen`.
+* **Terminal Command** — Opens the Blackjack screen from the debug terminal: `BlackjackMinigameCommand`.
 
-## Game flow
-
-The player first places a bet using their inventory gold, then starts a round. The display
-deducts the bet from the player's gold immediately, syncs the balance to the game model, and
-deals two cards to each hand with sliding deal animations. The dealer's first card remains
-hidden while the player chooses to hit or stand.
+## Match flow
 
 ```text
-placeBet(amount)
-        |
- startNewRound()
-        |
-  deal two cards each (animated)
-        |
-   +----+----+
-   |         |
-  hit      stand
-   |         |
- draw     dealer draws until 17
-   |
- bust? ----+---- resolve winner
-                      |
-              settle gold + play sound
-                      |
-              show result overlay popup
+          start of match (score 0 - 0)
+                     |
+     New Round: stake 1 gold, deal 2 cards each
+                     |
+            +--------+--------+
+            |                 |
+           hit              stand
+            |                 |
+       draw a card     Circe draws until 17
+            |                 |
+          bust? -------> resolve round (win / loss / push)
+                              |
+               settle gold, update score, play sound
+                              |
+             +----------------+-----------------+
+             |                |                 |
+      player has 3 wins  Circe has 3 wins,   neither
+             |           or player can't        |
+             |           afford 1 gold          |
+             v                v                 v
+        MATCH WON        MATCH LOST        next round
+                              |
+                 Restart: score 0 - 0, gold = 10
 ```
 
-Card totals treat an ace as 11 when possible and as 1 when counting it as 11 would exceed 21.
-The player wins a resolved round by having the higher total, by making the dealer bust, or by
-getting a natural blackjack. Equal totals are pushes.
+* **Natural blackjack:** if either hand is 21 straight after the deal, the round ends immediately.
+* **Aces** count as 11, or as 1 when 11 would take the hand over 21.
+* **The gold check** runs only once a round has ended, so a match never starts lost.
+* **A win takes priority:** if the player reaches 3 wins, the match is won even if they can no longer afford another round.
 
-When a round ends, the display settles gold back to the player's inventory: a win pays back
-double the bet (net profit equal to the bet), a push refunds the original stake, and a loss
-forfeits the bet. A win also grants the configured inventory reward. A result popup overlay
-fades in showing the outcome title, message, and a button to start the next round.
+## Rules and payouts
+
+| Situation | Gold | Score |
+| --- | --- | --- |
+| Round starts | −1 (stake taken immediately) | — |
+| Player wins the round | +2 (stake back plus 1) | Player +1 |
+| Circe wins the round, or the player busts | 0 (stake lost) | Circe +1 |
+| Push (equal totals, or both have blackjack) | +1 (stake refunded) | No change |
+| Match lost, then restarted | Set to exactly 10 | Reset to 0 – 0 |
+
+The player can read these rules in game: the **"i" button** in the top-left corner opens a How to Play panel.
 
 ## UML Diagram
 
 ```mermaid
 classDiagram
     class Blackjack {
+        +WINS_NEEDED$ int = 3
+        +BET$ int = 1
+        +REFILL_GOLD$ int = 10
         -List~Card~ deck
         -List~Card~ playerHand
         -List~Card~ dealerHand
-        -Random random
         -int balance
         -int bet
-        -boolean roundInProgress
-        -boolean roundOver
-        -boolean playerWon
-        -String resultMessage
+        -RoundOutcome lastOutcome
+        -int playerWins
+        -int dealerWins
         +Blackjack(int startingBalance)
         +Blackjack(int startingBalance, Random random)
-        +getBalance() int
-        +setBalance(int balance)
-        +getBet() int
-        +placeBet(int amount)
         +startNewRound()
         +hit()
         +stand()
+        +getLastOutcome() RoundOutcome
+        +getPlayerWins() int
+        +getDealerWins() int
+        +getMatchResult() MatchResult
+        +isMatchOver() boolean
+        +resetMatch()
+        +getBalance() int
+        +setBalance(int)
         +calculateHandValue(List~Card~) int
-        +getPlayerTotal() int
-        +getDealerTotal() int
-        +getPlayerHand() List~Card~
-        +getDealerHand() List~Card~
-        +isRoundInProgress() boolean
-        +isRoundOver() boolean
-        +isPlayerWinner() boolean
-        +getResultMessage() String
+        -finishRound(RoundOutcome, String)
     }
 
-    class Card {
-        -Suit suit
-        -Rank rank
-        +Card(Suit suit, Rank rank)
-        +getSuit() Suit
-        +getRank() Rank
-        +toString() String
-    }
-
-    class Suit {
+    class RoundOutcome {
         <<enumeration>>
-        HEARTS
-        DIAMONDS
-        CLUBS
-        SPADES
+        PLAYER_WIN
+        DEALER_WIN
+        PUSH
     }
 
-    class Rank {
+    class MatchResult {
         <<enumeration>>
-        -int value
-        TWO(2)
-        THREE(3)
-        FOUR(4)
-        FIVE(5)
-        SIX(6)
-        SEVEN(7)
-        EIGHT(8)
-        NINE(9)
-        TEN(10)
-        JACK(10)
-        QUEEN(10)
-        KING(10)
-        ACE(11)
-        +getValue() int
-    }
-
-    class BlackjackConfig {
-        +TEXTURES String[]
-        +SOUNDS String[]
-        +WIN_REWARD ItemType
-        +WIN_REWARD_QUANTITY int
+        IN_PROGRESS
+        PLAYER_WON
+        DEALER_WON
     }
 
     class BlackjackDisplay {
         -Blackjack blackjack
         -InventoryComponent inventory
-        -boolean rewardGranted
-        -boolean resultSoundPlayed
-        -boolean soundEnabled
-        -Consumer~Boolean~ soundToggleCallback
-        -Runnable backCallback
-        -boolean goldSettled
-        -boolean dealInProgress
-        -boolean revealDealerCard
-        +BlackjackDisplay(Blackjack)
-        +BlackjackDisplay(Blackjack, InventoryComponent)
-        +BlackjackDisplay(Blackjack, InventoryComponent, Consumer~Boolean~)
-        +BlackjackDisplay(Blackjack, InventoryComponent, Consumer~Boolean~, Runnable)
+        -boolean rulesOpen
         +create()
-        +draw(SpriteBatch)
         +toFront()
-        +getZIndex() float
+        +dispose()
+        -tryStartRound()
+        -settleGoldIfRoundOver()
+        -restartMatch()
+    }
+
+    class BlackjackRulesDisplay {
+        +RULES_OPENED$ String
+        +RULES_CLOSED$ String
+        +TABLE_RAISED$ String
+        +MATCH_RULES$ List~String~
+        +CARD_RULES$ List~String~
+        +create()
+        +isOpen() boolean
         +dispose()
     }
 
-    class BlackjackActions {
-        -GdxGame game
-        +BlackjackActions(GdxGame)
-        +create()
+    class BlackjackUiStyles {
+        <<utility>>
+        +imageButton(String, String)$ ImageButton
+        +parchment(List~Texture~)$ NinePatchDrawable
     }
 
     class BlackjackScreen {
-        +BlackjackScreen(GdxGame)
-        +show()
-        +dispose()
         #getTextures() String[]
         #getSounds() String[]
         #createUI() Entity
     }
 
-    class BlackjackOverlay {
-        -Entity player
-        -InventoryComponent inventory
-        -MinigameOverlayManager overlayManager
-        -Entity overlay
-        -boolean openRequested
-        -boolean closing
-        +BlackjackOverlay()
-        +BlackjackOverlay(Entity player)
-        +BlackjackOverlay(Entity player, MinigameOverlayManager)
-        +request()
-        +afterRender()
-    }
-
-    class BlackjackOverlayActions {
-        -Runnable onClose
-        +BlackjackOverlayActions(Runnable onClose)
-        +create()
-    }
-
-    class BlurredBackdropDisplay {
-        -TextureRegion backdrop
-        +BlurredBackdropDisplay(TextureRegion)
-        +create()
-        +toFront()
-        +draw(SpriteBatch)
-        +dispose()
-    }
-
-    class ScreenBlur {
-        +capture()$ TextureRegion
-    }
-
-    class MinigameOverlayManager {
-        +tryOpen() boolean
-        +close()
-    }
-
-    class MinigameOverlayInputComponent {
-        +MinigameOverlayInputComponent(Runnable onClose, boolean allowTyping)
-    }
-
-    class BlackjackMinigameCommand {
-        -GdxGame game
-        +BlackjackMinigameCommand(GdxGame)
-        +action(ArrayList~String~) boolean
-    }
-
+    Blackjack --> RoundOutcome
+    Blackjack --> MatchResult
     Blackjack "1" *-- "*" Card
-    Card --> Suit
-    Card --> Rank
-    BlackjackConfig ..> Blackjack : asset paths
     BlackjackDisplay --> Blackjack
-    BlackjackDisplay --> BlackjackConfig
     BlackjackDisplay --> InventoryComponent
-    BlackjackScreen --> BlackjackDisplay
-    BlackjackScreen --> BlackjackActions
+    BlackjackDisplay ..> BlackjackUiStyles
+    BlackjackRulesDisplay ..> BlackjackUiStyles
+    BlackjackDisplay ..> BlackjackRulesDisplay : listens for rules events
     BlackjackScreen --|> MinigameScreen
-    BlackjackOverlay --> BlackjackDisplay
-    BlackjackOverlay --> BlackjackOverlayActions
-    BlackjackOverlay --> BlurredBackdropDisplay
-    BlackjackOverlay --> MinigameOverlayManager
-    BlackjackOverlay --> MinigameOverlayInputComponent
-    BlackjackOverlay ..> ScreenBlur
-    BlackjackMinigameCommand ..> GdxGame
+    BlackjackScreen --> BlackjackDisplay
+    BlackjackScreen --> BlackjackRulesDisplay
+    BlackjackScreen --> BlackjackActions
 ```
+
+## How the UI is put together
+
+`BlackjackScreen.createUI()` builds a single entity:
+
+```java
+new Entity()
+    .addComponent(inventoryComponent)
+    .addComponent(new BlackjackDisplay(blackjack, inventoryComponent, this::setSoundEnabled))
+    .addComponent(new BlackjackRulesDisplay())
+    .addComponent(new BlackjackActions(game))
+    .addComponent(new InputDecorator(stage, 10));
+```
+
+`BlackjackDisplay` and `BlackjackRulesDisplay` never reference each other. They communicate only through events on the entity they share:
+
+| Event | Fired by | Handled by | Effect |
+| --- | --- | --- | --- |
+| `blackjackRulesOpened` | `BlackjackRulesDisplay` | `BlackjackDisplay` | Disables Hit, Stand and New Round; holds back the result pop-up |
+| `blackjackRulesClosed` | `BlackjackRulesDisplay` | `BlackjackDisplay` | Restores the buttons and shows any waiting result |
+| `blackjackTableRaised` | `BlackjackDisplay` | `BlackjackRulesDisplay` | Moves the "i" button back above the table |
+| `back` | `BlackjackDisplay` | `BlackjackActions` | Switches to `MINIGAME_SELECT` (see known issue) |
+
+`blackjackTableRaised` exists because components on an entity are created in no fixed order. If the display were created second, its full-screen table would cover the "i" button. The display fires this event after building or raising its table, so the rules layer always ends up on top.
+
+> **Note:** the screen currently creates a stand-in `InventoryComponent` with 100 gold, so Blackjack can be played from the debug terminal. When the story hand-off is added, the player's real inventory will be passed in instead.
 
 ## Usage
 
@@ -245,89 +191,65 @@ classDiagram
 
 | Method | Purpose |
 | --- | --- |
-| `Blackjack(startingBalance)` | Create a game with a starting chip balance |
-| `Blackjack(startingBalance, random)` | Create a game with a deterministic RNG for testing |
-| `placeBet(amount)` | Set the bet for the next round |
-| `startNewRound()` | Deal two cards to the player and dealer |
-| `hit()` | Deal one more card to the player |
-| `stand()` | Resolve the dealer's turn and the round result |
-| `calculateHandValue(cards)` | Calculate a hand total with ace adjustment |
-| `getPlayerHand()` | Get an unmodifiable copy of the player's cards |
-| `getDealerHand()` | Get an unmodifiable copy of the dealer's cards |
-| `getPlayerTotal()` | Get the player's calculated hand value |
-| `getDealerTotal()` | Get the dealer's calculated hand value |
-| `isRoundInProgress()` | Check whether the player can hit or stand |
-| `isRoundOver()` | Check whether a result is available |
-| `isPlayerWinner()` | Check whether the player won the resolved round |
-| `getResultMessage()` | Get the latest result text |
-| `getBalance()` | Get the current chip balance |
-| `setBalance(balance)` | Synchronise the chip balance with inventory gold |
-| `getBet()` | Get the current bet amount |
+| `Blackjack(startingBalance)` | Create a game with the player's current gold |
+| `Blackjack(startingBalance, random)` | Create a game with a seeded RNG, for tests |
+| `startNewRound()` | Deal two cards each; throws if a round is running, the match is over, or the balance is below the bet |
+| `hit()` / `stand()` | Player actions during a round |
+| `getLastOutcome()` | Outcome of the round that just ended, or `null` while one is in progress |
+| `getPlayerWins()` / `getDealerWins()` | Current match score |
+| `getMatchResult()` / `isMatchOver()` | Whether the match has been won or lost |
+| `resetMatch()` | Clear the score and hands, and refill the balance to `REFILL_GOLD` |
+| `setBalance(gold)` | Sync the balance with the player's inventory gold |
 
-### Example usage
+### Example: play a full match
 
 ```java
-Blackjack game = new Blackjack(100);
+Blackjack game = new Blackjack(10);
 
-game.placeBet(10);
-game.startNewRound();
-
-if (game.isRoundInProgress()) {
-  if (game.getPlayerTotal() < 17) {
-    game.hit();
-  } else {
-    game.stand();
+while (!game.isMatchOver()) {
+  game.startNewRound();
+  if (!game.isRoundOver()) {
+    if (game.getPlayerTotal() < 17) {
+      game.hit();
+    }
+    if (!game.isRoundOver()) {
+      game.stand();
+    }
   }
 }
 
-if (game.isPlayerWinner()) {
-  // balance increased by the bet amount
+if (game.getMatchResult() == Blackjack.MatchResult.PLAYER_WON) {
+  // continue the story
+} else {
+  game.resetMatch(); // score 0 - 0, balance 10
 }
-
-String result = game.getResultMessage();
 ```
 
 ### Opening Blackjack
 
-**Standalone screen.** The minigame select menu launches `BlackjackScreen`, which creates a
-game with a balance of 100 and adds `BlackjackDisplay`, `BlackjackActions`, and
-`InputDecorator` to its UI entity. Background music loads, loops at 25% volume, and can be
-toggled from the in-game sound button.
+* **Debug terminal:** press `F1` and run `blackjackMinigame load`. This switches to `MINIGAME_BLACKJACK`.
+* **Story (in progress):** after Cutscene 4. See [#305](https://github.com/UQcsse3200/2026-studio-2/issues/305).
 
-**In-game overlay.** The shop's "Play Blackjack" button triggers the `"openBlackjack"` event,
-which calls `BlackjackOverlay.request()`. This pauses entity processing, and on the next
-`afterRender()` call, captures and blurs the current frame via `ScreenBlur.capture()`, loads
-the Blackjack resources and music, and registers the overlay entity with
-`BlurredBackdropDisplay`, `BlackjackDisplay` (connected to the player's real
-`InventoryComponent`), `BlackjackOverlayActions`, and `MinigameOverlayInputComponent`
-(with `allowTyping = true` so the bet text field works). Closing the overlay stops and unloads
-the music, schedules entity removal with a short delay to prevent click-through, releases the
-`MinigameOverlayManager`, and triggers `"openShop"` on the player entity to reopen the shop.
+> **Known issue:** Back switches to `MINIGAME_SELECT`, but the minigame select screen has been removed, so `GdxGame.createScreen()` returns `null` and the game is left on an empty screen. Back needs a new destination once the story hand-off is in place.
 
-**Debug terminal.** The command `blackjackMinigame load` switches directly to the standalone
-`MINIGAME_BLACKJACK` screen.
+> The old in-level route through the shop was removed in Sprint 4 ([#310](https://github.com/UQcsse3200/2026-studio-2/issues/310)). `BlackjackOverlay` and `BlackjackOverlayActions` are still created by the level screens, but nothing fires `openBlackjack` any more, so the overlay can't be opened.
 
-## Rules and rewards
+## Display features
 
-* Bets must be greater than zero and cannot exceed the current balance.
-* A round must have a valid bet before it can start.
-* Gold is deducted from the player's inventory when the bet is placed, not when the round ends.
-* A player bust immediately loses the bet.
-* A dealer bust awards the bet to the player (pays back double the deducted gold).
-* A push refunds the original stake to the player's inventory.
-* A player win awards the configured inventory reward once per round.
-* Natural blackjacks are resolved immediately after the initial deal.
-* Blackjack pays even money (1:1), not 3:2.
-* The dealer draws until their total is at least 17, including soft 17.
-* A push changes neither the net balance nor the winner state.
-* The deck is reshuffled at the start of every round.
-
-The configured reward is one `ItemType.STANDARD_ARROW`:
-
-```java
-public static final ItemType WIN_REWARD = ItemType.STANDARD_ARROW;
-public static final int WIN_REWARD_QUANTITY = 1;
-```
+* **Deal animation:** cards slide from the deck in the order player → Circe → player → Circe. Each card takes 0.3 s, with a 0.15 s gap between cards.
+* **Hole card:** Circe's first card stays face down until the player stands.
+* **Card sizing:** cards shrink so that a hand never exceeds 700 px wide.
+* **Status line:** shows `GOLD`, `STAKE 1` and `SCORE player - Circe`.
+* **Result pop-up:** a parchment pop-up after each round shows the result and the score.
+  * When the match ends, the title changes to "YOU WIN THE MATCH!" or "YOU LOSE THE MATCH!".
+  * After a lost match, its button restarts the match.
+* **How to Play:** the "i" button opens the rules on the same parchment, split into *The Match* and *The Cards*.
+  * While it's open, the table buttons are disabled.
+  * A round result is held back until the rules close.
+* **Button states:**
+  * Hit and Stand are only active during a round.
+  * New Round is disabled during a round, during deal animations, after the match is over, and while the rules are open.
+* **Sound:** deal, win and lose effects, plus a SOUND button that also mutes the music.
 
 ## Assets
 
@@ -335,109 +257,37 @@ public static final int WIN_REWARD_QUANTITY = 1;
 | --- | --- | --- |
 | Card faces | `images/minigames/blackjack/{rank}_{suit}.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/blackjack/ace_spades.png" width="80"> |
 | Card back | `images/minigames/blackjack/card_back.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/blackjack/card_back.png" width="80"> |
-| Background | `images/minigames/blackjack/god_of_wind_background.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/minigames/blackjack/god_of_wind_background.png" width="160"> |
+| Table background | `images/minigames/blackjack/blackjack_table_background.png` | |
+| Info button | `images/Buttons/info_{up,down}_btn.png` | |
+| Controls | `images/Buttons/{back,hit,stand,newRound}_{up,down}_btn.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/Buttons/hit_up_btn.png" width="160"> |
 | Background music | `sounds/minigames/blackjack/blackjack-bgm.mp3` | |
-| Card deal sound | `sounds/minigames/blackjack/card-deal.mp3` | |
-| Win sound | `sounds/minigames/blackjack/win.mp3` | |
-| Lose sound | `sounds/minigames/blackjack/lose.mp3` | |
-| Controls | `images/Buttons/{back,hit,stand,newRound}_{up,down}_btn.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/Buttons/back_up_btn.png" width="160"> |
+| Sound effects | `sounds/minigames/blackjack/{card-deal,win,lose}.mp3` | |
 
-`BlackjackConfig.TEXTURES` contains 62 paths: 52 card faces, the card back, eight control
-textures, and the background. The card paths are generated from every `Suit` and `Rank` value,
-so adding a card rank or suit requires no separate card list in the configuration.
-`BlackjackConfig.SOUNDS` contains 3 paths for the card deal, win, and lose sound effects.
-Background music is loaded separately by `BlackjackScreen` and `BlackjackOverlay`.
+`BlackjackConfig.TEXTURES` lists 64 paths:
+- the 52 card faces, generated from every `Suit` and `Rank`;
+- the card back;
+- 8 control button textures;
+- 2 info button textures;
+- the table background.
 
-## Display features
+`BlackjackConfig.SOUNDS` lists the 3 sound effects. The music is loaded separately by the screen.
 
-`BlackjackDisplay` manages the full Scene2D UI layout including:
-
-* **Card dealing animation** — Cards slide from the deck stack to their table position with a
-  fade-in effect. The initial deal animates four cards in sequence (player → dealer → player →
-  dealer) with `0.3s` duration and `0.15s` gap between cards.
-* **Dealer hole card** — The dealer's first card renders as the card back while the round is in
-  progress. It is revealed with a fade-in animation after the player stands.
-* **Responsive card sizing** — Hands with many cards scale down so the total width does not
-  exceed 700 pixels.
-* **Result popup overlay** — A parchment-style modal with procedurally generated NinePatch
-  background fades in after the deal animations complete. It shows "YOU WIN!", "YOU LOSE!", or
-  "PUSH!" with the result message and a "New Round" button.
-* **Bet validation** — The bet text field only accepts digits. Validation messages cover empty
-  input, zero bets, bets exceeding the player's gold, zero gold state, and missing inventory.
-* **Sound effects** — Card deal sounds play during animations. Win or lose sounds play once
-  when the round resolves. A toggle button mutes/unmutes all sounds including background music.
-* **Gold display** — Shows current gold and active bet, sourced from the player's
-  `InventoryComponent` when available or from the standalone balance.
-* **Button state management** — Hit and Stand buttons are disabled when no round is active,
-  during deal animations, or after the round ends. New Round is disabled while a round is in
-  progress.
+`BlackjackConfig.WIN_REWARD` (one standard arrow) is still defined, but the story-mode display doesn't grant it.
 
 ## Testing
 
-### `BlackjackTest` — 18 tests
+70 tests cover Blackjack:
 
-Covers the pure game logic without a rendering context:
+| Test class | Tests | Covers |
+| --- | --- | --- |
+| `BlackjackTest` | 23 | Hand values and aces; natural, dealer and bust outcomes; each `RoundOutcome` updating score and gold; match ending at 3 wins; losing by running out of gold; `resetMatch()`; illegal state changes |
+| `BlackjackDisplayTest` | 13 | UI creation; fixed stake; settling gold by round outcome; no round without inventory or gold; New Round blocked after the match; refill to 10 on restart |
+| `BlackjackRulesDisplayTest` | 9 | Opening and closing from the buttons; events fired once; rules text shown; buttons locked while open; "i" button kept above the table; text kept inside the parchment; cleanup on dispose |
+| `BlackjackOverlayTest` | 8 | Legacy overlay: requesting pauses the game, only one minigame overlay at a time, music toggle |
+| `BlackjackScreenTest` | 7 | Requests the configured textures and sounds, builds the UI entity, music toggle, unloads everything on dispose |
+| `BlackjackConfigTest` | 5 | All 64 textures and 3 sounds exist on disk; every card has a sprite |
+| `BlackjackOverlayActionsTest` | 2 | `back` closes the overlay |
+| `BlackjackMinigameCommandTest` | 2 | `blackjackMinigame load` opens the screen; bad arguments are rejected |
+| `BlackjackActionsTest` | 1 | `back` requests `MINIGAME_SELECT` |
 
-* Rejects negative starting balance
-* Card accessor methods and `toString()` formatting
-* Invalid bet values and illegal state transitions
-* Rejects actions after a round ends
-* Score calculation with multiple aces and empty hands
-* Natural blackjack outcomes (player win, dealer win, push)
-* Dealer outcome branches (dealer bust, player win, dealer win, push)
-* Player bust settling as a loss
-* Initial state verification
-* Two-card dealing for a new round
-* Player hit adding a card and bust detection
-* Dealer drawing until at least 17
-* Ace scoring including soft totals
-* Winner state matching the resolved result over 100 seeded rounds
-* Winner state reset between rounds
-* `setBalance()` updates and rejects negative values
-* Bet validation against resynchronised balance
-
-### `BlackjackDisplayTest` — 13 tests
-
-Guards the Scene2D UI lifecycle and bet validation:
-
-* UI table creation and bet field initialisation
-* Player gold display from inventory
-* Zero gold state handling
-* Hidden result overlay at startup
-* Construction without inventory
-* Drawing delegation to stage
-* Z-index renders above normal UI
-* Rejected bet when inventory is unavailable
-* Rejected bet when player has zero gold
-* Rejected empty bet
-* Rejected zero bet
-* Rejected bet greater than player gold
-* Gold deduction for a valid bet
-
-### `BlackjackConfigTest` — 5 tests
-
-Guards the resource contract:
-
-* All 62 configured textures exist on disk
-* Every suit/rank combination has a card sprite
-* Shared card back and button textures are present
-* All 3 sound files exist on disk
-* The configured inventory reward can be added
-
-### `BlackjackActionsTest` — 1 test
-
-* The `"back"` event navigates to `MINIGAME_SELECT`
-
-### `BlackjackOverlayActionsTest` — 2 tests
-
-Covers the overlay close path:
-
-* The `"back"` event runs the close callback
-* Nothing runs before the event is triggered
-
-### `BlackjackMinigameCommandTest` — 2 tests
-
-Covers the debug terminal command:
-
-* `blackjackMinigame load` switches to `MINIGAME_BLACKJACK`
-* Invalid arguments are rejected
+Tests that need particular hands pass a seeded `Random` to `Blackjack`, so the results are deterministic.
