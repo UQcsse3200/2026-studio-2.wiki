@@ -36,6 +36,14 @@ It stores static information including:
 
 `ItemType` also identifies whether an item is an arrow through `isArrow()` and converts inventory arrow types to combat arrow types through `toArrowType()`.
 
+Internally, item attributes are grouped into three private records:
+
+- `ItemStats`: damage, range, cooldown, healing amount, and ammo consumption.
+- `TimedEffect`: an effect's magnitude and duration.
+- `StatusEffects`: burn, slow, speed, and poison effect settings.
+
+This grouping reduces constructor parameters while preserving the existing public getters and item behaviour.
+
 #### `Item`
 
 The abstract base class for all inventory items. It stores:
