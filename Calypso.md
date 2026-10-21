@@ -230,27 +230,367 @@ For Calypso, the timed attack uses:
 
 The attack interval affects AI task eligibility, while the parent class handles the actual attack creation and timing.
 
-
-
 ## Teleportation
 
-Calypso receives an `EnemyTeleportComponent`:
+### `EnemyTeleportComponent.java`
+
+Calypso uses `EnemyTeleportComponent` to teleport between predetermined locations during combat.
+
+The component supports three teleportation triggers:
+
+1. **Taking damage:** Schedules a teleport after a configurable delay.
+2. **Dealing damage:** Teleports immediately when the `hitPlayer` event is triggered.
+3. **Periodic teleportation:** Teleports when the configured interval has elapsed.
+
+### Teleportation Configuration
+
+`EnemyFactory.createCalypso()` registers the component using:
 
 ```java
-new EnemyTeleportComponent(tpPositions, 500L, 10000L)
+calypso.addComponent(
+    new EnemyTeleportComponent(tpPositions, 500L, 10000L));
 ```
 
-The component receives a list of teleport positions and two timing parameters.
+| Parameter | Value | Description |
+|---|---|---|
+| `tpPositions` | List of positions | Available teleport destinations |
+| `damagedTpDelay` | 500 ms | Delay after taking damage |
+| `tpFreq` | 10000 ms | Periodic teleport interval |
 
-The precise teleportation conditions and timing behaviour will be documented after reviewing the component implementation.
+### Event Listeners
+
+The component registers two event listeners when it is created.
+
+```java
+@Override
+public void create() {
+  entity.getEvents().addListener("hitPlayer", this::teleport);
+  entity.getEvents().addListener("updateHealth", this::damagedTeleport);
+
+  nextTpTime = ServiceLocator.getTimeSource().getTime() + tpFreq;
+  prevHealth =
+      entity.getComponent(CombatStatsComponent.class).getHealth();
+}
+```
+
+The `hitPlayer` event triggers immediate teleportation.
+
+The `updateHealth` event invokes `damagedTeleport()`, which checks whether the boss has lost health.
+
+### Teleportation After Taking Damage
+
+```java
+private void damagedTeleport(int health) {
+  if (health >= prevHealth) {
+    return;
+  }
+
+  prevHealth = health;
+
+  long currentTime = ServiceLocator.getTimeSource().getTime();
+  damagedTpTime = currentTime + damagedTpDelay;
+}
+```
+
+When Calypso's health decreases, a teleport is scheduled after the configured delay of 500 milliseconds.
+
+Health increases or unchanged health values do not schedule a teleport.
+
+### Periodic Teleportation
+
+The `update()` method checks whether a delayed or periodic teleport should occur.
+
+```java
+@Override
+public void update() {
+  long currentTime = ServiceLocator.getTimeSource().getTime();
+
+  if ((damagedTpTime >= 0) && (currentTime >= damagedTpTime)) {
+    damagedTpTime = -1;
+    teleport();
+    nextTpTime = currentTime + tpFreq;
+    return;
+  }
+
+  if (currentTime >= nextTpTime) {
+    teleport();
+    nextTpTime = currentTime + tpFreq;
+  }
+}
+```
+
+A scheduled damage-triggered teleport takes priority over a periodic teleport.
+
+After either of these teleports, the next periodic teleport is scheduled using the configured interval.
+
+### Teleport Destination Selection
+
+Calypso selects a random destination from the predefined teleport positions.
+
+```java
+private void teleport() {
+  if (tpPositions.isEmpty()) {
+    return;
+  }
+
+  List<Vector2> availableTpPositions =
+      tpPositions.stream()
+          .filter(pos -> !pos.equals(currentTpPosition))
+          .toList();
+
+  currentTpPosition =
+      availableTpPositions.get(random.nextInt(availableTpPositions.size()));
+
+  entity.setPosition(currentTpPosition);
+}
+```
+
+The method:
+
+1. Checks whether teleport positions have been configured.
+2. Excludes the previously selected teleport position.
+3. Randomly selects one of the remaining positions.
+4. Moves Calypso to the selected position using `setPosition()`.
+
+This helps vary Calypso's position during the boss fight.
+
+### Known Limitations
+
+- The teleport method does not check whether a destination is occupied by another entity.
+- If only one teleport position is configured and it matches the current teleport destination, the available-position list becomes empty, which can cause an exception.
+- The code contains a placeholder comment for a teleport animation, but does not implement that animation in this method.
+
 
 ## Boss Health Bar
 
-Calypso uses `BossHealthRenderComponent` to display its boss health bar.
+
+## Boss Health Bar
+
+### `BossHealthRenderComponent.java`
+
+Calypso uses `BossHealthRenderComponent` to display a large health bar during the boss fight.
+
+The component extends `RenderComponent` and uses LibGDX's `SpriteBatch`, `Pixmap`, and `Texture` classes to render the health bar.
+
+Unlike the smaller health bars used by regular enemies, the boss health bar is positioned relative to the game camera.
+
+### Component Registration
+
+The health bar is attached to Calypso in `EnemyFactory.createCalypso()`:
 
 ```java
 calypso.addComponent(new BossHealthRenderComponent(camera));
 ```
+
+The camera is passed to the component so the health bar can be positioned relative to the player's view.
+
+### Health Initialization
+
+When the component is created, it retrieves Calypso's current and maximum health from `CombatStatsComponent`.
+
+```java
+@Override
+public void create() {
+  super.create();
+
+  CombatStatsComponent stats = entity.getComponent(CombatStatsComponent.class);
+
+  spawnHp = stats.getMaxHealth();
+  hp = stats.getHealth();
+
+  entity.getEvents().addListener("updateHealth", this::onHealthUpdate);
+
+  Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+  pixmap.setColor(Color.WHITE);
+  pixmap.fill();
+
+  barTexture = new Texture(pixmap);
+  pixmap.dispose();
+}
+```
+
+The component stores:
+
+- `spawnHp` — Maximum health used to calculate the bar's fill percentage.
+- `hp` — Current health displayed by the bar.
+- `barTexture` — A white texture that is tinted when rendering the bar.
+
+The component also registers an `updateHealth` event listener.
+
+### Updating the Health Bar
+
+Whenever Calypso's health changes, the `updateHealth` event updates the stored health value.
+
+```java
+private void onHealthUpdate(int newHp) {
+  hp = newHp;
+}
+```
+
+The updated value is used during the next rendering operation to calculate the health bar's fill percentage.
+
+### Health Percentage Calculation
+
+The amount of red displayed in the health bar depends on the ratio between Calypso's current health and maximum health.
+
+```java
+float healthPercent = (float) hp / spawnHp;
+
+batch.setColor(Color.RED);
+batch.draw(
+    barTexture,
+    barX,
+    barY,
+    healthBarWidth * healthPercent,
+    healthBarHeight);
+```
+
+The health percentage is calculated using:
+
+`healthPercent = currentHealth / maximumHealth`
+
+For example:
+
+| Current HP | Maximum HP | Health Bar Fill |
+|---|---|---|
+| 100 | 100 | 100% |
+| 75 | 100 | 75% |
+| 50 | 100 | 50% |
+| 25 | 100 | 25% |
+| 0 | 100 | 0% |
+
+These values are illustrative; Calypso's actual maximum health comes from its configuration.
+
+### Health Bar Positioning
+
+The health bar is positioned relative to the camera:
+
+```java
+OrthographicCamera worldCamera = (OrthographicCamera) camera.getCamera();
+
+float barX = worldCamera.position.x - healthBarWidth / 2f;
+float barY = worldCamera.position.y + 5.5f;
+```
+
+The horizontal position centres the bar relative to the camera.
+
+The vertical position places it 5.5 game units above the camera's centre.
+
+### Health Bar Appearance
+
+The health bar consists of three layers:
+
+1. **Black border** — Outlines the health bar.
+2. **Dark grey background** — Represents missing health.
+3. **Red foreground** — Represents remaining health.
+
+The dimensions are defined by:
+
+```java
+private static final float BORDER_WIDTH = 0.03f;
+private static final float healthBarWidth = 12f;
+private static final float healthBarHeight = 0.25f;
+```
+
+The component also saves and restores the previous `SpriteBatch` colour to avoid affecting subsequent rendering operations.
+
+### Resource Cleanup
+
+The component disposes of its texture when it is no longer needed.
+
+```java
+@Override
+public void dispose() {
+  if (barTexture != null) {
+    barTexture.dispose();
+  }
+
+  super.dispose();
+}
+```
+
+This releases the texture resource and calls the parent component's cleanup method.
+
+### Known Limitations
+
+- The health percentage is not explicitly clamped between 0 and 1.
+- The calculation assumes `spawnHp` is greater than zero.
+- The health bar uses a fixed size and camera-relative offset rather than dynamically adapting to different screen layouts.
+
+
+## Projectile Attack
+
+### `ProjectileFact.java`
+
+Calypso has a dedicated projectile creation method called `createCalypsoProjectile()`.
+
+The method is documented in the source code as creating a projectile for the first phase of the boss fight.
+
+### Projectile Movement
+
+```java
+PhysicsMovementComponent movement =
+    new PhysicsMovementComponent(new Vector2(speed, speed));
+
+movement.setTarget(targetPosition);
+```
+
+The projectile uses `PhysicsMovementComponent` to move towards a specified target position.
+
+Its movement speed is configured using the `speed` parameter.
+
+### Projectile Entity Creation
+
+```java
+Entity projectile =
+    new Entity()
+        .addComponent(new PhysicsComponent())
+        .addComponent(movement)
+        .addComponent(new HitboxComponent().setLayer(PhysicsLayer.NPC))
+        .addComponent(new CombatStatsComponent(1, damage))
+        .addComponent(new ProjectileAttackComponent(PhysicsLayer.PLAYER))
+        .addComponent(new ProjectileComponent(lifetime))
+        .addComponent(new ColliderComponent());
+```
+
+The projectile combines physics, movement, collision, damage, and lifetime components.
+
+`ProjectileAttackComponent` is configured to interact with the player physics layer.
+
+`ProjectileComponent` manages the projectile's configured lifetime.
+
+### Projectile Appearance
+
+```java
+.addComponent(
+    new TextureRenderComponent(
+        "images/projectiles/necromancer_projectile.png"))
+.addComponent(
+    new PointLightComponent(
+        ServiceLocator.getLightingService().getEngine().getRayHandler(),
+        LightingDefaults.RAYS,
+        new Color(0.4f, 0f, 0.65f, 1f),
+        LightingDefaults.DIST));
+```
+
+The projectile currently uses the Necromancer projectile texture as a temporary asset.
+
+A purple point light is attached to provide a visual effect.
+
+### Projectile Scaling and Collision
+
+```java
+projectile.getComponent(TextureRenderComponent.class).scaleEntity();
+projectile.setScale(projectile.getScale().scl(0.8f));
+PhysicsUtils.setScaledCollider(projectile, 0.3f, 0.3f);
+```
+
+The projectile is scaled to 80% of its previous size, and its physics collider is adjusted using `PhysicsUtils`.
+
+### Combat Phase Status
+
+Although the factory method describes this projectile as belonging to the first phase of the boss fight, the phase-transition logic has not yet been identified in the examined source code.
+
 
 ## Combat Phases
 
