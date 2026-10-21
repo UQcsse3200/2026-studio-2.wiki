@@ -115,6 +115,16 @@ Provides wandering movement using the enemy's configured wander range and wait t
 
 The task is included in the shared enemy AI configuration for applicable enemy types.
 
+## 'EnemyTeleportComponent.java'
+This is the teleport ability for Calypso. 
+
+It takes in a hard-coded set of coordinates in a level and repositions her randomly to those coordinates.
+
+## 'BossPhaseComponent.java'
+Component for changing Calypso's boss phase upon reaching <= Max HP. 
+
+After phase change, Calypso will gain the TimerAttack and Summon abilities
+
 # UML Diagram
 
 TBD
