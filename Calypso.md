@@ -587,6 +587,100 @@ PhysicsUtils.setScaledCollider(projectile, 0.3f, 0.3f);
 
 The projectile is scaled to 80% of its previous size, and its physics collider is adjusted using `PhysicsUtils`.
 
+
+### Projectile Firing — `RangedAttackTask.java`
+
+`RangedAttackTask` handles the firing process for ranged enemies, including attacks configured with the `"calypso"` attack type.
+
+#### Attack Priority and Cooldown
+
+The task checks whether the target is within attack range and whether the configured cooldown has elapsed.
+
+```java
+@Override
+public int getPriority() {
+  float distance = owner.getEntity().getPosition().dst(target.getPosition());
+  currentTime = ServiceLocator.getTimeSource().getTime();
+
+  if (distance <= attackRange && currentTime - lastAttackTime >= cooldown * 1000) {
+    return priority;
+  }
+
+  return -1;
+}
+```
+
+If both conditions are satisfied, the task returns its configured priority. Otherwise, it returns `-1`.
+
+When the task updates, it fires a projectile and records the attack time.
+
+```java
+@Override
+public void update() {
+  fireProjectile();
+  lastAttackTime = ServiceLocator.getTimeSource().getTime();
+}
+```
+
+#### Projectile Spawn Position
+
+The projectile spawns slightly towards the player and below the enemy's centre.
+
+```java
+Vector2 enemyCenter = enemy.getCenterPosition();
+Vector2 targetCenter = target.getCenterPosition();
+
+float facingDirection = targetCenter.x >= enemyCenter.x ? 1f : -1f;
+
+Vector2 spawnCenter =
+    enemyCenter.cpy().add(0.8f * facingDirection, -0.15f);
+```
+
+The horizontal offset depends on whether the player is to the left or right of the enemy.
+
+#### Selecting the Calypso Projectile
+
+The task selects the projectile factory method based on the configured attack type.
+
+```java
+if (attackType.equals("calypso")) {
+  projectile =
+      ProjectileFact.createCalypsoProjectile(
+          targetCenter, damage, projectileSpeed, projectileLifetime);
+}
+```
+
+When the attack type is `"calypso"`, the task creates a projectile using `ProjectileFact.createCalypsoProjectile()`.
+
+#### Projectile Position and Rotation
+
+```java
+Vector2 projectilePosition =
+    spawnCenter.cpy().sub(projectile.getScale().cpy().scl(0.5f));
+
+projectile.setPosition(projectilePosition);
+
+Vector2 direction = targetCenter.cpy().sub(spawnCenter);
+float angle = direction.angleDeg();
+
+projectile.getComponent(TextureRenderComponent.class).setRotation(angle);
+```
+
+The projectile's position is adjusted to centre it at the calculated spawn point.
+
+Its texture is then rotated towards the player's position at the time of firing.
+
+#### Registering the Projectile
+
+```java
+ServiceLocator.getEntityService().register(projectile);
+```
+
+The projectile is registered with `EntityService` after its position and rotation have been configured.
+
+This completes the projectile creation and firing process.
+
+
 ### Combat Phase Status
 
 Although the factory method describes this projectile as belonging to the first phase of the boss fight, the phase-transition logic has not yet been identified in the examined source code.
