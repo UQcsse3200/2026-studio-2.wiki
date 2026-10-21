@@ -51,7 +51,7 @@ Allows enemies to perform ranged attacks by firing projectiles at the player.
 
 Allows an enemy to perform a melee attack with a given delay.
 
-See [Enemy Delayed Attack](../Enemy-Delayed-Attack).
+See [Enemy Delayed Attack](https://github.com/UQcsse3200/2026-studio-2/wiki/Enemy-Delayed-Attack).
 
 ## `EnemyDeathComponent.java`
 
