@@ -23,6 +23,7 @@ The settings menu is accessible in one of two ways - either as its own screen vi
 - `VSync` toggles vertical synchronisation, synchronising the graphics card's frame rate with the monitor's refresh rate to reduce screen tearing.
 - `Volume` scales the game's volume, including background music and sound effects.
 - `Resolution` changes the game's windowed resolution.
+
 The menu also contains the following buttons.
 - `Apply` saves and applies the currently selected settings
 - `Exit` returns to the `MainMenuScreen` if settings was accessed from there or closes the overlay if the menu was accessed from the pause menu.
