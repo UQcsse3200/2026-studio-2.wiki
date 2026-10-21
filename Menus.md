@@ -9,12 +9,14 @@ The main menu is implemented as its own screen, and allows the player to navigat
 - `Exit Game` closes the game window and terminates the game process.
 
 # Pause Menu
-The pause menu is accessible from the `MainGameScreen` via the `ESC` key. While the pause menu is displayed, the game is paused, preventing all entities from moving or otherwise updating (see Entities/Pausing Entities for more information). The menu has four buttons:
+The pause menu is accessible from the `MainGameScreen`, and from the Cyclops and Blackjack screens, via the `ESC` key. While the pause menu is displayed, the game is paused, preventing all entities from moving or otherwise updating (see Entities/Pausing Entities for more information). The menu has four buttons:
 
 - `Continue` closes the menu and unpauses the game (this can also be done by pressing the `ESC` key a second time).
 - `Settings` opens the `SettingsMenuDisplayInGame`, which allows the settings menu to be accessed without switching screens (which would result in the game state not being preserved).
 - `Controls` displays a graphic allowing the user to view the game's keybinds.
 - `Exit` returns the player to the `MainMenuScreen`.
+
+The pause menu is also used by the minigame screens. The Cyclops minigame opens it with `Esc` (it has no pause button), hides the `Controls` button and shows the cave background behind Settings. The Blackjack screen opens it with `Esc` or its Pause button. While the menu is open in the Cyclops minigame, the looping snoring and walking sounds are paused and then carried on when the menu closes.
 
 # Settings Menu
 The settings menu is accessible in one of two ways - either as its own screen via the `MainMenuScreen`, or as an overlay from the `MainGameScreen`. In either case, the layout and visuals of the menu are identical. The setting menu allows the player to modify the following game settings:
