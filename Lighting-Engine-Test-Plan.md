@@ -109,7 +109,7 @@ The lighting system should pass when:
 - performance remains acceptable in active scenes
 
 ## Known risks / what to watch for
--# Most issues have been resolved, these are still here in case something happens
+**_Most issues have been resolved, these are still here in case something happens_**
 - `RayHandler` creation without a valid world or camera
 - disposing lights before the screen unloads
 - incorrect contact filter values causing lights to pass through or block unexpectedly
