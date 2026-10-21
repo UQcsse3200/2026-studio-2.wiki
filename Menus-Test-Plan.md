@@ -24,8 +24,7 @@ HUD (health bar + hotbar), Backpack, and the Game End screen.
 | PM-1 | From the main menu, click "Play" and click through any cutscenes. Once in the game, press the ESC key.| The game pauses (player and enemies stop moving), and a menu appears with "Resume", "Settings", "Controls" and **Exit** buttons, with the game behind the menu being blurred. |
 | PM-2 | Click "Resume" | The menu closes and gameplay resumes as normal, with player and enemies being able to move. |
 | PM-3 | Repeat steps 1 & 2, but close the menu using ESC instead of clicking "Resume". | Gameplay pauses as in step PM-1 when ESC is pressed for the first time, and then resumes as in step PM- 2 when ESC is pressed again|
-| PM-4 | Re-open the pause menu, click **
-Controls**. | A graphic showing the control scheme appears, with a Back button. |
+| PM-4 | Re-open the pause menu, click **Controls**. | A graphic showing the control scheme appears, with a Back button. |
 | PM-5 | Click **Back** on the controls graphic. | Returns to the normal pause menu (Resume/Settings/Controls/Exit), still paused/blurred. |
 | PM-6 | Click **Settings** from pause. | Settings screen opens; exiting it returns to the paused game (not the main menu). |
 | PM-7 | Click **Exit** from pause. | Returns to the main menu. |
