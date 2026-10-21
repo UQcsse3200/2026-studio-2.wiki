@@ -24,9 +24,9 @@ The settings menu is accessible in one of two ways - either as its own screen vi
 - `Volume` scales the game's volume, including background music and sound effects.
 - `Resolution` changes the game's windowed resolution.
 
-The menu also contains the following buttons.
+The menu also contains the following buttons:
 - `Apply` saves and applies the currently selected settings
 - `Exit` returns to the `MainMenuScreen` if settings was accessed from there or closes the overlay if the menu was accessed from the pause menu.
 
 # Save/Load Menu
-The save/load menu is accessible from the `MainMenuScreen` via the `Continue` button, or via the `Play` button if save data already exists. The menu allows the player to return to one of three saved game states. Clicking on one of the three save buttons will load that save, while clicking the corresponding X icon will delete that save (after a confirmation prompt). Only three save files can be saved at a time - once all three slots are full, the player can only continue from an existing save or delete one of their saves to start a new game.
+The save/load menu is accessible from the `MainMenuScreen` via the `Continue` button, or via the `Play` button if save data already exists. The menu allows the player to return to one of three saved game states. Clicking on one of the three save buttons will load that save, while clicking the corresponding X icon will delete that save (after a confirmation prompt). Only three save files can be saved at a time - once all three slots are full, the player can only continue from an existing save or delete one of their saves to start a new game. The `Back` button returns the player to the `MainMenuScreen`.
