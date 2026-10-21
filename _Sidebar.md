@@ -82,13 +82,15 @@
   <summary>Enemies</summary>
 
   * [Enemies Main](Enemies)
-  * Enemy Pages:
+ 
+    Individual Enemy Pages:
   * [Skeleton Warrior](Skeleton-Warrior)
   * [Skeleton Archer](Skeleton-Archer)
   * [Vulture](Vulture)
   * [Necromancer](Necromancer)
   * [Calypso](Calypso)
-  * Misc Pages:
+    
+    Misc Pages:
   * [Enemy Behaviour](Enemy-Behaviour)
   * [Enemy Repositioning](Enemy-Repositioning)
   * [Edge Detector](Edge-Detector)
