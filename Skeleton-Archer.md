@@ -1,6 +1,12 @@
 
 # Skeleton Archer
 
+
+[← Back to Enemies](https://github.com/UQcsse3200/2026-studio-2/wiki/Enemies)
+
+## Description
+
+
 ## Description
 
 Skeleton Archer is the basic ranged enemy in Odysseus. It has a standard ranged arrow attack and its own ranged-type behaviour.
