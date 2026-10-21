@@ -27,6 +27,8 @@ It initialises shared components such as physics, combat statistics, collision h
 
 Specific factory methods configure individual enemy types and their animations.
 
+See [Enemy Factory](https://github.com/UQcsse3200/2026-studio-2/wiki/Enemy-Factory) for implementation details, usage examples, and supported enemy types.
+
 ## `EnemiesConfig` and `EnemyConfig`
 
 `EnemiesConfig` contains configurations for the different enemy types currently implemented in the game.
