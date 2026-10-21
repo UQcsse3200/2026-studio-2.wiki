@@ -12,7 +12,8 @@ The game contains several enemy types with different combat behaviours and attac
 | [Skeleton Archer](https://github.com/UQcsse3200/2026-studio-2/wiki/Skeleton-Archer) | A ranged enemy that fires projectiles at the player. |
 | [Vulture](https://github.com/UQcsse3200/2026-studio-2/wiki/Vulture) | An enemy with wandering and repositioning behaviour. |
 | [Necromancer](Necromancer) | An enemy that performs ranged attacks and summons Skeleton Warriors. See the dedicated page for implementation details, summoning behaviour, and testing. |
-| Calypso | A boss enemy with multiple combat phases and attack patterns. |
+| [Calypso](Calypso) | A boss enemy with melee sweep attacks, timed attacks, teleportation, and a dedicated health bar. |
+
 
 # Components:
 ## `EnemyFactory.java`
