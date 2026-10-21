@@ -1,7 +1,6 @@
+[← Back to Enemies](https://github.com/UQcsse3200/2026-studio-2/wiki/Enemies)
 
-# Necromancer
-
-## Overview
+## Description
 
 The Necromancer is an enemy that performs ranged attacks and summons Skeleton Warriors during combat.
 
