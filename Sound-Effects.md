@@ -180,3 +180,39 @@ See [Sound Effects Test Plan]
 | `hurt_player_1-4.wav` | [Character damage and other physical exertion](https://freesound.org/people/randbsoundbites/sounds/797850/) (Freesound), cut into 4 clips | randbsoundbites | CC0 |
 | `itemSwitch.wav` | [Switch Flip #1](https://freesound.org/people/IanStarGem/sounds/278205/) (Freesound), trimmed to 0.15s | IanStarGem | CC0 |
 | `rope_swing.wav` | [hamp rope creaks](https://freesound.org/people/6polnic/sounds/231438/) (Freesound), 1.5s cut | 6polnic | CC0 |
+
+
+
+
+### Sprint 4 credits
+
+| Game file(s) | Source | Author | Licence |
+|---|---|---|---|
+| `level1_ambience.ogg` | [Freesound 659004](https://freesound.org/people/Tom_Kaszuba/sounds/659004/) "Wind at ocean shore" | Tom_Kaszuba | CC0 |
+| `seagull_1–4.ogg` | Pixabay 272695 "Seagull sound effect" | u_up4clmd95a | Pixabay Content License |
+| `level2_ambience.ogg` | Pixabay 530682 "Forest sound" | dariocoiro | Pixabay Content License |
+| `level2_waterfall.ogg` | Pixabay 149379 "Waterfall in the forest" | nickype | Pixabay Content License |
+| `rain_loop.ogg` | Pixabay 562429 "Immersive ocean storm ambience" | chrysalyn | Pixabay Content License |
+| `thunder_close.ogg` | Pixabay 521194 "Thunder clap" | u_q2hb2391vb | Pixabay Content License |
+| `thunder_far.ogg` | Pixabay 191991 "Thunderstorm ambience" | Universfield | Pixabay Content License |
+| `shop_door_creak.ogg` | Pixabay 515253 "Heavy wooden creaking" | Dragon Studio | Pixabay Content License |
+| `shop_bell.ogg` | Pixabay 543932 "Shop door bell" | cartoon_music | Pixabay Content License |
+| `shop_kaching.ogg` | Pixabay 376867 "Cash register kaching" | Dragon Studio | Pixabay Content License |
+| `grapple_creak_1.ogg`, `grapple_creak_2.ogg` | Pixabay 449628, 449631 "Rope & leather tension" | oxidvideos | Pixabay Content License |
+| `grapple_attach.ogg` | Pixabay 146419 "Arrow body impact" | dennish18 | Pixabay Content License |
+| `grapple_fail.ogg` | Pixabay 234253 "Swing whoosh in room 2" | floraphonic | Pixabay Content License |
+| `checkpoint.ogg` | Pixabay 317280 "Short fire whoosh" | djartmusic | Pixabay Content License |
+| `skeleton_rattle.ogg` | Pixabay 595598 "Armored skeleton" | wowfoxz | Pixabay Content License |
+| `skeleton_death.ogg` | Pixabay 121580 "Bone crack 3" | Universfield | Pixabay Content License |
+| `vulture_death.ogg` | Pixabay 382721 "Macaw sound" | Dragon Studio | Pixabay Content License |
+| `necromancer_death.ogg` | Pixabay 378650 "Dark magic 1" | yodguard | Pixabay Content License |
+| `necromancer_summon.ogg` | Pixabay 378639 "Fire magic 5" | yodguard | Pixabay Content License |
+| `necromancer_whisper.ogg` | Pixabay 100425 "Demonic whisper" | freesound_community | Pixabay Content License |
+| `calypso_windup.ogg` | Pixabay 376889 "Whoosh cinematic" | Dragon Studio | Pixabay Content License |
+| `calypso_hit.ogg` | Pixabay 478377 "Elemental spell impact water" | Dragon Studio | Pixabay Content License |
+| `calypso_teleport.ogg` | Pixabay 244951 "Magic twinkle" | Universfield | Pixabay Content License |
+| `calypso_phase_start.ogg` | Pixabay 112906 "Ocean waves" | solarmusic | Pixabay Content License |
+| `calypso_phase2.ogg` | Pixabay 543523 "Cinematic intro whoosh with deep bass drop" | chrysalyn | Pixabay Content License |
+| `calypso_hurt.ogg`, `calypso_death.ogg` | AI-generated with ElevenLabs Sound Effects (see AI declaration) | ElevenLabs | ElevenLabs free plan: attribution given, non-commercial |
+
+All clips were trimmed, loudness-levelled and converted to OGG for the game.
