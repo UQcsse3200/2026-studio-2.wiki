@@ -44,6 +44,12 @@ Controls the cyclops minigame. Usage: `cyclopsMinigame <command>`
 
 ### blackjackMinigame
 Opens the Blackjack minigame. Usage: `blackjackMinigame load`
-- `load` - switches to the standalone Blackjack screen (`MINIGAME_BLACKJACK`), starting a fresh best-of-five match with 100 stand-in gold
+- `load` - switches to the standalone [Blackjack](https://claude.ai/chat/Blackjack) screen (`MINIGAME_BLACKJACK`), starting a fresh best-of-five match with 100 stand-in gold
 
 Any other argument, or none, is rejected and nothing happens. Available in the levels, the main game and the Cyclops room. See the [Blackjack](Blackjack) page for the match rules.
+
+### skipLevel
+Moves on to the next level (Level 1 to 2 to 3). Does nothing on the last level or while a minigame is open.
+
+### cheats
+Toggles cheat mode: zero gravity, free vertical movement and god mode.
