@@ -149,6 +149,89 @@ This configures a priority of `25`, an attack range of `100` game units, zero at
 The actual attack execution is inherited from `DelayedAttackTask`.
 
 
+#### Attack Execution — `DelayedAttackTask.java`
+
+`TimerAttackTask` inherits its attack execution behaviour from `DelayedAttackTask`.
+
+When the task starts, it records the current game time:
+
+```java
+@Override
+public void start() {
+  super.start();
+  this.attackStartTime = ServiceLocator.getTimeSource().getTime();
+}
+```
+
+The `update()` method controls when the attack is created and when the attacking state is reset.
+
+```java
+@Override
+public void update() {
+  long currentTime = ServiceLocator.getTimeSource().getTime();
+
+  if (!isAttacking && currentTime >= attackStartTime + attackDelay * 1000) {
+    createAttack();
+    isAttacking = true;
+  }
+
+  if (isAttacking
+      && currentTime >= attackStartTime + attackDelay * 1000 + attackDuration * 1000) {
+    isAttacking = false;
+    attackStartTime = currentTime;
+  }
+}
+```
+
+The attack is created after the configured delay. Once the attack duration has elapsed, the task resets `isAttacking` and updates `attackStartTime`.
+
+#### Attack Entity Creation
+
+The `createAttack()` method constructs a horizontal attack entity using `AttackFactory`.
+
+```java
+private void createAttack() {
+  Vector2 size = new Vector2(attackRange, 1);
+
+  Vector2 enemyPosition = owner.getEntity().getCenterPosition();
+  float enemyWidth = owner.getEntity().getScale().x;
+  float direction = target.getCenterPosition().sub(enemyPosition).x < 0 ? -1f : 1f;
+  float offsetX = direction * (enemyWidth + size.x) / 2;
+
+  Vector2 attackOffset = new Vector2(offsetX, 0);
+
+  attack =
+      AttackFactory.createNewAttack(
+          size, attackOffset, attackDamage, 1f, attackKnockback, owner.getEntity());
+  attack.setPosition(enemyPosition);
+  ServiceLocator.getEntityService().register(attack);
+}
+```
+
+The method:
+
+1. Creates an attack area with width equal to `attackRange` and height `1`.
+2. Determines whether the player is to the left or right of Calypso.
+3. Calculates the horizontal offset for the attack.
+4. Creates the attack entity with the configured damage and knockback.
+5. Registers the attack entity with `EntityService`.
+
+For Calypso, the timed attack uses:
+
+| Property | Value |
+|---|---|
+| Priority | 25 |
+| Attack range | 100 |
+| Attack delay | 0 seconds |
+| Attack damage | 1 |
+| Knockback | 0 |
+| Attack interval | 15 seconds |
+| Attack duration | 1 second (inherited default) |
+
+The attack interval affects AI task eligibility, while the parent class handles the actual attack creation and timing.
+
+
+
 ## Teleportation
 
 Calypso receives an `EnemyTeleportComponent`:
