@@ -1,8 +1,74 @@
-## Introduction
+<html>
+<body>
+<!--StartFragment--><html><head></head><body><h2>Introduction</h2>
+<p><strong>Blackjack</strong> is the minigame where Odysseus plays against the enchantress Circe. It is a <strong>best-of-five match</strong>: each round costs a fixed <strong>1 gold</strong>, and the first side to win <strong>3 rounds</strong> wins the match. Draws don't count towards the score. If the player can no longer afford the next round, they lose the match. If the player loses with gold left, they retry with what they have. If they run out of gold, Circe refills it to <strong>10</strong>.</p>
+<p>In the story, Blackjack takes place after Cutscene 4. Circe greets Odysseus and gives him 5 free coins, and winning the match fades to black, plays Cutscene 5 and then loads Level 3 (see <a href="https://github.com/UQcsse3200/2026-studio-2/issues/305">#305</a>). It can also be opened as a standalone screen from the debug terminal.</p>
+<h2>Key Components</h2>
+<ul>
+<li><strong>Blackjack Logic</strong> — Owns the deck, both hands, the gold balance, round resolution and the best-of-five match score: <code>Blackjack</code>.</li>
+<li><strong>Card</strong> — A card made from a suit and a rank: <code>Blackjack.Card</code>.</li>
+<li><strong>Round Outcome</strong> — Result of one round: <code>PLAYER_WIN</code>, <code>DEALER_WIN</code> or <code>PUSH</code>: <code>Blackjack.RoundOutcome</code>.</li>
+<li><strong>Match Result</strong> — State of the match: <code>IN_PROGRESS</code>, <code>PLAYER_WON</code> or <code>DEALER_WON</code>: <code>Blackjack.MatchResult</code>.</li>
+<li><strong>Blackjack Config</strong> — Lists the card, button, background and sound assets: <code>BlackjackConfig</code>.</li>
+<li><strong>Blackjack Display</strong> — Builds the card table, deal animations, result pop-up, sounds, gold settlement and the match score: <code>BlackjackDisplay</code>, extends <code>UIComponent</code>.</li>
+<li><strong>Rules Display</strong> — Shows the "i" button and the How to Play panel: <code>BlackjackRulesDisplay</code>, extends <code>UIComponent</code>.</li>
+<li><strong>UI Styles</strong> — Shared wooden image buttons and the parchment pop-up background: <code>BlackjackUiStyles</code>.</li>
+<li><strong>Blackjack Dialogue</strong> — What Circe says: the welcome gift, and the dialogue for winning, losing and running out of gold, plus the button label and what pressing it does: <code>BlackjackDialogue</code>.</li>
+<li><strong>Blackjack Actions</strong> — Handles the <code>back</code> event by returning to the main menu: <code>BlackjackActions</code>, extends <code>Component</code>.</li>
+<li><strong>Blackjack Screen</strong> — Loads the assets, plays the music and builds the UI entity: <code>BlackjackScreen</code>, extends <code>MinigameScreen</code>.</li>
+<li><strong>Terminal Command</strong> — Opens the Blackjack screen from the debug terminal: <code>BlackjackMinigameCommand</code>.</li>
+</ul>
+<h2>Match flow</h2>
+<pre><code class="language-text">          start of match (score 0 - 0)
+                     |
+     New Round: stake 1 gold, deal 2 cards each
+                     |
+            +--------+--------+
+            |                 |
+           hit              stand
+            |                 |
+       draw a card     Circe draws until 17
+            |                 |
+          bust? -------&gt; resolve round (win / loss / push)
+                              |
+               settle gold, update score, play sound
+                              |
+             +----------------+-----------------+
+             |                |                 |
+      player has 3 wins  Circe has 3 wins,   neither
+             |           or player can't        |
+             |           afford 1 gold          |
+             v                v                 v
+        MATCH WON        MATCH LOST        next round
+                              |
+        Retry: score 0 - 0 (gold kept, or refilled to 10 if out of gold)
+</code></pre>
+<ul>
+<li><strong>Natural blackjack:</strong> if either hand is 21 straight after the deal, the round ends immediately.</li>
+<li><strong>Aces</strong> count as 11, or as 1 when 11 would take the hand over 21.</li>
+<li><strong>The gold check</strong> runs only once a round has ended, so a match never starts lost.</li>
+<li><strong>A win takes priority:</strong> if the player reaches 3 wins, the match is won even if they can no longer afford another round.</li>
+</ul>
+<h2>Rules and payouts</h2>
 
-**Blackjack** is the minigame where Odysseus plays against the enchantress Circe. It is a **best-of-five match**: each round costs a fixed **1 gold**, and the first side to win **3 rounds** wins the match. Draws don't count towards the score. If the player can no longer afford the next round, they lose the match. After a loss, the match can be restarted with the player's gold refilled to **10**.
+Situation | Gold | Score
+-- | -- | --
+Round starts | −1 (stake taken immediately) | —
+Player wins the round | +2 (stake back plus 1) | Player +1
+Circe wins the round, or the player busts | 0 (stake lost) | Circe +1
+Push (equal totals, or both have blackjack) | +1 (stake refunded) | No change
+Match lost with gold left, then retried | Kept | Reset to 0 – 0
+Match lost with no gold, then refilled | Set to exactly 10 | Reset to 0 – 0
+Circe's welcome gift, accepted at the start | +5 | —
 
-In the story, Blackjack takes place after Cutscene 4, and winning leads to Cutscene 5 and then Level 3 (see [#305](https://github.com/UQcsse3200/2026-studio-2/issues/305)). Until that hand-off is wired up, Blackjack opens as a standalone screen from the debug terminal.
+
+<p>Tests that need particular hands pass a seeded <code>Random</code> to <code>Blackjack</code>, so the results are deterministic.</p></body></html><!--EndFragment-->
+</body>
+</html>## Introduction
+
+**Blackjack** is the minigame where Odysseus plays against the enchantress Circe. It is a **best-of-five match**: each round costs a fixed **1 gold**, and the first side to win **3 rounds** wins the match. Draws don't count towards the score. If the player can no longer afford the next round, they lose the match. If the player loses with gold left, they retry with what they have. If they run out of gold, Circe refills it to **10**.
+
+In the story, Blackjack takes place after Cutscene 4. Circe greets Odysseus and gives him 5 free coins, and winning the match fades to black, plays Cutscene 5 and then loads Level 3 (see [[#305](https://github.com/UQcsse3200/2026-studio-2/issues/305)](https://github.com/UQcsse3200/2026-studio-2/issues/305)). It can also be opened as a standalone screen from the debug terminal.
 
 ## Key Components
 
@@ -14,7 +80,8 @@ In the story, Blackjack takes place after Cutscene 4, and winning leads to Cutsc
 * **Blackjack Display** — Builds the card table, deal animations, result pop-up, sounds, gold settlement and the match score: `BlackjackDisplay`, extends `UIComponent`.
 * **Rules Display** — Shows the "i" button and the How to Play panel: `BlackjackRulesDisplay`, extends `UIComponent`.
 * **UI Styles** — Shared wooden image buttons and the parchment pop-up background: `BlackjackUiStyles`.
-* **Blackjack Actions** — Handles Back by switching to `MINIGAME_SELECT` (see the known issue under *Opening Blackjack*): `BlackjackActions`, extends `Component`.
+* **Blackjack Dialogue** — What Circe says: the welcome gift, and the dialogue for winning, losing and running out of gold, plus the button label and what pressing it does: `BlackjackDialogue`.
+* **Blackjack Actions** — Handles the `back` event by returning to the main menu: `BlackjackActions`, extends `Component`.
 * **Blackjack Screen** — Loads the assets, plays the music and builds the UI entity: `BlackjackScreen`, extends `MinigameScreen`.
 * **Terminal Command** — Opens the Blackjack screen from the debug terminal: `BlackjackMinigameCommand`.
 
@@ -43,7 +110,7 @@ In the story, Blackjack takes place after Cutscene 4, and winning leads to Cutsc
              v                v                 v
         MATCH WON        MATCH LOST        next round
                               |
-                 Restart: score 0 - 0, gold = 10
+        Retry: score 0 - 0 (gold kept, or refilled to 10 if out of gold)
 ```
 
 * **Natural blackjack:** if either hand is 21 straight after the deal, the round ends immediately.
@@ -59,7 +126,9 @@ In the story, Blackjack takes place after Cutscene 4, and winning leads to Cutsc
 | Player wins the round | +2 (stake back plus 1) | Player +1 |
 | Circe wins the round, or the player busts | 0 (stake lost) | Circe +1 |
 | Push (equal totals, or both have blackjack) | +1 (stake refunded) | No change |
-| Match lost, then restarted | Set to exactly 10 | Reset to 0 – 0 |
+| Match lost with gold left, then retried | Kept | Reset to 0 – 0 |
+| Match lost with no gold, then refilled | Set to exactly 10 | Reset to 0 – 0 |
+| Circe's welcome gift, accepted at the start | +5 | — |
 
 The player can read these rules in game: the **"i" button** in the top-left corner opens a How to Play panel.
 
@@ -179,11 +248,11 @@ new Entity()
 | `blackjackRulesOpened` | `BlackjackRulesDisplay` | `BlackjackDisplay` | Disables Hit, Stand and New Round; holds back the result pop-up |
 | `blackjackRulesClosed` | `BlackjackRulesDisplay` | `BlackjackDisplay` | Restores the buttons and shows any waiting result |
 | `blackjackTableRaised` | `BlackjackDisplay` | `BlackjackRulesDisplay` | Moves the "i" button back above the table |
-| `back` | `BlackjackDisplay` | `BlackjackActions` | Switches to `MINIGAME_SELECT` (see known issue) |
+| `back` | `BlackjackDisplay` | `BlackjackActions` | Switches to the main menu |
 
 `blackjackTableRaised` exists because components on an entity are created in no fixed order. If the display were created second, its full-screen table would cover the "i" button. The display fires this event after building or raising its table, so the rules layer always ends up on top.
 
-> **Note:** the screen currently creates a stand-in `InventoryComponent` with 100 gold, so Blackjack can be played from the debug terminal. When the story hand-off is added, the player's real inventory will be passed in instead.
+> **Note:** when Blackjack is opened from the debug terminal on its own, the screen uses a stand-in `InventoryComponent` with 100 gold. In the story, it uses the player's own gold, carried across the screen change, and writes it back as it changes.
 
 ## Usage
 
@@ -228,11 +297,9 @@ if (game.getMatchResult() == Blackjack.MatchResult.PLAYER_WON) {
 ### Opening Blackjack
 
 * **Debug terminal:** press `F1` and run `blackjackMinigame load`. This switches to `MINIGAME_BLACKJACK`.
-* **Story (in progress):** after Cutscene 4. See [#305](https://github.com/UQcsse3200/2026-studio-2/issues/305).
+* **Story:** after Cutscene 4 the game opens the Blackjack screen with the player's gold. Winning plays Cutscene 5, then loads Level 3. See [[#305](https://github.com/UQcsse3200/2026-studio-2/issues/305)](https://github.com/UQcsse3200/2026-studio-2/issues/305).
 
-> **Known issue:** Back switches to `MINIGAME_SELECT`, but the minigame select screen has been removed, so `GdxGame.createScreen()` returns `null` and the game is left on an empty screen. Back needs a new destination once the story hand-off is in place.
-
-> The old in-level route through the shop was removed in Sprint 4 ([#310](https://github.com/UQcsse3200/2026-studio-2/issues/310)). `BlackjackOverlay` and `BlackjackOverlayActions` are still created by the level screens, but nothing fires `openBlackjack` any more, so the overlay can't be opened.
+> The old in-level route through the shop was removed in Sprint 4 ([[#310](https://github.com/UQcsse3200/2026-studio-2/issues/310)](https://github.com/UQcsse3200/2026-studio-2/issues/310)). `BlackjackOverlay` and `BlackjackOverlayActions` are still created by the level screens, but nothing fires `openBlackjack` any more, so the overlay can't be opened.
 
 ## Display features
 
@@ -243,6 +310,14 @@ if (game.getMatchResult() == Blackjack.MatchResult.PLAYER_WON) {
 * **Result pop-up:** a parchment pop-up after each round shows the result and the score.
   * When the match ends, the title changes to "YOU WIN THE MATCH!" or "YOU LOSE THE MATCH!".
   * After a lost match, its button restarts the match.
+* **Circe's dialogue:** a parchment-scroll pop-up shows Circe's words with a button below.
+  * **Welcome:** when the match starts, Circe gives 5 coins. The button reads Accept.
+  * **Match won:** a short speech, then the fade to Cutscene 5 and Level 3.
+  * **Match lost:** Circe invites a retry, and the button restarts the match.
+  * **Out of gold:** Circe refills the gold to 10, and the button restarts the match.
+* **Button labels:** the pop-up button says Accept for the gift, New Match when a match restarts, and New Round otherwise.
+* **Pause menu:** `Esc` or the Pause button (above Sound) opens the game's pause menu. There is no Back button on the table.
+* **New Round:** is hidden after the first deal, so only the working button is shown.
 * **How to Play:** the "i" button opens the rules on the same parchment, split into *The Match* and *The Cards*.
   * While it's open, the table buttons are disabled.
   * A round result is held back until the rules close.
@@ -260,15 +335,11 @@ if (game.getMatchResult() == Blackjack.MatchResult.PLAYER_WON) {
 | Table background | `images/minigames/blackjack/blackjack_table_background.png` | |
 | Info button | `images/Buttons/info_{up,down}_btn.png` | |
 | Controls | `images/Buttons/{back,hit,stand,newRound}_{up,down}_btn.png` | <img src="https://raw.githubusercontent.com/UQcsse3200/2026-studio-2/main/source/core/assets/images/Buttons/hit_up_btn.png" width="160"> |
+| Dialogue buttons | `images/Buttons/{accept,bj_new_match}_{up,down}_btn.png` | |
 | Background music | `sounds/minigames/blackjack/blackjack-bgm.mp3` | |
 | Sound effects | `sounds/minigames/blackjack/{card-deal,win,lose}.mp3` | |
 
-`BlackjackConfig.TEXTURES` lists 64 paths:
-- the 52 card faces, generated from every `Suit` and `Rank`;
-- the card back;
-- 8 control button textures;
-- 2 info button textures;
-- the table background.
+`BlackjackConfig.TEXTURES` lists 77 paths: card faces, the card back, button textures and the backgrounds.
 
 `BlackjackConfig.SOUNDS` lists the 3 sound effects. The music is loaded separately by the screen.
 
@@ -276,18 +347,19 @@ if (game.getMatchResult() == Blackjack.MatchResult.PLAYER_WON) {
 
 ## Testing
 
-70 tests cover Blackjack:
+100 tests cover Blackjack:
 
 | Test class | Tests | Covers |
 | --- | --- | --- |
 | `BlackjackTest` | 23 | Hand values and aces; natural, dealer and bust outcomes; each `RoundOutcome` updating score and gold; match ending at 3 wins; losing by running out of gold; `resetMatch()`; illegal state changes |
-| `BlackjackDisplayTest` | 13 | UI creation; fixed stake; settling gold by round outcome; no round without inventory or gold; New Round blocked after the match; refill to 10 on restart |
+| `BlackjackDisplayTest` | 21 | UI creation; fixed stake; settling gold by round outcome; no round without inventory or gold; New Round blocked after the match; refill to 10 on restart |
 | `BlackjackRulesDisplayTest` | 9 | Opening and closing from the buttons; events fired once; rules text shown; buttons locked while open; "i" button kept above the table; text kept inside the parchment; cleanup on dispose |
 | `BlackjackOverlayTest` | 8 | Legacy overlay: requesting pauses the game, only one minigame overlay at a time, music toggle |
-| `BlackjackScreenTest` | 7 | Requests the configured textures and sounds, builds the UI entity, music toggle, unloads everything on dispose |
-| `BlackjackConfigTest` | 5 | All 64 textures and 3 sounds exist on disk; every card has a sprite |
+| `BlackjackScreenTest` | 16 | Requests the configured textures and sounds, builds the UI entity, music toggle, unloads everything on dispose |
+| `BlackjackConfigTest` | 5 | All 77 textures and 3 sounds exist on disk; every card has a sprite |
 | `BlackjackOverlayActionsTest` | 2 | `back` closes the overlay |
-| `BlackjackMinigameCommandTest` | 2 | `blackjackMinigame load` opens the screen; bad arguments are rejected |
-| `BlackjackActionsTest` | 1 | `back` requests `MINIGAME_SELECT` |
+| `BlackjackMinigameCommandTest` | 3 | `blackjackMinigame load` opens the screen; bad arguments are rejected |
+| `BlackjackActionsTest` | 1 | `back` returns to the main menu |
+| `BlackjackDialogueTest` | 12 | Circe's dialogue for each ending, the gift, button effects, gold refill and the win cutscene |
 
 Tests that need particular hands pass a seeded `Random` to `Blackjack`, so the results are deterministic.
