@@ -26,6 +26,7 @@ You can use the navigation bar on the right to find the page you're looking for.
 * Game Screens and Areas
   * [Game Screens](Game-Screens)
   * [Game Area](Game-Areas)
+* [Enemies](Enemies)
 * Item/Inventory
   * [Item System](Item-System)
   * [Item Dictionary](Item-Dictionary)
