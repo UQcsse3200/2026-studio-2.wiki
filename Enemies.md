@@ -5,12 +5,13 @@ Enemies are hostile NPCs the player will encounter during each level. These enem
 
 The game contains several enemy types with different combat behaviours and attack patterns.
 
+
 | Enemy | Description |
 |---|---|
 | Skeleton Warrior | A melee enemy that attacks the player at close range. |
 | Skeleton Archer | A ranged enemy that fires projectiles at the player. |
 | Vulture | An enemy with wandering and repositioning behaviour. |
-| Necromancer | An enemy that performs ranged attacks and summons Skeleton Warriors. |
+| [Necromancer](Necromancer) | An enemy that performs ranged attacks and summons Skeleton Warriors. See the dedicated page for implementation details, summoning behaviour, and testing. |
 | Calypso | A boss enemy with multiple combat phases and attack patterns. |
 
 # Components:
