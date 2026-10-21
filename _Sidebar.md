@@ -88,6 +88,10 @@
   * [Necromancer](Necromancer)
   * [Calypso](Calypso)
   * [Enemy Behaviour](Enemy-Behaviour)
+  * [Enemy Repositioning](Enemy-Repositioning)
+  * [Edge Detector](Edge-Detector)
+  * [Enemy Delayed Attack](Enemy-Delayed-Attack)
+  * [Attack Factory](Attack-Factory)
 </details>
 
 
