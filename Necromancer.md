@@ -300,6 +300,3 @@ Both commands completed successfully after the Necromancer changes were integrat
 
 [#284 — Necromancer Summoning Overlap](https://github.com/UQcsse3200/2026-studio-2/issues/284)
 
-## Related Issues
-
-- [#284 — Necromancer Summoning Overlap](https://github.com/UQcsse3200/2026-studio-2/issues/284)
