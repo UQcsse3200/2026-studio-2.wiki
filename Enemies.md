@@ -314,6 +314,80 @@ Relevant tests cover:
 
 Flying enemies such as the Vulture use a different branch of the chase implementation, which skips ground-edge detection.
 
+## EnemyItemDropComponentTest
+'EnemyItemDropComponentTest.java' verifies whether entities will drop items upon death
+
+Relevant tests cover:
+- Dropping items upon dropping to 0 HP
+- Dropping items at a position 
+- Should not drop items when HP is not 0
+
+## EnemyTeleportComponentTest
+'EnemyTeleportComponentTest.java' verifies Calypso's teleportation ability
+
+Relevant tests cover:
+- Should wait until cooldown ends before teleporting
+- Should teleport after hitting the player
+- Should teleport periodically
+
+## PoisonStatsComponentTest
+'PoisonStatsComponentTest.java' verifies that the enemy takes damage over time when poisoned.
+
+Relevant tests cover:
+- Enemy shouldn't be poisoned to begin with
+- Should not mistake poison for fire
+
+## ProjectileAttackComponentTest
+'ProjectileAttackComponentTest.java' verifies that entities take damage upon getting hit by projectile
+
+Relevant test covers:
+- Projectile should hurt target upon making contact with hit box
+- Should ignore contact with its own hitbox
+
+## AbstractChaseTaskTest
+'AbstractChaseTaskTest.java' verifies chasing behaviour that's flying and on ground
+
+Relevant Test Covers:
+- Should notice player within view distance
+- Should ignore player if it can't see
+
+## EdgeDetectTaskTest
+'EdgeDetectTaskTest.java' verifies the edge detection for entities
+
+Relevant tests cover:
+- Should find ground ahead if there's floor
+- Should not find ground when there is none
+
+## MovementTaskBehvaiourTest
+'MovementTaskBehaviourTest.java' verifies how a movement task finishes, processes and ends
+
+Relevant tests cover:
+- Should fail if stuck for half a second
+- Should not count as stuck while moving
+
+## RangedAttackTaskBehvaiourTest
+'RangedAttackTaskBehaviourTest.java' verifies whether an enemy shoots, how often they shoot, and where the shot starts
+
+Relevant Tests Cover:
+- Should shoot when cooldown ends
+- Should not shoot at player out of range
+- Should be on cool down after each shot
+
+## SweepAttackTaskTest
+'SweepAttackTaskTest.java' verifies that the enemy correctly performs sweep attacks
+
+Relevant Tests Cover:
+- Should sweep player in front of enemy
+- Should not sweep at player beyond range
+- Should ignore player that's above or below
+
+## WanderTaskBehaviourTest
+'WanderTaskBehaviourTest.java' verifies the wander behaviour for non-flying enemies
+
+Relevant Tests Cover:
+- Should carry on wandering if there is floor ahead
+- Should stop at a ledge
+
 ## Testing Limitations
 
 The inspected unit tests verify shared components and specific ground-based AI behaviours.
