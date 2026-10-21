@@ -115,19 +115,137 @@ Provides wandering movement using the enemy's configured wander range and wait t
 
 The task is included in the shared enemy AI configuration for applicable enemy types.
 
-## 'EnemyTeleportComponent.java'
+## `EnemyTeleportComponent.java`
 This is the teleport ability for Calypso. 
 
 It takes in a hard-coded set of coordinates in a level and repositions her randomly to those coordinates.
 
-## 'BossPhaseComponent.java'
+## `BossPhaseComponent.java`
 Component for changing Calypso's boss phase upon reaching <= Max HP. 
 
 After phase change, Calypso will gain the TimerAttack and Summon abilities
 
 # UML Diagram
 
-TBD
+The following UML class diagram illustrates the enemy system architecture, including enemy creation, entity components, and AI task management.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class EnemyFactory {
+        +createSkeletonWarrior(Entity) Entity
+        +createSkeletonArcher(Entity) Entity
+        +createVulture(Entity) Entity
+        +createNecromancer(Entity) Entity
+        +createCalypso(...) Entity
+        +createEnemy(Entity, EnemyConfig) Entity
+    }
+
+    class EnemyConfig
+    class EnemiesConfig
+
+    class Entity {
+        -int id
+        -IntMap~Component~ components
+        +getComponent(Class) Component
+        +addComponent(Component) Entity
+    }
+
+    class Component {
+        #Entity entity
+        #boolean enabled
+        +create() void
+        +update() void
+        +dispose() void
+    }
+
+    class CombatStatsComponent
+    class TouchAttackComponent
+    class PhysicsMovementComponent
+    class EnemyDeathComponent
+    class EnemyItemDropComponent
+    class RenderComponent
+    class EnemyHealthRenderComponent
+
+    class MovementController {
+        <<interface>>
+    }
+
+    class AITaskComponent {
+        -List~PriorityTask~ priorityTasks
+        -PriorityTask currentTask
+        +addTask(PriorityTask) AITaskComponent
+        +update() void
+    }
+
+    class TaskRunner {
+        <<interface>>
+    }
+
+    class Task {
+        <<interface>>
+    }
+
+    class PriorityTask {
+        <<interface>>
+        +getPriority() int
+    }
+
+    class DefaultTask {
+        <<abstract>>
+        #TaskRunner owner
+        #Status status
+        +start() void
+        +update() void
+        +stop() void
+    }
+
+    class ChaseTask
+    class RangedAttackTask
+    class RepositionTask
+    class SummonTask
+    class WanderTask
+
+    EnemyFactory ..> EnemyConfig : uses
+    EnemyFactory ..> EnemiesConfig : reads
+    EnemyFactory ..> Entity : creates
+
+    Entity "1" *-- "0..*" Component : contains
+
+    Component <|-- CombatStatsComponent
+    Component <|-- TouchAttackComponent
+    Component <|-- PhysicsMovementComponent
+    Component <|-- EnemyDeathComponent
+    Component <|-- EnemyItemDropComponent
+    Component <|-- RenderComponent
+    RenderComponent <|-- EnemyHealthRenderComponent
+    Component <|-- AITaskComponent
+
+    MovementController <|.. PhysicsMovementComponent
+    TaskRunner <|.. AITaskComponent
+
+    AITaskComponent "1" o-- "0..*" PriorityTask : manages
+
+    Task <|-- PriorityTask
+    Task <|.. DefaultTask
+
+    DefaultTask <|-- ChaseTask
+    DefaultTask <|-- RangedAttackTask
+    DefaultTask <|-- RepositionTask
+    DefaultTask <|-- SummonTask
+    DefaultTask <|-- WanderTask
+
+    PriorityTask <|.. ChaseTask
+    PriorityTask <|.. RangedAttackTask
+    PriorityTask <|.. RepositionTask
+    PriorityTask <|.. SummonTask
+    PriorityTask <|.. WanderTask
+
+    TouchAttackComponent ..> CombatStatsComponent : applies damage
+    TouchAttackComponent ..> RepositionTask : hitPlayer event
+```
+
 
 # Testing
 
