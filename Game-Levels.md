@@ -42,6 +42,9 @@ There is an intended completion path set through the arrows *(yellow = jump, gre
 
 # Level 3
 
+## Weather System
+This Level includes a weather system, which includes light rain beginning at the start of the level and light lightning strikes. As the player progresses through the level, the scene will slowly transition to night time, darkening all entities and components as well as the background. The rain vertical and horizontal speed will also increase, as well as the angle and length of the raindrops. Lightning strikes will become larger as well. The scene progressively increases storm intensity until the player reaches the boss arena at the top of the level, where the background scene will transition to pitch black, only revealing the details of the background during lightning strikes, and rain and lightning will be at their maximum intensities.
+
 ## Level Design
 
 The level design for this level sees a vertical level with a rising water hazard representing the major new gameplay mechanic introduced in this level. Players must determine the optimal path for their skill level and progress through the level against the time constraint of rising water. Currently, the water does no damage and merely resets the player to their last checkpoint as feedback on difficulty will be garnered during studio standups to determine if it could be expanded to deal damage too. Included in this level are also slippery platforms, that reinforce the weather/water themes of this level. They have a slide effect that can cause players to slide off them (if they're not careful) and can only be grappled to for a certain amount of time. Furthermore, positive feedback from the enemy arena of level 2 was the catalyst for the design of this level breaking up the parkour and combat sections. This allows the player to focus on only navigation or combat to reduce complexity of the level at the request of the studio teams. 
