@@ -46,9 +46,16 @@ Variables:
 - *backgroundRenderComponent(camera, backgroundPos, worldBounds)*: *camera* is the cameraComponent used in the gameArea, *backgroundPos* is the position of the base background, *worldBounds* are the worldBounds of the level.
 - *addLayer(texture, parallaxFactor, width, height, offset, velocity, repeat, distance, transparency)*: all parameters same as above except *texture* is passed as a String not a Texture
 - *getLayerCount()*: returns the number of layers this component currently has.
-- *scaleEntity(Vector2 factor, Vector2 worldBounds, boolean up, String level)*: Scales background layers up or down for a specific level to display a level map.
+- *scaleUp(ParallaxLayer layer, Vector2 factor, Vector2 worldBounds, String leve)*: Scales background layers up for a specific level to display a level map.
+- *scaleDown(ParallaxLayer layer, Vector2 factor, Vector2 worldBounds, String leve)*: Scales background layers down for a specific level to display a level map.
+- *scaleEntity(Vector2 factor, Vector2 worldBounds, boolean up, String level)*: Scales background layers up or down for a specific level to display a level map by calling scaleUp or scaleDown.
+- *switchLightningLayer(Parallax layer)*: Switches lightning layer textures to the specified *layer*.
 - *getPosUpdate(ParallaxLayer layer)*: updates the position of the layer based on velocity of the layer, and applies lightning layer visibility
+- *updateWeather(ParallaxLayer layer)*: Updates rain layers horizontal and vertical speed as well as height and rotation for variable rain intensities.
 - *getPosition(ParallaxLayer layer, Vector3 cameraPos, Vector2 position)*: returns the position for a single layer based off its parameters and current position.
-- *draw(SpriteBatch batch)*: draws each layer with computed layer positions
+- *update*: progressively scales layers towards target variables.
+- *draw(SpriteBatch batch)*: draws each layer with computed layer positions.
+- *drawHorizontalCopies(SpriteBatch batch, ParallaxLayer layer, float layerX, float layerY)*: Draws repeating layers for layers with HORIZONTAL RepeatMode.
+
 
 
