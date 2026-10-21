@@ -91,7 +91,7 @@
   * [Enemy Repositioning](Enemy-Repositioning)
   * [Edge Detector](Edge-Detector)
   * [Enemy Delayed Attack](Enemy-Delayed-Attack)
-  * [Attack Factory](Attack-Factory)
+  * [Attack Factory](Enemy-Attack-Factory)
 </details>
 
 
