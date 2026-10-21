@@ -83,15 +83,71 @@ The sweep attack uses a configurable range, height, wind-up duration, attack dur
 
 The factory comments indicate that the sweep triggers `attackStart` and `hitPlayer` events.
 
-### Timed Attack
 
-Calypso also registers a `TimerAttackTask`:
+### Timed Attack — `TimerAttackTask.java`
+
+Calypso uses `TimerAttackTask` to control an attack based on a time interval.
+
+`TimerAttackTask` extends `DelayedAttackTask`, inheriting its attack functionality while overriding `getPriority()` to introduce an additional timing condition.
 
 ```java
-new TimerAttackTask(target, 25, 100, 0, 1, 0, 15)
+public class TimerAttackTask extends DelayedAttackTask {
+  private final float attackInterval;
+
+  public TimerAttackTask(
+      Entity target,
+      int priority,
+      float attackRange,
+      float attackDelay,
+      int attackDamage,
+      float attackKnockback,
+      float attackInterval) {
+    super(target, priority, attackRange, attackDelay, attackDamage, attackKnockback);
+    this.attackInterval = attackInterval;
+  }
+}
 ```
 
-The exact meaning of these parameters and the attack behaviour will be documented after reviewing `TimerAttackTask.java`.
+#### Attack Priority and Interval
+
+The `getPriority()` method determines whether the timed attack is eligible to run.
+
+```java
+@Override
+public int getPriority() {
+  float distance = owner.getEntity().getCenterPosition().dst(target.getCenterPosition());
+  long currentTime = ServiceLocator.getTimeSource().getTime();
+
+  boolean cooldownComplete = currentTime > attackStartTime + attackInterval * 1000;
+
+  if (isAttacking || (distance < attackRange && cooldownComplete)) {
+    return priority;
+  } else {
+    return -1;
+  }
+}
+```
+
+The method checks:
+
+1. The distance between Calypso and the target, using their centre positions.
+2. Whether the configured attack interval has elapsed since `attackStartTime`.
+3. Whether an attack is already in progress.
+
+If the attack is already in progress, the task retains its priority. Otherwise, the target must be within range and the interval must have elapsed.
+
+#### Calypso Configuration
+
+`EnemyFactory.createCalypso()` registers the task using:
+
+```java
+.addTask(new TimerAttackTask(target, 25, 100, 0, 1, 0, 15));
+```
+
+This configures a priority of `25`, an attack range of `100` game units, zero attack delay, damage of `1`, zero knockback, and an attack interval of `15` seconds.
+
+The actual attack execution is inherited from `DelayedAttackTask`.
+
 
 ## Teleportation
 
