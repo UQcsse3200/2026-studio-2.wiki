@@ -137,3 +137,11 @@ When adding a new light-emitting object:
 - keep the light’s position relative to the entity center
 - adjust distance/color only when needed
 - avoid keeping light objects alive beyond the entity lifecycle
+
+## Diagrams
+<img width="500" height="500" alt="LightingEngine_addPointLight" src="https://github.com/user-attachments/assets/49c8cd1a-127f-4743-b3ac-83bce620b331" />
+<img width="500" height="500" alt="LightingEngine_addPointLight" src="https://github.com/user-attachments/assets/8be71bf2-d49b-4eee-9272-654f495cd23f" />
+<img width="500" height="500" alt="LightingEngine_calculateTargets" src="https://github.com/user-attachments/assets/fdaf7653-7f99-4365-889c-cdb09dfe1fa1" />
+<img width="500" height="500" alt="LightingEngine_calculateTargets" src="https://github.com/user-attachments/assets/967b03f3-fdf3-4ace-a409-438deea089bc" />
+<img width="500" height="500" alt="LightingEngine_removePointLight" src="https://github.com/user-attachments/assets/d1e74c5c-117b-40a8-9e77-6ca34f6e209e" />
+<img width="800" height="1800" alt="LightingEngine" src="https://github.com/user-attachments/assets/bbc61add-a2e5-43fb-a27e-ac6506bda60e" />
