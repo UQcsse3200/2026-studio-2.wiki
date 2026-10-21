@@ -11,7 +11,7 @@ Its summoning ability introduces additional enemies into the fight, requiring th
 
 The Necromancer uses AI tasks to control its combat behaviour, including ranged attacks and Skeleton Warrior summoning.
 
-## Ranged Projectile Attack
+### Ranged Projectile Attack
 
 The Necromancer uses the enemy projectile system to fire projectiles towards the player.
 
@@ -19,9 +19,6 @@ This behaviour involves:
 - `RangedAttackTask.java`
 - `ProjectileFact.java`
 - `ProjectileComponent.java`
-
-## Skeleton Summoning
-
 
 ## Skeleton Summoning
 
