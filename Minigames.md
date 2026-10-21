@@ -7,7 +7,8 @@ without touching the main game.
 Available minigames:
 
 * **Spin the Wheel** - A wheel that is spun with random probability to receive an item/award
-* **Cyclops Timing** - A timing minigame that has a player moving between rocks to hide
+* **Cyclops Timing** - A timing minigame that has a player moving between rocks to hide. See the [[Cyclops Timing Minigame](https://claude.ai/chat/Cyclops-Timing-Minigame)](Cyclops-Timing-Minigame) page.
+* **Blackjack** - A best-of-five Blackjack match against Circe, played with the player's gold. See the [[Blackjack](https://claude.ai/chat/Blackjack)](Blackjack) page.
 
 ## Key Components
 * **Minigame Type** - Lists the available minigames and the names shown on the select menu: `MinigameType`.
