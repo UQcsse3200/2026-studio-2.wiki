@@ -4,6 +4,8 @@
 ## Game Engine
 [Getting Started](Getting-Started)
 
+[Game Playthrough](Game-Playthrough)
+
 <details>
   <summary>Entities and Components</summary>
 
