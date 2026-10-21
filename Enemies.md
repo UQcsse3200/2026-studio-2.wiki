@@ -24,7 +24,7 @@ The main class responsible for creating enemies
 EnemiesConfig contains config for all enemy types currently in the game, and EnemyConfig contain base values to modify an enemy's behaviour
 
 ## `ProjectileComponent`
-Component that creates the projectile
+Handles projectile behaviour after creation, including its movement and interactions with other entities.
 
 ## `ProjectileFact.java`
 Projectile Factory for an enemy's ranged attack
@@ -56,10 +56,38 @@ Handles the Necromancer's Skeleton Warrior summoning behaviour.
 Checks eight surrounding spawn positions and selects the first position that is not occupied by a nearby enemy. If no suitable position is available, the summon is skipped to prevent overlapping enemies.
 
 
+### `TouchAttackComponent.java`
+
+Handles contact-based attacks when an enemy's hitbox collides with a valid target.
+
+Applies damage using `CombatStatsComponent` and can apply knockback to the target.
+
+Also triggers the `hitPlayer` event, which can activate repositioning behaviour.
+
+### `ChaseTask.java`
+
+Controls enemy pursuit of the player based on detection distance and line of sight.
+
+Supports both ground-based and flying enemies. Flying enemies skip ground-edge detection.
+
+### `RepositionTask.java`
+
+Allows an enemy to retreat after hitting the player.
+
+Listens for the `hitPlayer` event and calculates a movement destination away from the player.
+
+Supports both ground and flying movement behaviour.
+
+### `WanderTask.java`
+
+Provides wandering movement using the enemy's configured wander range and wait time.
+
+### `EnemyItemDropComponent.java`
+
+Handles item drops when an enemy dies, using the drop configuration assigned during enemy creation.
+
 # UML Diagram
 TBD
-
-
 
 # Testing
 * JUnit Test DelayedAttackTaskTest.java 
