@@ -53,9 +53,13 @@ Variables:
 - *getPosUpdate(ParallaxLayer layer)*: updates the position of the layer based on velocity of the layer, and applies lightning layer visibility
 - *updateWeather(ParallaxLayer layer)*: Updates rain layers horizontal and vertical speed as well as height and rotation for variable rain intensities.
 - *getPosition(ParallaxLayer layer, Vector3 cameraPos, Vector2 position)*: returns the position for a single layer based off its parameters and current position.
-- *update*: progressively scales layers towards target variables.
+- *update()*: progressively scales layers towards target variables.
 - *draw(SpriteBatch batch)*: draws each layer with computed layer positions.
 - *drawHorizontalCopies(SpriteBatch batch, ParallaxLayer layer, float layerX, float layerY)*: Draws repeating layers for layers with RepeatMode.HORIZONTAL.
+- *initialRainOffset(float startX, float endX, float startY, float endY, float gap, float verticalOffset)*: Computes an array of offsets to apply to raindrop positions for the effect of randomness, dependent on *verticalOffset*.
+- *rainRowOffset(float currentY, float gap)*: Offsets every 2nd row of rain drops for spread out random rain.
+- *drawRainDrop(SpriteBatch batch, ParallaxLayer layer, float x, float y)*: Draws an individual raindrop.
+- *drawRain(SpriteBatch batch, ParallaxLayer layer)*: Draws all raindrops across the screen.
 
 
 
