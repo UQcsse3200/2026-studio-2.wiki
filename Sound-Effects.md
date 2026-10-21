@@ -296,7 +296,7 @@ sequenceDiagram
 ```
 
 ## Testing
-See [Sound Effects Test Plan]
+See [Sound Effects Test Plan](Sound-Effects-Test-Plan)
 
 ## Sound Credits
 | File | Source | Author | Licence |
