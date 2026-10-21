@@ -55,7 +55,7 @@ Variables:
 - *getPosition(ParallaxLayer layer, Vector3 cameraPos, Vector2 position)*: returns the position for a single layer based off its parameters and current position.
 - *update*: progressively scales layers towards target variables.
 - *draw(SpriteBatch batch)*: draws each layer with computed layer positions.
-- *drawHorizontalCopies(SpriteBatch batch, ParallaxLayer layer, float layerX, float layerY)*: Draws repeating layers for layers with HORIZONTAL RepeatMode.
+- *drawHorizontalCopies(SpriteBatch batch, ParallaxLayer layer, float layerX, float layerY)*: Draws repeating layers for layers with RepeatMode.HORIZONTAL.
 
 
 
