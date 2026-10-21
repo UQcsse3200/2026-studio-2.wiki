@@ -6,7 +6,7 @@ The main menu is implemented as its own screen, and allows the player to navigat
 - `Play` navigates to the `MainGameScreen`, allowing the player to start a new game.
 - `Continue` displays the `LoadSaveScreen`, allowing the player to return to an existing game or delete a save file.
 - `Settings` displays the `SettingsScreen`, allowing the player to modify the game's settings
-- `Exit Game`
+- `Exit Game` closes the game window and terminates the game process.
 
 # Pause Menu
 The pause menu is accessible from the `MainGameScreen` via the `ESC` key. While the pause menu is displayed, the game is paused, preventing all entities from moving or otherwise updating (see Entities/Pausing Entities for more information). The menu has four buttons:
