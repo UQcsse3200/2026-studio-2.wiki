@@ -1,6 +1,3 @@
-
-# Skeleton Warrior
-
 [← Back to Enemies](Enemies)
 
 ## Description
