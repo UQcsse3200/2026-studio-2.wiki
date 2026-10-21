@@ -13,7 +13,7 @@ Skeleton Warrior is the basic melee enemy in Odysseus and the most common enemy 
 ## `EnemyFactory.java`
 The main class responsible for creating enemies
 
-## Skeleton Sprite:
+## Sprite:
 <img width="1730" height="632" alt="skeleton_warrior" src="https://github.com/user-attachments/assets/495e8506-ae9a-4b50-bb94-7894f486814b" />
 
 
