@@ -1,14 +1,23 @@
-Sound effects give feedback for player, enemy, weapon and environment actions. Sounds are played in response to events the game already fires (e.g. `jumpAccepted`, `hurt`, `chaseStart`), so other teams' logic didn't need to change, only small hooks were added. All game audio also goes through a master volume set in the Settings menu.
+Sound effects give feedback for player, enemy, weapon and environment actions. Sounds are played in response to events the game already fires (e.g. `jumpAccepted`, `hurt`, `chaseStart`), so other teams' logic didn't need to change, only small hooks were added. Each level also has its own looping ambience. All game audio goes through a master volume set in the Settings menu.
 
 ## Key Components
 - `SoundEffects`: Shared list of every gameplay sound (`FILES`), with `load()` / `unload()` to load the whole list and `play(path, volume)` to play a sound safely (does nothing if it isn't loaded).
-- `PlayerSoundComponent`: Added to the player in `PlayerFactory`. Listens to player events and plays jump, hurt, pickup, potion, rope swing and item switch sounds.
-- `ChaseSoundComponent`: Added to enemies in `EnemyFactory`. Plays a sound when the enemy starts chasing the player, at most once every 10 seconds. Takes the sound file and volume so each enemy can have its own sound.
 - `GameVolume`: Holds the master volume (0 to 1). Every sound is played at `GameVolume.scale(volume)` and every music track is set with `GameVolume.setMusicVolume(music, volume)`, so the slider affects all audio and playing music updates straight away.
 - `ButtonSound`: Plays the UI click for buttons, waiting 0.35s before a screen change so the click isn't cut off.
+- `PlayerSoundComponent`: Added to the player in `PlayerFactory`. Listens to player events and plays jump, hurt, pickup, potion, shop, grapple and item switch sounds.
+- `ChaseSoundComponent`: Added to enemies in `EnemyFactory`. Plays a sound when the enemy starts chasing the player, at most once every 10 seconds. Takes the sound file and volume so each enemy can have its own sound.
+- `EnemyDeathComponent`: Plays a death sound once when an enemy's health reaches 0. Each enemy type passes its own sound (skeleton, vulture, necromancer, Calypso); others use `enemy_Death.wav`.
+- `SummonSoundComponent`: Added to the necromancer. Plays a sound when it summons an enemy (`spawnEntity`).
+- `CalypsoSoundComponent`: Added to the Calypso boss. Plays wind-up, hit, teleport (at most once every 2s), hurt and phase-change sounds. Her death sound is handled by `EnemyDeathComponent`.
+- `SeagullSoundComponent`: Level 1. Plays 2–3 random seagull calls per level, the first after 15–30s, then every 40–90s.
+- `RainSoundComponent`: Level 3. Sets the storm loop's volume from the player's height (0.25 at the bottom, 0.7 at the top), using the same formula as the rain visuals.
+- `ThunderSoundComponent`: Level 3. Plays close thunder at 5s and far thunder at 13s of a 20s cycle.
+- `CheckpointComponent`: Plays the checkpoint sound once, the first time a checkpoint is activated.
 
 ## Where sounds are loaded
 `SoundEffects.load()` is called by both `LevelsGameScreen` (Levels 1-3) and `SandboxGameArea`, so every sound works in the levels and the sandbox. They are unloaded with `SoundEffects.unload()` when the screen or area is disposed.
+
+Level ambience is loaded by each level's game area (`Level1GameArea`, `Level2GameArea`, `Level3GameArea`) and stopped when the area is disposed. The seagull clips and thunder sounds are loaded with their level, not in `SoundEffects.FILES`.
 
 ## Player Jump Feedback
 
@@ -18,27 +27,55 @@ Both accepted ground jumps and grapple jumps produce this event. Rejected attemp
 
 `jumpStart` remains the ground-takeoff animation event. New feedback should use the event that represents the behaviour being presented rather than assuming every input request succeeds.
 
+## Level Ambience
+Instead of separate music for every level, each level has a looping ambience track so the world sounds alive without competing with the sound effects.
+
+| Level | File | Volume | Notes |
+|---|---|---|---|
+| Level 1 | `level1_ambience.ogg` | 0.15 | Seamless wind loop, plus random seagull calls (`SeagullSoundComponent`) |
+| Level 2 | `level2_ambience.ogg` | 0.15 | Jungle loop |
+| Level 2 | `level2_waterfall.ogg` | 0.5 | Muffled, slowed waterfall in the distance |
+| Level 3 | `rain_loop.ogg` | 0.25 – 0.7 | Ocean storm loop, louder the higher the player climbs (`RainSoundComponent`), plus thunder (`ThunderSoundComponent`) |
+
+Opening the pause menu pauses all ambience and stops any seagull or thunder sound; closing it resumes the ambience.
+
 ## Sound List
 
 | Sound | File | Plays when | Volume | Where |
 |---|---|---|---|---|
-| Jump | `jump.ogg` | `jumpAccepted` event | 0.5 | `PlayerSoundComponent` |
+| Jump | `jump.ogg` | `jumpAccepted` event | 0.75 | `PlayerSoundComponent` |
 | Player hurt | `hurt_player_1-4.wav` | `hurt` event, one of 4 picked at random | 0.3 / 0.3 / 1.0 / 0.6 | `PlayerSoundComponent` |
-| Item pickup | `itempickup02.wav` | `itemPickedUp` | 0.2 | `PlayerSoundComponent` |
-| Coin pickup | `itempick.wav` | `goldPickedUp` | 0.2 | `PlayerSoundComponent` |
+| Item pickup | `itempickup02.wav` | `itemPickedUp` | 0.6 | `PlayerSoundComponent` |
+| Coin pickup | `itempick.wav` | `goldPickedUp` | 1.0 | `PlayerSoundComponent` |
 | Potion (health/speed) | `Drink_01.wav` then `Drink_02.wav` 0.45s later | `itemUsed` with a health or speed potion | 0.9 | `PlayerSoundComponent` |
-| Rope swing | `rope_swing.wav` | `grappleSwing`, at most once every 1.5s | 1.0 | `PlayerSoundComponent` |
 | Item switch | `itemSwitch.wav` | `inventorySelectionChanged` | 0.15 | `PlayerSoundComponent` |
-| Bow shot | `shoot.ogg` | an arrow is fired | 1.0 | `BowComponent` |
-| Poison flask smash | `Bottle Break.wav` | thrown poison flask hits something | 0.3 | `ArrowProjectileComponent` |
-| Skeleton laugh | `evil cyber laugh.wav` | skeleton warrior/archer starts chasing (10s cooldown) | 0.15 | `ChaseSoundComponent` |
-| Vulture screech | `osprey.ogg` | vulture starts chasing (10s cooldown) | 0.15 | `ChaseSoundComponent` |
-| Enemy death | `enemy_Death.wav` | enemy health reaches 0 (plays once) | 0.4 | `EnemyDeathComponent` |
-| Crumbling platform | `rock_break.ogg` | repeats every 0.3s from when the player touches it, getting louder, then a final crack when it breaks | 0.1 -> 0.6 | `CrumblingPlatformComponent` |
-| Level complete | `level_complete.wav` | `triggerNextLevel` | 0.5 | `LevelsGameScreen` |
-| Button click | `Button_Sound_02.wav` | any button press | 1.0 | `ButtonSound` |
+| Shop open | `shop_door_creak.ogg` then `shop_bell.ogg` 0.3s later | `openShop` | 0.4 / 0.25 | `PlayerSoundComponent` |
+| Shop buy | `shop_kaching.ogg` | `itemPurchased` | 0.35 | `PlayerSoundComponent` |
+| Grapple attach | `grapple_attach.ogg` | `grappleAttached` | 0.5 | `PlayerSoundComponent` |
+| Grapple miss | `grapple_fail.ogg` | `grappleFailed` | 0.3 | `PlayerSoundComponent` |
+| Rope creak | `grapple_creak_1/2.ogg` | `grappleSwing`, at most once every 1.5s | 0.15 | `PlayerSoundComponent` |
+| Grapple fire | `Arrow_release.wav` | grapple arrow fired | 0.25 | `GrappleComponent` |
+| Bow shot | `shoot.ogg` | an arrow is fired | 0.5 | `BowComponent` |
+| Poison flask smash | `Bottle Break.wav` | thrown poison flask hits something | 0.45 | `ArrowProjectileComponent` |
+| Skeleton chase | `skeleton_rattle.ogg` | skeleton warrior/archer starts chasing (10s cooldown) | 0.8 | `ChaseSoundComponent` |
+| Vulture screech | `osprey.ogg` | vulture starts chasing (10s cooldown) | 0.25 | `ChaseSoundComponent` |
+| Necromancer whisper | `necromancer_whisper.ogg` | necromancer starts chasing (10s cooldown) | 0.5 | `ChaseSoundComponent` |
+| Necromancer summon | `necromancer_summon.ogg` | necromancer spawns an enemy | 0.5 | `SummonSoundComponent` |
+| Enemy death | `enemy_Death.wav`, `skeleton_death.ogg`, `vulture_death.ogg`, `necromancer_death.ogg`, `calypso_death.ogg` | enemy health reaches 0 (plays once) | 0.6 | `EnemyDeathComponent` |
+| Calypso wind-up / hit | `calypso_windup.ogg` / `calypso_hit.ogg` | `attackStart` / `sweepHit` | 0.5 / 0.6 | `CalypsoSoundComponent` |
+| Calypso teleport | `calypso_teleport.ogg` | `hitPlayer` (2s cooldown) | 0.5 | `CalypsoSoundComponent` |
+| Calypso hurt | `calypso_hurt.ogg` | `hurt` | 1.0 | `CalypsoSoundComponent` |
+| Calypso phase change | `calypso_phase_start.ogg` / `calypso_phase2.ogg` | `beginBossPhaseChange` / `bossPhaseChanged` | 0.6 / 0.7 | `CalypsoSoundComponent` |
+| Checkpoint | `checkpoint.ogg` | checkpoint first activated | 0.5 | `CheckpointComponent` |
+| Seagulls | `seagull_1-4.ogg` | Level 1, 2–3 random calls | 0.35 | `SeagullSoundComponent` |
+| Thunder | `thunder_close.ogg` / `thunder_far.ogg` | Level 3, 5s / 13s of a 20s cycle | 0.6 / 0.35 | `ThunderSoundComponent` |
+| Crumbling platform | `rock_break.ogg` | repeats every 0.3s from when the player touches it, getting louder, then a final crack when it breaks | 0.08 -> 0.25 | `CrumblingPlatformComponent` |
+| Level complete | `level_complete.wav` | `triggerNextLevel` | 1.0 | `LevelsGameScreen` |
+| Button click | `Button_Sound_02.wav` | any button press | 0.7 | `ButtonSound` |
 
-Music volumes (before the master volume is applied): main menu 0.1, gameplay 0.05, pause menu 0.1, win 0.13, lose 0.4, cutscene 0.1, level areas 0.3, minigames 0.25-0.4.
+All sounds were levelled so they sit at a similar loudness in game. Music volumes (before the master volume is applied): main menu 0.1, gameplay 0.05, pause menu 0.1, win 0.13, lose 0.4, cutscene 0.1, emote instrument 0.3, minigames 0.25-0.4. Level ambience volumes are in the table above.
+
+Removed in Sprint 4 (unused or replaced): `evil cyber laugh.wav` (replaced by `skeleton_rattle.ogg`), `rope_swing.wav` (replaced by `grapple_creak_1/2.ogg`), `Money_collected.wav`, `hit.ogg`, `mouse-click-press.wav`, `mouse-click-release.wav`.
 
 ## Volume Setting
 The **Volume** slider is in both settings menus (from the main menu and from the pause menu), under UI Scale.
@@ -51,7 +88,8 @@ The **Volume** slider is in both settings menus (from the main menu and from the
 1. Put the file in `assets/sounds/`. Use `.ogg` or a plain 16-bit PCM `.wav`. WAVs exported with extra metadata (e.g. a `bext` chunk) or 32-bit float WAVs can fail to load in libGDX, which stops the rest of the batch loading.
 2. Add the path to `SoundEffects.FILES`.
 3. Play it with `SoundEffects.play("sounds/your_sound.wav", volume)`. If you play a `Sound` or `Music` directly, use `GameVolume.scale(volume)` for sounds and `GameVolume.setMusicVolume(music, volume)` for music, otherwise it will ignore the volume slider.
-4. For a sound tied to an enemy starting a chase, add `new ChaseSoundComponent("sounds/your_sound.ogg", volume)` to the enemy in `EnemyFactory`.
+4. For a sound tied to an enemy starting a chase, add `new ChaseSoundComponent("sounds/your_sound.ogg", volume)` to the enemy in `EnemyFactory`. For a death sound, pass the file to `createEnemy(target, config, deathSound)`.
+5. For a looping level sound, load it in the level's game area and play it with `playLoopingMusic(path, volume)`. If it should pause with the game, add it to the list in `PauseMenuDisplay` and `PauseMenuOverlay`.
 
 ## Class Diagram
 
@@ -59,7 +97,7 @@ The **Volume** slider is in both settings menus (from the main menu and from the
 classDiagram
   class Component
   class SoundEffects {
-    +String[] FILES$
+    +List~String~ FILES$
     +load(ResourceService)$
     +unload(ResourceService)$
     +play(String path, float volume)$
@@ -71,13 +109,19 @@ classDiagram
     +scale(float)$ float
     +setMusicVolume(Music, float)$
   }
+  class ButtonSound {
+    +playClick()$
+    +playClickThen(Runnable)$
+    +load(ResourceService)$
+    +unload(ResourceService)$
+  }
   class PlayerSoundComponent {
     -String[] HURT_SOUNDS$
     -float[] HURT_VOLUMES$
-    -long lastRopeSwingTime
     +create()
     -playHurt()
     -playPotion(Object)
+    -playShopEnter()
     -playRopeSwing()
   }
   class ChaseSoundComponent {
@@ -87,28 +131,76 @@ classDiagram
     +create()
     -playChaseSound()
   }
-  class EnemyDeathComponent
+  class SummonSoundComponent {
+    -String soundPath
+    -float volume
+    +create()
+  }
+  class CalypsoSoundComponent {
+    -long lastTeleportSound
+    +create()
+    -playTeleport()
+  }
+  class EnemyDeathComponent {
+    -String deathSound
+    -boolean dead
+  }
+  class SeagullSoundComponent {
+    -int maxCalls
+    -float timeUntilNextCall
+    +update()
+    +stopAll()$
+  }
+  class RainSoundComponent {
+    -Entity player
+    +update()
+    ~volumeForHeight(float)$ float
+  }
+  class ThunderSoundComponent {
+    +update()
+    +stopAll()$
+  }
+  class CheckpointComponent
   class CrumblingPlatformComponent
-  class ButtonSound
   class UserSettings
   class PlayerFactory
   class EnemyFactory
   class LevelsGameScreen
   class SandboxGameArea
+  class Level1GameArea
+  class Level3GameArea
 
   Component <|-- PlayerSoundComponent
   Component <|-- ChaseSoundComponent
+  Component <|-- SummonSoundComponent
+  Component <|-- CalypsoSoundComponent
   Component <|-- EnemyDeathComponent
+  Component <|-- SeagullSoundComponent
+  Component <|-- RainSoundComponent
+  Component <|-- ThunderSoundComponent
+  Component <|-- CheckpointComponent
   Component <|-- CrumblingPlatformComponent
   PlayerSoundComponent ..> SoundEffects : plays through
+  SummonSoundComponent ..> SoundEffects : plays through
+  CalypsoSoundComponent ..> SoundEffects : plays through
   EnemyDeathComponent ..> SoundEffects : plays through
+  ThunderSoundComponent ..> SoundEffects : plays through
+  CheckpointComponent ..> SoundEffects : plays through
   SoundEffects ..> GameVolume : scales volume
   ChaseSoundComponent ..> GameVolume : scales volume
+  SeagullSoundComponent ..> GameVolume : scales volume
+  RainSoundComponent ..> GameVolume : sets music volume
   CrumblingPlatformComponent ..> GameVolume : scales volume
   ButtonSound ..> GameVolume : scales volume
   UserSettings ..> GameVolume : sets saved volume
   PlayerFactory ..> PlayerSoundComponent : adds to player
   EnemyFactory ..> ChaseSoundComponent : adds to enemies
+  EnemyFactory ..> EnemyDeathComponent : adds with death sound
+  EnemyFactory ..> SummonSoundComponent : adds to necromancer
+  EnemyFactory ..> CalypsoSoundComponent : adds to Calypso
+  Level1GameArea ..> SeagullSoundComponent : spawns
+  Level3GameArea ..> RainSoundComponent : spawns
+  Level3GameArea ..> ThunderSoundComponent : spawns
   LevelsGameScreen ..> SoundEffects : loads
   SandboxGameArea ..> SoundEffects : loads
 ```
@@ -145,7 +237,46 @@ sequenceDiagram
     E-->>E: do nothing
   else cooldown finished
     E->>V: scale(volume)
-    E->>E: play laugh / screech, save time
+    E->>E: play rattle / screech / whisper, save time
+  end
+```
+
+### Calypso gets hit and changes phase
+```mermaid
+sequenceDiagram
+  participant B as Calypso (events)
+  participant C as CalypsoSoundComponent
+  participant D as EnemyDeathComponent
+  participant S as SoundEffects
+  B->>C: trigger "hurt"
+  C->>S: play("calypso_hurt.ogg", 1.0)
+  B->>C: trigger "beginBossPhaseChange"
+  C->>S: play("calypso_phase_start.ogg", 0.6)
+  B->>C: trigger "bossPhaseChanged"
+  C->>S: play("calypso_phase2.ogg", 0.7)
+  B->>D: health reaches 0
+  D->>S: play("calypso_death.ogg", 0.6)
+```
+
+### Level 3 rain and thunder
+```mermaid
+sequenceDiagram
+  participant E as EntityService
+  participant R as RainSoundComponent
+  participant T as ThunderSoundComponent
+  participant V as GameVolume
+  participant S as SoundEffects
+  loop every frame (not while paused)
+    E->>R: update()
+    R->>R: volumeForHeight(player y)
+    R->>V: setMusicVolume(rain_loop, volume)
+    E->>T: update()
+    T->>T: advance 20s cycle
+    alt crossed 5s
+      T->>S: play("thunder_close.ogg", 0.6)
+    else crossed 13s
+      T->>S: play("thunder_far.ogg", 0.35)
+    end
   end
 ```
 
@@ -172,17 +303,12 @@ See [Sound Effects Test Plan]
 |---|---|---|---|
 | `Bottle Break.wav` | [Breaking Bottle](https://opengameart.org/content/breaking-bottle) (OpenGameArt) | spookymodem | CC-BY 3.0 |
 | `enemy_Death.wav` | [Goblin Death](https://opengameart.org/content/goblin-death) (OpenGameArt) | spookymodem | CC-BY 3.0 |
-| `evil cyber laugh.wav` | [Evil Cyber Laugh](https://opengameart.org/content/evil-cyber-laugh) (OpenGameArt) | AppPro | CC0 |
 | `osprey.ogg` | [Osprey Sound](https://opengameart.org/node/132784) (OpenGameArt) | AntumDeluge | CC-BY-SA 4.0 |
 | `rock_break.ogg` | [Breaking Rock](https://opengameart.org/content/breaking-rock) (OpenGameArt) | themightyglider | CC0 |
 | `shoot.ogg` | [Bow & Arrow Shot](https://opengameart.org/content/bow-arrow-shot) (OpenGameArt) | dorkster | CC-BY-SA 3.0 |
 | `level_complete.wav` | [Win Sound 2](https://opengameart.org/content/win-sound-2) (OpenGameArt), clip 2-3 converted to 16-bit | remaxim | CC-BY-SA 3.0 |
 | `hurt_player_1-4.wav` | [Character damage and other physical exertion](https://freesound.org/people/randbsoundbites/sounds/797850/) (Freesound), cut into 4 clips | randbsoundbites | CC0 |
 | `itemSwitch.wav` | [Switch Flip #1](https://freesound.org/people/IanStarGem/sounds/278205/) (Freesound), trimmed to 0.15s | IanStarGem | CC0 |
-| `rope_swing.wav` | [hamp rope creaks](https://freesound.org/people/6polnic/sounds/231438/) (Freesound), 1.5s cut | 6polnic | CC0 |
-
-
-
 
 ### Sprint 4 credits
 
@@ -215,4 +341,4 @@ See [Sound Effects Test Plan]
 | `calypso_phase2.ogg` | Pixabay 543523 "Cinematic intro whoosh with deep bass drop" | chrysalyn | Pixabay Content License |
 | `calypso_hurt.ogg`, `calypso_death.ogg` | AI-generated with ElevenLabs Sound Effects (see AI declaration) | ElevenLabs | ElevenLabs free plan: attribution given, non-commercial |
 
-All clips were trimmed, loudness-levelled and converted to OGG for the game.
+All Sprint 4 clips were trimmed, loudness-levelled and converted to OGG for the game.
