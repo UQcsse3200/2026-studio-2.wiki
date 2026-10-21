@@ -345,6 +345,20 @@ if (game.getMatchResult() == Blackjack.MatchResult.PLAYER_WON) {
 
 `BlackjackConfig.WIN_REWARD` (one standard arrow) is still defined, but the story-mode display doesn't grant it.
 
+### Card art attribution
+
+The card face and card back sprites (`images/minigames/blackjack/{rank}_{suit}.png` and `card_back.png`) come from **[FREE Pixel Art Playing Cards](https://kerenel.itch.io/pixelart-cards)** by **[KereneL](https://kerenel.itch.io)**.
+
+| Detail   | Value                                                                                   |
+| -------- | --------------------------------------------------------------------------------------- |
+| Source   | [kerenel.itch.io/pixelart-cards](https://kerenel.itch.io/pixelart-cards)                |
+| Author   | KereneL                                                                                 |
+| License  | [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/) (public domain) |
+| Used for | All 52 card faces and the card back                                                     |
+| Notes    | Original card size 56×80 px. No generative AI was used in the pack.                     |
+
+The pack is CC0, so attribution is not required. We credit the author anyway.
+
 ## Testing
 
 100 tests cover Blackjack:
