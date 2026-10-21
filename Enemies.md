@@ -1,11 +1,13 @@
+
 # Description
-Enemies are hostile NPCs the player will encounter during each level. These enemies will deal damage to the player through either melee or ranged attacks. It uses an EnemyFactory class to create each enemy type, and enemies' stats are modified through the config value.
+
+Enemies are hostile NPCs that the player encounters during each level. They can damage the player through melee, ranged, or contact-based attacks.
+
+The `EnemyFactory` class is responsible for creating enemy entities, while enemy statistics and behaviour settings are configured through the enemy configuration system.
 
 # Enemy Types
 
 The game contains several enemy types with different combat behaviours and attack patterns.
-
-
 
 | Enemy | Sprite | Description |
 |---|:---:|---|
@@ -15,62 +17,89 @@ The game contains several enemy types with different combat behaviours and attac
 | [Necromancer](https://github.com/UQcsse3200/2026-studio-2/wiki/Necromancer) | <img src="https://github.com/user-attachments/assets/a3ab977b-f901-4136-9e60-807a6986df1b" width="90" alt="Necromancer" /> | An enemy that performs ranged attacks and summons Skeleton Warriors. See the dedicated page for implementation details, summoning behaviour, and testing. |
 | [Calypso](https://github.com/UQcsse3200/2026-studio-2/wiki/Calypso) | <img src="https://github.com/user-attachments/assets/bad53054-aaeb-43d6-9d0c-02fdf5e33c58" width="90" alt="Calypso" /> | A boss enemy with melee sweep attacks, timed attacks, teleportation, and a dedicated health bar. |
 
+# Components
 
-# Components:
 ## `EnemyFactory.java`
-The main class responsible for creating enemies
 
-## `EnemiesConfig and EnemyConfig`
-EnemiesConfig contains config for all enemy types currently in the game, and EnemyConfig contain base values to modify an enemy's behaviour
+The main class responsible for creating enemy entities.
+
+It initialises shared components such as physics, combat statistics, collision handling, health rendering, and AI tasks.
+
+Specific factory methods configure individual enemy types and their animations.
+
+## `EnemiesConfig` and `EnemyConfig`
+
+`EnemiesConfig` contains configurations for the different enemy types currently implemented in the game.
+
+`EnemyConfig` defines the values used to customise individual enemies, including health, attack damage, movement speed, detection range, and AI behaviour.
+
+Enemy configuration values are stored in `core/assets/configs/Enemies.json`.
 
 ## `ProjectileComponent`
-Handles projectile behaviour after creation, including its movement and interactions with other entities.
 
-## `ProjectileFact.java`
-Projectile Factory for an enemy's ranged attack
+Handles projectile behaviour after creation, including movement and interactions with other entities.
+
+## `ProjectileFactory.java`
+
+Factory responsible for creating projectile entities used by ranged attacks.
 
 ## `RangedAttackTask`
-Allows the enemy to perform a ranged attack by firing a projectile at the player
+
+Allows enemies to perform ranged attacks by firing projectiles at the player.
 
 ## `DelayAttackTask.java`
-Allows the enemy to perform a melee attack with a given delay \(See [Enemy Delayed Attack](../Enemy-Delayed-Attack)\)
+
+Allows an enemy to perform a melee attack with a given delay.
+
+See [Enemy Delayed Attack](../Enemy-Delayed-Attack).
 
 ## `EnemyDeathComponent.java`
-Handles Enemy Death when HP reaches 0.
 
-Uses a listener on CombatStatsComponent setHealth() to call scheduleForDisposal() when health is set to 0.
+Handles enemy death when HP reaches 0.
+
+Uses a listener on `CombatStatsComponent.setHealth()` to call `scheduleForDisposal()` when health is set to 0.
 
 ## `EnemyItemDropComponent.java`
-Handles item dropping at arbitrary health. Specific health-item drops can be customised as a list within the `Enemies.json` config file.
 
-Uses a listener on CombatStatsComponent setHealth() to loop through the health-item drops, checks if any health thresholds have been crossed, creates and registers items as necessary.
+Handles item dropping at arbitrary health values.
+
+Specific health-item drops can be customised as a list within the `Enemies.json` configuration file.
+
+Uses a listener on `CombatStatsComponent.setHealth()` to loop through the health-item drops, check whether any health thresholds have been crossed, and create and register items as necessary.
 
 ## `EnemyHealthRenderComponent.java`
+
 Renders a health bar for a given enemy.
 
-Uses a listener on CombatStatsComponent setHealth() to update a Pixmap / SpriteBatch illustration of a simple thin flat bar filled proportionately to the given health.
+Uses a listener on `CombatStatsComponent.setHealth()` to update a `Pixmap` / `SpriteBatch` illustration of a thin, flat bar filled proportionately to the enemy's remaining health.
 
 ## `SummonTask.java`
+
 Handles the Necromancer's Skeleton Warrior summoning behaviour.
 
-Checks eight surrounding spawn positions and selects the first position that is not occupied by a nearby enemy. If no suitable position is available, the summon is skipped to prevent overlapping enemies.
+Checks eight surrounding spawn positions and selects the first position that is not occupied by a nearby enemy.
 
+If no suitable position is available, the summon is skipped to prevent overlapping enemies.
 
-### `TouchAttackComponent.java`
+## `TouchAttackComponent.java`
 
 Handles contact-based attacks when an enemy's hitbox collides with a valid target.
 
 Applies damage using `CombatStatsComponent` and can apply knockback to the target.
 
-Also triggers the `hitPlayer` event, which can activate repositioning behaviour.
+The component also triggers the `hitPlayer` event after an attack against a target with combat statistics.
 
-### `ChaseTask.java`
+This event can activate repositioning behaviour, as used by the Vulture.
+
+## `ChaseTask.java`
 
 Controls enemy pursuit of the player based on detection distance and line of sight.
 
+When chasing, the task updates the enemy's movement target to follow the player's current position.
+
 Supports both ground-based and flying enemies. Flying enemies skip ground-edge detection.
 
-### `RepositionTask.java`
+## `RepositionTask.java`
 
 Allows an enemy to retreat after hitting the player.
 
@@ -78,24 +107,87 @@ Listens for the `hitPlayer` event and calculates a movement destination away fro
 
 Supports both ground and flying movement behaviour.
 
-### `WanderTask.java`
+For flying enemies such as the Vulture, repositioning can occur in both horizontal and vertical directions.
+
+## `WanderTask.java`
 
 Provides wandering movement using the enemy's configured wander range and wait time.
 
-### `EnemyItemDropComponent.java`
-
-Handles item drops when an enemy dies, using the drop configuration assigned during enemy creation.
+The task is included in the shared enemy AI configuration for applicable enemy types.
 
 # UML Diagram
+
 TBD
 
 # Testing
-* JUnit Test DelayedAttackTaskTest.java 
-* JUnit Test EnemyDeathComponentTest.java
-* Visual test to ensure that the enemy behaves as written in configs; archer enemy fires projectiles and takes damage when attacked by player
-* JUnit Test SummonTaskTest.java — tests Necromancer summoning behaviour and verifies that three consecutive Skeleton Warrior summons do not overlap.
-* Verified using ./gradlew :core:test and ./gradlew spotlessJavaCheck.
 
+The enemy system includes unit tests for individual components and AI tasks, as well as visual testing of enemy behaviour.
 
+## Existing Documented Tests
 
+- `DelayedAttackTaskTest.java` — tests delayed attack behaviour.
+- `EnemyDeathComponentTest.java` — tests enemy death handling.
+- `SummonTaskTest.java` — tests Necromancer summoning behaviour, including the prevention of overlapping Skeleton Warrior summons.
+- Visual testing — checks that enemies behave according to their configuration, including Skeleton Archer projectile attacks and enemies taking damage when attacked by the player.
 
+The existing documentation reports verification using:
+
+```bash
+./gradlew :core:test
+./gradlew spotlessJavaCheck
+```
+
+These commands are recorded as existing verification steps; they have not been rerun as part of this documentation update.
+
+## Contact Attack Tests
+
+`TouchAttackComponentTest.java` covers the shared contact attack component.
+
+Relevant test cases verify:
+
+- Contact attacks against valid targets.
+- Ignoring targets on incorrect physics layers.
+- Safe handling of targets without combat statistics.
+- Attack timing during continuous contact.
+- Repeated `hitPlayer` events.
+- Stopping attacks when contact ends.
+- Correct ownership of hit events.
+- Horizontal and vertical knockback.
+- Knockback force scaling.
+
+These tests are relevant to the Vulture's contact attack behaviour.
+
+## Repositioning Tests
+
+`RepositionTaskTest.java` verifies shared repositioning behaviour for ground enemies.
+
+Relevant test cases cover:
+
+- Repositioning activation after the `hitPlayer` event.
+- AI task priority while repositioning.
+- Moving away from the player.
+- Completing repositioning after reaching the destination.
+- Stopping at ledges.
+- Stopping movement when the task is cancelled.
+
+The Vulture uses the flying branch of `RepositionTask`, but these particular tests focus on ground behaviour.
+
+## Chase Behaviour Tests
+
+`ChaseTaskBehaviourTest.java` verifies ground-based chasing behaviour.
+
+Relevant tests cover:
+
+- Stopping at platform edges.
+- Chasing across solid ground.
+- Resuming movement when the player changes direction.
+
+Flying enemies such as the Vulture use a different branch of the chase implementation, which skips ground-edge detection.
+
+## Testing Limitations
+
+The inspected unit tests verify shared components and specific ground-based AI behaviours.
+
+They do not, by themselves, establish complete integration-test coverage of every enemy type.
+
+Additional tests could cover flying chase and repositioning behaviour, as well as complete enemy attack sequences.
