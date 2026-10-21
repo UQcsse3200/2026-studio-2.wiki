@@ -1,9 +1,6 @@
-
-# Calypso
-
 [← Back to Enemies](Enemies)
 
-## Overview
+## Description
 
 Calypso is a boss enemy encountered in the boss level. It is created through `EnemyFactory.createCalypso()` and spawned by `LevelBossGameArea.java`.
 
