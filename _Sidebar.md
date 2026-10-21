@@ -90,7 +90,7 @@
   * [Necromancer](Necromancer)
   * [Calypso](Calypso)
     
-    Misc Pages:
+    Misc Enemy Pages:
   * [Enemy Behaviour](Enemy-Behaviour)
   * [Enemy Repositioning](Enemy-Repositioning)
   * [Edge Detector](Edge-Detector)
