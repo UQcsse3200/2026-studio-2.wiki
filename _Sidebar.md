@@ -78,7 +78,17 @@
   * [Game Area](Game-Areas)
 </details>
 
-[Enemies](Enemies)
+<details>
+  <summary>Enemies</summary>
+
+  * [Enemies Main](Enemies)
+  * [Skeleton Warrior](Skeleton-Warrior)
+  * [Skeleton Archer](Skeleton-Archer)
+  * [Vulture](Vulture)
+  * [Necromancer](Necromancer)
+  * [Calypso](Calypso)
+</details>
+
 
 <details>
   <summary>Item/Inventory</summary>
