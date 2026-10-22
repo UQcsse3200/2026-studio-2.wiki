@@ -357,10 +357,6 @@ This helps vary Calypso's position during the boss fight.
 - If only one teleport position is configured and it matches the current teleport destination, the available-position list becomes empty, which can cause an exception.
 - The code contains a placeholder comment for a teleport animation, but does not implement that animation in this method.
 
-
-## Boss Health Bar
-
-
 ## Boss Health Bar
 
 ### `BossHealthRenderComponent.java`
