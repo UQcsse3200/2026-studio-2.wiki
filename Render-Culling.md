@@ -115,7 +115,5 @@ return RenderCulling.isVisible(
 
 If the camera cannot see it, the render service will skip it entirely.
 
-## Diagra
-<img width="1944" height="748" alt="CullingRenderable_isVisible" src="https://github.com/user-attachments/assets/c79b82d6-2e80-41c9-bfc4-36c51021907d" />
+## Diagrams
 <img width="972" height="374" alt="CullingRenderable_isVisible" src="https://github.com/user-attachments/assets/d7fdeea5-295d-43cf-b1f4-7752a2fe5079" />
-ms
