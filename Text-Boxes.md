@@ -76,23 +76,26 @@ public void createTextBox(String filePath) {
   if (textConfig == null) {
     // logs an error and returns rather than crashing
     return;
-  }
-  new TextBoxComponent(
-          textConfig.xPos,
-          textConfig.yPos,
-          textConfig.getTextColour(),
-          textConfig.getBackgroundColour(),
-          textConfig.getBorderColour(),
-          textConfig.charsPerSecond,
-          textConfig.maxWidth,
-          textConfig.padding,
-          textConfig.borderThickness,
-          textConfig.loadFont(),
-          textConfig.getTextAlignment(),
-          textConfig.pages)
-      .create();
-}
+
+new TextBoxComponent(
+        new TextBoxComponent.Layout(
+            config.xPos,
+            config.yPos,
+            config.maxWidth,
+            config.padding,
+            config.getTextAlignment()),
+        new TextBoxComponent.Style(
+            config.getTextColour(),
+            config.getBackgroundColour(),
+            config.getBorderColour(),
+            config.borderThickness,
+            config.fontPath),
+        config.charsPerSecond,
+        config.pages,
+        config.portraitPaths)
+    .create();
 ```
+
 
 Each call loads the config fresh from the given `filePath`, so different calls can point at
 different JSON files.
@@ -210,29 +213,6 @@ In this mode TAB is ignored. The owner calls:
 | `toFront()` | Brings the box above other stage actors. |
 
 `setBottomCentered` re-centres from the packed size every frame, so the box stays centred while its text types in and after a resize.
-
-## Corrected factory example
-
-```java
-new TextBoxComponent(
-        new TextBoxComponent.Layout(
-            config.xPos,
-            config.yPos,
-            config.maxWidth,
-            config.padding,
-            config.getTextAlignment()),
-        new TextBoxComponent.Style(
-            config.getTextColour(),
-            config.getBackgroundColour(),
-            config.getBorderColour(),
-            config.borderThickness,
-            config.fontPath),
-        config.charsPerSecond,
-        config.pages,
-        config.portraitPaths)
-    .create();
-```
-
 
 ## Testing
 - See `TextBox-TestPlan.md` for the full test plan, including the manual/integration cases
