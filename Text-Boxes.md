@@ -150,6 +150,90 @@ Superseded by the reveal logic now built directly into `TextBoxComponent` (drive
 `charsPerSecond`). The standalone `TypewriterEffect` class is legacy code and is still
 needed as a dependecy for the game end screen back end, for the time being.
 
+## Portraits
+
+`TextConfig.portraitPaths` is a per-page list parallel to `pages`.
+
+```json
+{
+  "pages": [
+    "First line.",
+    "Second line."
+  ],
+  "portraitPaths": [
+    "images/portraits/calypsoHappy.jpeg",
+    "images/portraits/calypsoWorried.jpeg"
+  ]
+}
+```
+
+Rules:
+
+- A blank or missing path hides the portrait for that page.
+- The image is loaded with `Gdx.files.internal(path)`; a bad path is logged and hidden.
+- The portrait is square, scaled with `Scaling.fit`.
+- Its edge length is `max(32, windowHeight * 0.18 * 1.1)`, so it scales with the window.
+- It is centred above the box's top edge, with no overlap into the first text line.
+- It follows the live table bounds as the box packs taller.
+- The previous texture is disposed on page change and on `dispose()`.
+
+## Externally controlled boxes
+
+Cutscenes, tutorials, the game-end message, and the thank-you screen drive the box themselves:
+
+```java
+textBox.setExternallyControlled(true);
+```
+
+In this mode TAB is ignored. The owner calls:
+
+| Method | Effect |
+|---|---|
+| `advance()` | Reveals the current page, moves to the next page, or returns `DISMISSED`. |
+| `revealCurrentPage()` | Instantly finishes the current page. |
+| `dismiss()` | Hides and disposes the box. |
+| `setOpacity(float)` | Fades the table and label. |
+| `isCurrentPageComplete()` | Whether typing has finished. |
+| `isOnLastPage()` | Whether this is the final page. |
+| `isDismissed()` | Whether the box has been dismissed. |
+
+`advance()` returns `AdvanceResult.REVEALED_PAGE`, `NEXT_PAGE`, or `DISMISSED`.
+
+## Layout helpers
+
+| Method | Purpose |
+|---|---|
+| `setPosition(x, y)` | Top-left anchor, matching the original behaviour. |
+| `setPosition(x, y, align)` | Explicit anchor, e.g. `Align.bottomLeft`. |
+| `setBottomCentered(margin)` | Pins the box bottom-centre each frame; used by cutscenes. |
+| `getTableWidth/Height/X/Y()` | Live packed bounds for positioning other actors. |
+| `toFront()` | Brings the box above other stage actors. |
+
+`setBottomCentered` re-centres from the packed size every frame, so the box stays centred while its text types in and after a resize.
+
+## Corrected factory example
+
+```java
+new TextBoxComponent(
+        new TextBoxComponent.Layout(
+            config.xPos,
+            config.yPos,
+            config.maxWidth,
+            config.padding,
+            config.getTextAlignment()),
+        new TextBoxComponent.Style(
+            config.getTextColour(),
+            config.getBackgroundColour(),
+            config.getBorderColour(),
+            config.borderThickness,
+            config.fontPath),
+        config.charsPerSecond,
+        config.pages,
+        config.portraitPaths)
+    .create();
+```
+
+
 ## Testing
 - See `TextBox-TestPlan.md` for the full test plan, including the manual/integration cases
   (typewriter reveal, TAB paging, dismissal, visual scroll/font/alignment checks) that need the
