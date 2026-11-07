@@ -1,43 +1,13 @@
+
 # Game End Screen
 
 ## Overview
 
-The Game End Screen displays the result of a game when the player either wins or loses. It provides a reusable UI for both outcomes and presents the result message using the existing typewriter effect system.
+`GameEndDisplay` is a modal panel shown over gameplay when the player wins or loses. It is built from a scroll panel, a result title, a typed result message, and three image buttons. It also captures a blurred screenshot of the gameplay frame behind the panel.
 
-The screen supports:
+## States
 
-- **Win state**: displays `YOU WIN!`
-- **Lose state**: displays `GAME OVER!`
-- A result message with a typewriter effect
-- **Restart** button
-- **Exit to Main Menu** button
-- **Exit to Desktop** button
-
-## Implementation
-
-The main UI is implemented in `GameEndDisplay`.
-
-`GameEndDisplay` listens for the global `gameEnd` event and receives a `GameEndState` value. The state determines whether the UI displays the win or lose result.
-
-```text
-Gameplay / game condition
-        |
-        v
-gameEnd event
-        |
-        v
-GameEndDisplay.setState(GameEndState)
-        |
-        +--> WIN  -> "YOU WIN!"
-        |
-        +--> LOSE -> "GAME OVER!"
-```
-
-The result message is passed to the existing `TypewriterEffect`, which progressively reveals the text.
-
-## GameEndState
-
-`GameEndState` is an enum containing the two possible game-ending states:
+`GameEndState` has two values:
 
 ```java
 public enum GameEndState {
@@ -46,87 +16,76 @@ public enum GameEndState {
 }
 ```
 
-Using an enum keeps the game-ending state explicit and avoids relying on boolean values whose meaning could be unclear.
+The constructor seeds the title as `YOU WIN!` / `GAME OVER!`. When the `gameEnd` event arrives, `setState()` rewrites the visible label to `Victory!` / `Defeat!` and updates the result message.
 
-## UI Layout
+## Display
 
-The game-end panel uses a Scene2D `Table` layout.
+- The panel is centred and sized from its contents.
+- The result message is a `TextBoxComponent` with a transparent background, 21 characters per second, and one page.
+- The message box is created only when the game actually ends, not at screen load.
+- It is anchored above the restart button, so wrapped text grows upward and never covers the buttons.
+- A blurred screenshot is captured once per screen and placed behind the panel.
+- Gameplay music stops; `Win_music.mp3` or `Death_music.ogg` plays.
+- The top-right `MainGameExitDisplay` is hidden while the panel is visible.
 
-The panel does not rely on fixed width and height values. Its size is determined from its contents using `Table.pack()`, while the contents use the available UI space through the table layout.
+## Actions
 
-The panel is centred relative to the current stage dimensions.
+| Button | Event | Effect |
+|---|---|---|
+| Restart | `restart` | `GameEndActions` calls the restart handler, or falls back to level 1. |
+| Exit to Main Menu | `mainMenu` | `GdxGame.setScreen(MAIN_MENU)`. |
+| Exit to Desktop | `exitGame` | `GdxGame.exit()`. |
 
-This allows the UI to adapt more naturally to different screen sizes instead of depending on hard-coded panel dimensions.
+## Restart at checkpoint
 
-## Buttons and Actions
+`LevelsGameScreen` constructs `GameEndActions` with `this::restartAtCheckpoint`.
 
-`GameEndDisplay` raises entity events when buttons are pressed:
+`restartAtCheckpoint()`:
 
-| Button | Event |
-|---|---|
-| Restart | `restart` |
-| Exit to Main Menu | `mainMenu` |
-| Exit to Desktop | `exitDesktop` |
+1. Calls `currentGameArea.restart()`.
+2. Revives the player at `maxHealth - 2` (minimum 1).
+3. Resets level-specific hazards first (level 3 lowers the water).
+4. Hides the game-end panel.
+5. Resumes gameplay music.
 
-These events are handled separately by `GameEndActions`.
+For level 3 before checkpoint 2, `requiresWorldResetOnDeath()` returns true. The screen queues a level-3 area swap so one-shot triggers, spawners, and platforms return to their initial state. The player keeps its state and starts at the fresh area's spawn.
 
-### Current restart behaviour
+## Completion
 
-The restart button is currently a placeholder. `GameEndActions` logs the restart request because a complete game-reset system has not yet been implemented.
-
-The main menu and exit actions are connected to their corresponding game behaviour.
-
-## Event Integration
-
-For the game-end display to work, the screen must use the shared game-end event handler and include the game-end UI components.
-
-The gameplay logic is responsible for deciding when the game has ended and which `GameEndState` should be sent. The UI is responsible for presenting that state.
-
-For example:
-
-```java
-ServiceLocator.getGameEndEventHandler()
-    .trigger("gameEnd", GameEndState.WIN);
-```
-
-The display then receives the state through its `gameEnd` listener and calls `setState(...)`.
+- `LevelsGameScreen` listens for `gameEnd` with `GameEndState.WIN` and calls `game.markSaveCompleted()`.
+- Boss defeat does **not** use `GameEndDisplay`. `LevelsGameScreen.onBossDefeated()` calls `markSaveCompleted()` and plays `cutscene6` to `MAIN_MENU`; `CutsceneScreen` then shows `ThankYouScreen` before the main menu.
 
 ## Testing
 
-### Win condition
+```bash
+./gradlew :core:test \
+  --tests "com.csse3200.game.ui.GameEndDisplayTest" \
+  --tests "com.csse3200.game.ui.GameEndActionsTest"
+```
 
-To test the win screen:
+Manual checks:
 
-1. Start the tutorial level.
-2. Reach the win-condition entity.
-3. Confirm that a `gameEnd` event is triggered with `GameEndState.WIN`.
-4. Confirm that the game-end panel appears and displays `YOU WIN!`.
+1. `win` terminal command: panel shows `Victory!`, win music, blurred backdrop.
+2. `lose` terminal command: panel shows `Defeat!`, death music.
+3. Die in level 1: Restart respawns at the last checkpoint with 2 fewer max hearts.
+4. Die in level 3 before checkpoint 2: Restart rebuilds the level and starts at the fresh spawn.
+5. Return to main menu and exit desktop work.
+6. Defeat Calypso: save is marked completed and `cutscene6` plays.
 
-### Lose condition
+## Dev commands
 
-To test the lose screen:
+```text
+win
+lose
+```
 
-1. Start the level.
-2. Reduce the player's health to zero through the game's damage/death system.
-3. Confirm that a `gameEnd` event is triggered with `GameEndState.LOSE`.
-4. Confirm that the game-end panel appears and displays `GAME OVER!`.
-
-## Dev Tools/Commands
-
-```win``` : Triggers win screen.
-
-```lose``` : Triggers lose screen.
-
-### Layout
-
-The panel should remain centred and resize according to its contents rather than relying on a fixed panel width and height.
-
-## Related Classes
+## Related classes
 
 | Class | Responsibility |
 |---|---|
-| `GameEndDisplay` | Builds and displays the game-end UI |
-| `GameEndActions` | Handles game-end button events |
-| `GameEndState` | Represents WIN or LOSE |
-| `TypewriterEffect` | Reveals the result message progressively |
-| `EventHandler` | Publishes and delivers the `gameEnd` event |
+| `GameEndDisplay` | Panel, backdrop, result message, music, visibility. |
+| `GameEndActions` | Button events and restart fallback. |
+| `GameEndState` | WIN / LOSE. |
+| `TextBoxComponent` | Typed result message. |
+| `LevelsGameScreen` | Death flow, checkpoint restart, completion marking, boss ending. |
+
