@@ -1,7 +1,5 @@
 # Cutscene Framework
 
-> written against PR #151 (*136 cutscene framework*) and PR #166 (*final additional cutscenes*).
-
 ## Overview
 
 The **Cutscene Framework** is a reusable, fully **data-driven** system for displaying fullscreen cutscenes in the game. A cutscene is an ordered sequence of fullscreen JPEG images that fade into one another, with an optional text box overlaid on each scene to provide narrative context.
