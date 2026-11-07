@@ -1,47 +1,69 @@
-# **1. Scope**
+# Tutorial Test Plan
 
-Command-only movement tutorial (tutorial [config]):
+## 1. Scope
 
-- configs/tutorial.json (3 pages: A+D → SPACE → SHIFT)
+`TutorialConfig`, `TutorialStepConfig`, `TutorialFactory`, `TutorialComponent`, `TutorialCommand`, checkpoint triggers, region triggers, auto-dismiss, portraits, and persistence.
 
-- TutorialComponent (priority-6 key snooper, never consumes input)
+## 2. Automated tests
 
-- TutorialCommand (builds externally-controlled textbox, restarts on re-run)
+```bash
+./gradlew :core:test \
+  --tests "com.csse3200.game.components.TutorialComponentTest" \
+  --tests "com.csse3200.game.entities.configs.TutorialConfigTest" \
+  --tests "com.csse3200.game.entities.factories.TutorialFactoryTest" \
+  --tests "com.csse3200.game.ui.terminal.commands.TutorialCommandTest"
+```
 
-- Bottom-left textbox beside the inventory hotbar; free move/fall throughout
+| # | Case | Expected |
+|---|---|---|
+| T1 | Missing `steps` | Config rejected. |
+| T2 | Step count ≠ page count | Config rejected. |
+| T3 | Unknown key name | Config rejected. |
+| T4 | Unknown mouse button | Config rejected. |
+| T5 | Step with no inputs | Config rejected. |
+| T6 | Negative `autoDismissSeconds` | Config rejected. |
+| T7 | Named config starts | `TutorialFactory.start("tut1")` returns a component. |
+| T8 | Missing config | Returns `null`. |
+| T9 | Completion callback | Runs only after the final step. |
+| T10 | Auto-dismiss deadline | Passed through to the component. |
+| T11 | `tutorial` with no args | Loads `tut1`. |
+| T12 | Bare name / explicit path | Both resolve correctly. |
+| T13 | Re-run command | Previous tutorial is disposed. |
+| T14 | Wrong key | No advance. |
+| T15 | Required two-key step | Advances only after both keys. |
+| T16 | Mouse press / release | Correct step advances. |
+| T17 | Terminal open | Input ignored. |
+| T18 | `keyDown` return value | Always `false`. |
+| T19 | `completionKeycode` | Reports Y/N for `tut0`. |
+| T20 | Early dismissal | `onFinished` does not run. |
 
-# **2. Automated tests**
+## 3. Manual checks
 
-./gradlew :core:test --tests "com.csse3200.game.ui.terminal.*" \
-  --tests "com.csse3200.game.components.TextBoxComponentTest"
+1. Start level 1: `tut0` appears after 3 seconds; Y starts `tut1`, N suppresses prompts.
+2. Finish `tut1`; reload; it does not auto-play again.
+3. Reach each checkpoint in levels 1–3; the mapped tutorial plays once.
+4. Stand on level 2's arena ledge; `tut2` plays once.
+5. Trigger Calypso's phase change; `tut15` plays once.
+6. Let an auto-dismiss tutorial time out; it closes without firing the completion callback.
+7. Resize the window; the portrait and bottom-left box stay readable.
 
+## 4. Pass criteria
 
+- T1–T20 pass.
+- Manual checks 1–7 pass.
+- No new `:core:test` failures.
 
-| #   | Case                                  | Expected                                                                                          |
-|-----|---------------------------------------|---------------------------------------------------------------------------------------------------|
-| T1  | tutorial (no args)                    | returns true, loads configs/tutorial.json                                                          |
-| T2  | tutorial bad/path                     | returns false, no crash, no orphan box                                                             |
-| T3  | A only / D only                       | stays on page 1                                                                                    |
-| T4  | A then D (any order, incl. repeats)   | advances to page 2                                                                                  |
-| T5  | SPACE on page 2                       | advances to page 3                                                                                  |
-| T6  | SHIFT_LEFT / SHIFT_RIGHT on page 3    | dismisses + disposes (input unregistered)                                                         |
-| T7  | keyDown return value                  | always false (player still moves)                                                                  |
-| T8  | Terminal open while pressing keys     | no advancement                                                                                     |
-| T9  | Re-run tutorial mid-tutorial           | old box disposed, fresh step-0 box                                                                 |
-| T10 | Textbox config                        | Align.bottomLeft, ~(20,150), maxWidth 320, left-aligned; typing effect completes before advance (reveal-then-advance in one press) |
+---
 
+## 3. Game End — the page is from sprint 1 (P1)
 
+### What is wrong
 
-# **3. Manual checks (F1 → tutorial)**
-
-1. Box appears bottom-left, beside (not over) the hotbar.
-2. A alone → no advance; A+D → page 2; SPACE → page 3; SHIFT → box gone.
-3. Player can walk/jump/fall during all steps; death/fall doesn't strand the box.
-4. Resize window / change resolution → box stays bottom-left, readable.
-5. Backpack/dictionary open → hotbar hides; tutorial box stays visible and usable.
-6. Normal play without the command → no tutorial box ever appears.
-
-# **4. Pass criteria**
-
-- T1–T10 green; no new :core:test failures
-- Manual 1–6 pass on desktop build
+| Wiki says | Code does |
+|---|---|
+| Result text uses `TypewriterEffect` | Uses `TextBoxComponent` with `charsPerSecond`; `TypewriterEffect` is gone. |
+| Restart is a placeholder that only logs | `GameEndActions` calls the restart handler; `LevelsGameScreen` respawns at the last checkpoint with a 2-heart penalty. |
+| Buttons are Restart, Main Menu, Exit Desktop | Events are `restart`, `mainMenu`, `exitGame` (not `exitDesktop`). |
+| Title is `YOU WIN!` / `GAME OVER!` | Constructor uses those strings, but `setState()` rewrites the visible label to `Victory!` / `Defeat!`. |
+| No mention of completion | A WIN event marks the active save completed. Boss defeat uses a separate `cutscene6` path. |
+| No mention of backdrop/music | The panel captures a blurred gameplay frame, stops gameplay music, and plays win/lose music. |
