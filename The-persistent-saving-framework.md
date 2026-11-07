@@ -194,3 +194,173 @@ This keeps the event lightweight and avoids serialising game state through the e
 `LevelsGameScreen` registers a new event handler instance for saves, scoped to that screen's context. Checkpoints and areas forward autosave requests through this dispatcher.
 
 ### `LevelsGameScreen` (Wiring and Autosave)
+
+## Data Structure
+
+`SaveFile` is the JSON root. A new game writes a file with `player = null`; the first checkpoint fills it.
+
+```json
+{
+  "slotIndex": 0,
+  "lastModifiedEpochMs": 1760000000000,
+  "completed": false,
+  "tutorialCompleted": false,
+  "tutorialsAccepted": true,
+  "currentLevel": "level2",
+  "player": {
+    "health": 8,
+    "maxHealth": 10,
+    "gold": 14,
+    "slotCount": 12,
+    "inventory": [
+      { "index": 0, "itemType": "FIRE_ARROW", "quantity": 3 }
+    ],
+    "discoveredItems": ["FIRE_ARROW"]
+  },
+  "activatedCheckpoints": [
+    { "x": 8, "y": 40 }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `slotIndex` | Slot this save occupies, `0..2`. Corrected by `SaveManager.write`. |
+| `lastModifiedEpochMs` | Timestamp shown by the save-select screen. |
+| `completed` | Set when the run is finished. Never cleared by a later autosave. |
+| `tutorialCompleted` | Whether `tut1` has been completed for this save. |
+| `tutorialsAccepted` | False once the player declines `tut0`; defaults to true for old saves. |
+| `currentLevel` | `level1`, `level2`, `level3`, or `boss`. |
+| `player` | `null` before the first checkpoint; otherwise captured stats, inventory, and dictionary. |
+| `activatedCheckpoints` | Checkpoints already lit in the current level. |
+
+## Save Flows
+
+**Checkpoint autosave**
+
+```text
+CheckpointComponent.activate()
+  -> GameArea.onCheckpointActivated(position)
+    -> GameSaveEventHandler.trigger("autosave")
+      -> LevelsGameScreen listener
+        -> GdxGame.autosave(level, currentGameArea)
+          -> SaveManager.capture(slot, level, player, activeCheckpoints)
+            -> SaveManager.write(slot, save)
+```
+
+`capture()` preserves the previous `completed`, `tutorialCompleted`, and `tutorialsAccepted` flags. `GdxGame.autosave()` also writes the current session's tutorial flags.
+
+**Completion**
+
+```text
+gameEnd event with GameEndState.WIN
+  -> LevelsGameScreen marks the active save completed
+
+Calypso defeated
+  -> LevelsGameScreen.onBossDefeated()
+    -> GdxGame.markSaveCompleted()
+    -> cutscene6 -> ThankYouScreen -> main menu
+```
+
+## Load Flows
+
+```text
+LoadSaveDisplay row click
+  -> LoadSaveActions.onLoad(slot)
+    -> GdxGame.loadSave(slot)
+      -> SaveManager.read(slot)
+      -> save held in GdxGame.pendingSave
+      -> transitionTo(levelScreenType(save.currentLevel))
+        -> LevelsGameScreen constructor
+          -> applyPendingSavePlayer(player)
+          -> applyPendingSaveWorld(area, level) when the level matches
+```
+
+For levels 2 and 3 the screen starts on level 1 and queues an area swap. The pending save is applied again after the new area is created. `applyPendingSaveWorld()` restores every saved checkpoint and then calls `area.respawn()` so the player starts at the last one. A save without checkpoints keeps the level's own spawn point.
+
+`applyPendingSavePlayer()` applies health, max health, gold, inventory contents, inventory slot count, and discovered item-dictionary entries. It is a no-op for a new game or a save with `player == null`.
+
+## Tutorial Completion Tracking
+
+Tutorial persistence is **two booleans**, not a set of tutorial IDs:
+
+- `tutorialCompleted` — `tut1` has been finished.
+- `tutorialsAccepted` — the player has not declined `tut0`.
+
+`GdxGame.markTutorialCompleted()`, `acceptTutorials()`, and `declineTutorials()` update the in-memory flags and write the active slot immediately. Checkpoint and region tutorials are only guarded once per session by `shownCheckpointTutorials` / `shownRegionTutorials`; they are not individually persisted.
+
+## Event Flow Reference
+
+| Event | Trigger | Listener | Effect |
+|---|---|---|---|
+| `autosave` | Checkpoint activation via `GameArea` | `LevelsGameScreen` | Calls `GdxGame.autosave(level, area)`. |
+| `checkpointActivated` | `CheckpointComponent.activate()` | `GameArea` | Triggers autosave and the checkpoint-tutorial callback. |
+| `gameEnd` (WIN) | Win condition / terminal `win` | `LevelsGameScreen` | Marks the active save completed. |
+| `gameEnd` (LOSE) | Player death / terminal `lose` | `GameEndDisplay` | Shows the game-over panel. |
+
+## File Storage and Slots
+
+- `SaveManager.SLOT_COUNT == 3`.
+- Files live at `DECO2800Game/saves/slot_0.json`, `slot_1.json`, `slot_2.json` under the user's home directory (`Location.EXTERNAL`).
+- `listAll()` always returns an array of exactly three entries; an empty or unreadable slot is `null`.
+- `write()` stamps `slotIndex` and `lastModifiedEpochMs`.
+- `findEmptySlot()` returns the first `null` slot or `-1`.
+- `delete()` removes the file; deleting an empty slot is a no-op.
+- `newGameSave(slot)` creates the initial level-1 save.
+- `capture(slot, level, player, checkpoints)` builds a checkpoint save.
+
+## Error Handling
+
+- Missing or corrupt save file: `read()` returns `null`; the UI treats it as an empty slot.
+- Unknown saved level: `GdxGame.loadSave()` falls back to `level1`.
+- Empty slot selected: `loadSave()` logs and returns without changing screens.
+- Autosave failure: `GdxGame.autosave()` catches `RuntimeException` and logs it; the game keeps running.
+- Completion without an active slot: `markSaveCompleted()` is a no-op.
+- Unknown saved item names are logged and skipped by `SaveFile.resolveItemType()`.
+
+## Testing
+
+```bash
+./gradlew :core:test \
+  --tests "com.csse3200.game.files.SaveManagerTest" \
+  --tests "com.csse3200.game.GdxGameSaveTest" \
+  --tests "com.csse3200.game.components.mainmenu.LoadSaveActionsTest" \
+  --tests "com.csse3200.game.screens.LoadSaveScreenTest"
+```
+
+Current automated coverage:
+
+| Class | Tests |
+|---|---:|
+| `SaveManagerTest` | 12 |
+| `GdxGameSaveTest` | 7 |
+| `LoadSaveActionsTest` | 3 |
+| `LoadSaveScreenTest` | 1 |
+
+## Design Notes
+
+- **Pending save:** loading never mutates the world immediately; it stages the file until the player and target area exist. This avoids race conditions during screen/area transitions.
+- **Preserved flags:** autosaving after a win must not clear `completed`; autosaving after a tutorial must not replay or re-enable prompts.
+- **`player == null`:** intentionally means "new game, use the level's defaults", not "corrupt save".
+- **Active slot:** `getActiveSaveSlot()` is the slot used by `autosave()` and `markSaveCompleted()`. It is `-1` in sandbox/test contexts with no save.
+- **`restorePlayerState()` is different:** it restores the in-memory `PlayerSnapshot` used across screen transitions, not the persistent `SaveFile`.
+
+## Appendix: Mermaid Diagrams
+
+```mermaid
+sequenceDiagram
+    participant CP as CheckpointComponent
+    participant GA as GameArea
+    participant EH as GameSaveEventHandler
+    participant LS as LevelsGameScreen
+    participant G as GdxGame
+    participant SM as SaveManager
+    participant Disk as slot_n.json
+
+    CP->>GA: checkpointActivated(position)
+    GA->>EH: trigger("autosave")
+    EH->>LS: autosave listener
+    LS->>G: autosave(level, area)
+    G->>SM: capture(...)
+    SM->>Disk: write(slot, save)
+```
